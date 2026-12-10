@@ -207,8 +207,9 @@ def tree(cx, base, height, bark, bark_hi, leaf_cols, seed, depth=6, leaves_per=1
         if d == 0:
             tips.append((x2, y2))
             return
-        if d <= 2:
+        if d <= 3:
             mids.append(((x + x2) / 2, (y + y2) / 2))
+            mids.append((x2, y2))
         n = 2 if r.random() < .85 else 3
         for k in range(n):
             da = (k - (n - 1) / 2) * r.uniform(.35, .6) * spread + r.uniform(-.15, .15)
@@ -243,7 +244,7 @@ def tree(cx, base, height, bark, bark_hi, leaf_cols, seed, depth=6, leaves_per=1
     back = []
     for (x, y) in pts:
         bx, by = x + (ccx - x) * .35, y + (ccy - y) * .35
-        back.append(f'<circle cx="{_n(bx + r.uniform(-3, 3))}" cy="{_n(by + r.uniform(0, 4))}" r="{_n(r.uniform(clump * .55, clump * .75))}"/>')
+        back.append(f'<circle cx="{_n(bx + r.uniform(-3, 3))}" cy="{_n(by + r.uniform(0, 4))}" r="{_n(r.uniform(clump * .6, clump * .8))}"/>')
     out.append(f'<g fill="{leaf_cols[1]}">{"".join(back)}</g>')
     # leaves: short round-capped strokes, one path per shade
     groups = {1: [], 2: [], 3: [], 4: []}
@@ -252,7 +253,7 @@ def tree(cx, base, height, bark, bark_hi, leaf_cols, seed, depth=6, leaves_per=1
     for (x, y) in pts:
         for _ in range(leaves_per):
             a, dist = r.uniform(0, 2 * math.pi), r.uniform(0, 1) ** .7 * clump
-            lx, ly = round(x + math.cos(a) * dist), round(y + math.sin(a) * dist * .85)
+            lx, ly = round(x + math.cos(a) * dist), round(y + math.sin(a) * dist)
             light = (-(lx - ccx) * .55 - (ly - ccy) * .85) / R + r.uniform(-.35, .35)
             idx = 1 if light < -.45 else 2 if light < .15 else 3 if light < .65 else 4
             rx = r.uniform(*leaf_rx)
@@ -386,7 +387,7 @@ def spring(dark: bool, easter: bool = False) -> str:
     if not easter:
         cols = ([blossoms[2], "#d9789d", blossoms[1], blossoms[0], "#fff4f8"] if not dark
                 else ["#6e3a52", "#8c4a68", blossoms[0], blossoms[1], blossoms[3]])
-        p.append(tree(604, 404, 250, trunk, bark, cols, 21, depth=5, leaves_per=17, leaf_rx=(3.8, 6), spread=.95, trunk=.3, clump=28))
+        p.append(tree(604, 404, 285, trunk, bark, cols, 21, depth=6, leaves_per=10, leaf_rx=(3.6, 5.8), spread=.9, trunk=.24, clump=28))
         r = random.Random(31)
         petal = f'<ellipse cx="0" cy="0" rx="4" ry="2.4" fill="{blossoms[1]}"/>'
         p.append("".join(falling(petal, r.uniform(440, 720), r.uniform(-160, -40), r.uniform(9, 14), r.uniform(0, 14)) for _ in range(14)))
@@ -629,7 +630,7 @@ def autumn(dark: bool) -> str:
     trunk = "#5e3b24" if not dark else "#3e2718"
     cols = (["#7a2a14", "#a8361c", "#d9622b", "#eea23a", "#f7cf62"] if not dark
             else ["#401a10", "#6e2c18", "#a8502a", "#b88a3a", "#cfa24a"])
-    p.append(tree(606, 406, 250, trunk, "#8a6040" if not dark else "#5a3e2a", cols, 88, depth=5, leaves_per=17, leaf_rx=(4.2, 6.6), spread=1.0, trunk=.3, clump=29))
+    p.append(tree(606, 406, 285, trunk, "#8a6040" if not dark else "#5a3e2a", cols, 88, depth=6, leaves_per=10, leaf_rx=(4, 6.4), spread=.95, trunk=.24, clump=29))
     # leaves on the ground
     r = random.Random(89)
     gl = {c: [] for c in leaves}
