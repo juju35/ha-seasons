@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 - 2026-12-10
+
+### Features
+- **Seasons Valentine** (14 February): a tree with a crown of hearts, heart balloons, a garland of hearts, heart-shaped clouds and trees, hearts on the grass and rising into the sky.
+- **Seasons St Patrick** (17 March): tipsy leprechauns laughing and raising pints of stout and ale, a barrel, a thatched pub with its sign, a rainbow ending in a pot of gold, a lucky four-leaf clover, emerald hills, drifting shamrocks.
+- **Seasons Halloween** (24 – 31 October): costumed trick-or-treaters, jack-o'-lanterns everywhere, a haunted house, a witch crossing the moon, bats, spiders, hands rising from the graves, ghosts and fog under a blood-red dusk or a full moon.
+- Each in light and dark, animated and as a still **Lite** version.
+- Blueprint: new **Halloween**, **St Patrick's Day** and **Valentine's Day** switches (on by default), after Easter and before the season; birthdays still come first.
+
 ## 1.0.0 - 2026-12-10
 
 ### Features

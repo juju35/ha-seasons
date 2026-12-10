@@ -3,8 +3,9 @@ blueprint:
   description: >-
     Switches the default Home Assistant theme to the **Seasons** theme of the day: spring, summer,
     autumn or winter, or a special period that takes precedence — birthdays, New Year
-    (31 December – 1 January), Christmas (1 – 30 December) and Easter (Holy Saturday to Easter
-    Monday). Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
+    (31 December – 1 January), Christmas (1 – 30 December), Easter (Holy Saturday to Easter
+    Monday), Halloween (24 – 31 October), St Patrick's Day (17 March) and Valentine's Day
+    (14 February). Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
     new or edited automation applies right away).
 
 
@@ -68,6 +69,21 @@ blueprint:
           default: true
           selector:
             boolean:
+        halloween:
+          name: Halloween (24 – 31 October)
+          default: true
+          selector:
+            boolean:
+        st_patrick:
+          name: St Patrick's Day (17 March)
+          default: true
+          selector:
+            boolean:
+        valentine:
+          name: Valentine's Day (14 February)
+          default: true
+          selector:
+            boolean:
     display_section:
       name: Display
       icon: mdi:palette
@@ -98,6 +114,9 @@ variables:
   use_christmas: !input christmas
   use_new_year: !input new_year
   use_easter: !input easter
+  use_halloween: !input halloween
+  use_st_patrick: !input st_patrick
+  use_valentine: !input valentine
   lite: !input lite
 
 actions:
@@ -141,6 +160,9 @@ actions:
         {%- elif use_new_year and md in ['12-31', '01-01'] -%}New Year
         {%- elif use_christmas and '12-01' <= md <= '12-30' -%}Christmas
         {%- elif use_easter and -1 <= from_easter <= 1 -%}Easter
+        {%- elif use_halloween and '10-24' <= md <= '10-31' -%}Halloween
+        {%- elif use_st_patrick and md == '03-17' -%}St Patrick
+        {%- elif use_valentine and md == '02-14' -%}Valentine
         {%- elif '03-20' <= md < '06-21' -%}Spring
         {%- elif '06-21' <= md < '09-23' -%}Summer
         {%- elif '09-23' <= md < '12-21' -%}Autumn
