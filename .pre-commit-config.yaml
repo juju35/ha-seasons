@@ -1,0 +1,39 @@
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
+    rev: v9.27.0
+    hooks:
+      - id: commitlint
+        stages: [commit-msg]
+        additional_dependencies: ['@commitlint/config-conventional']
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+  - repo: https://github.com/jendrikseipp/vulture
+    rev: v2.16
+    hooks:
+      - id: vulture
+        args: [scripts/, --min-confidence, "60"]
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: build-themes
+        name: themes/seasons.yaml up to date and readable over the scenery
+        entry: python scripts/build_themes.py --check
+        language: python
+        pass_filenames: false
+        files: ^(scripts/(build_themes|scenery|christmas)\.py|themes/.*)$
+      - id: blueprint
+        name: blueprint inputs and the period it picks on known dates
+        entry: python scripts/check_blueprint.py
+        language: python
+        additional_dependencies: [pyyaml, jinja2]
+        pass_filenames: false
+        files: ^(blueprints/.*|scripts/check_blueprint\.py|themes/.*)$
+      - id: screenshots-used
+        name: every capture shown in the README, and only those
+        entry: python scripts/check_screenshots.py
+        language: python
+        pass_filenames: false
+        always_run: true

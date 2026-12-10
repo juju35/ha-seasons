@@ -1,0 +1,205 @@
+# ha-seasons
+
+<!-- ha-marketplace:exclude-start -->
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Marketplace validation](https://github.com/juju35/ha-seasons/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-seasons/actions/workflows/hacs.yml)
+[![Validate](https://github.com/juju35/ha-seasons/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-seasons/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/juju35/ha-seasons)](https://github.com/juju35/ha-seasons/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-seasons/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
+
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/images/icon.svg" alt="Seasons" width="120"></p>
+
+A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Easter, Christmas, New Year and birthdays**, each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-seasons&category=theme)
+[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-seasons%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjuju35%2Fha-seasons.yaml)
+
+### Seasons Spring
+
+*20 March – 20 June* — A cherry tree in full bloom with falling petals, rolling green hills, a meadow of tulips and butterflies (fireflies under the moon in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/spring-light.png" alt="Seasons Spring light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/spring-dark.png" alt="Seasons Spring dark" width="400"> |
+
+### Seasons Summer
+
+*21 June – 22 September* — A beach with a striped parasol and a palm tree, a sailboat rocking on a glittering sea, a headland with a lighthouse (sweeping the night sea in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/summer-light.png" alt="Seasons Summer light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/summer-dark.png" alt="Seasons Summer dark" width="400"> |
+
+### Seasons Autumn
+
+*23 September – 20 December* — A russet tree shedding its leaves, more leaves blowing along the ground, a forest edge in autumn colors, pumpkins and migrating birds (a harvest moon and a lit jack-o'-lantern in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/autumn-light.png" alt="Seasons Autumn light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/autumn-dark.png" alt="Seasons Autumn dark" width="400"> |
+
+### Seasons Winter
+
+*21 December – 19 March* — Snowy mountains, spruce forests, a chalet with a lit window and a smoking chimney, a snowman, falling snow (a northern-lights sky in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-light.png" alt="Seasons Winter light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-dark.png" alt="Seasons Winter dark" width="400"> |
+
+### Seasons Easter
+
+*Holy Saturday – Easter Monday* — A rabbit in a spring meadow with a basket of decorated eggs, eggs hidden among the daffodils and flying Easter bells.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-light.png" alt="Seasons Easter light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-dark.png" alt="Seasons Easter dark" width="400"> |
+
+### Seasons Christmas
+
+*1 – 30 December* — The Starry Night scenery of ha-christmas: Santa's sleigh crossing the sky, a decorated tree with twinkling lights, falling snow.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/christmas-light.png" alt="Seasons Christmas light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/christmas-dark.png" alt="Seasons Christmas dark" width="400"> |
+
+### Seasons New Year
+
+*31 December – 1 January* — Fireworks bursting over a city skyline, lit windows reflected in the river, falling confetti.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/new-year-light.png" alt="Seasons New Year light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/new-year-dark.png" alt="Seasons New Year dark" width="400"> |
+
+### Seasons Birthday
+
+*Your dates* — Bunting garlands, floating balloons, a birthday cake with flickering candles, presents and confetti.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-light.png" alt="Seasons Birthday light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-dark.png" alt="Seasons Birthday dark" width="400"> |
+
+## Features
+
+- **Eight themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Easter, Christmas, New Year and Birthday.
+- **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages. It fills the window: anchored bottom-right so its subject stays in view on a phone, and wider than tall so a wide or ultra-wide screen shows more landscape instead of cropping the top.
+- **Light on the device**: what moves (falling leaves, snow, fireworks, balloons…) lives in its own small layer above the still landscape, so the browser only redraws that layer while it animates.
+- **Lite versions** (`Seasons Spring Lite`, …): the same scenery, still. Pick them on wall panels, old tablets or any device where the animation costs too much.
+- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Christmas, New Year, and birthdays from a list of dates and/or a calendar — birthdays first, then New Year, Christmas, Easter and the season.
+- **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
+- **Headers untouched**: the app header and side panel keep the calm look of ha-neutral, and ha-dashboard-header banners keep their own scenes.
+- **Status palette** shared with the ha-* cards, readable on every theme's cards and inner tiles — over the page and over the scenery:
+
+  | Meaning | Color |
+  |---|---|
+  | OK, presence | green |
+  | Active, heat | amber |
+  | Open, flow | blue |
+  | Cold | cyan |
+  | Media | purple |
+  | Alert | red |
+  | Idle | gray |
+
+- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, lilac, Christmas red, gold, birthday pink.
+
+## Prerequisites
+
+Home Assistant **2026.12** or later (the scenery uses the page background Home Assistant paints behind every panel since that release, and the blueprint needs that version too).
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Via the Marketplace (recommended)
+
+Click the button below to add the repository directly:
+
+[![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-seasons&category=theme)
+
+Then click **Download**, and restart Home Assistant.
+
+Or manually:
+
+1. Open **Settings → Marketplace → Add from link** (top right; this needs a GitHub account connected)
+2. Add `https://github.com/juju35/ha-seasons` — Type: **Theme**
+3. Open **Seasons** and click **Download**
+4. Restart Home Assistant
+
+The Marketplace copies the themes to `/config/themes/`.
+
+### Manual
+
+1. Copy `themes/seasons.yaml` into your `config/themes/` folder.
+2. Make sure `configuration.yaml` loads the themes folder:
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+3. Restart Home Assistant.
+
+### Blueprint
+
+[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-seasons%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjuju35%2Fha-seasons.yaml)
+
+Or **Settings → Automations & scenes → Blueprints → Import blueprint**, with the URL
+`https://github.com/juju35/ha-seasons/blob/main/blueprints/automation/juju35/ha-seasons.yaml`.
+<!-- ha-marketplace:exclude-end -->
+
+## Usage
+
+### Automatic (recommended)
+
+Create an automation from the **Seasons theme** blueprint. It runs at midnight, when Home Assistant starts and when automations are reloaded — so a new or edited automation applies right away — and sets the default theme to the theme of the day with `frontend.set_theme`.
+
+```yaml
+automation:
+  - alias: Seasons theme
+    use_blueprint:
+      path: juju35/ha-seasons.yaml
+      input:
+        birthdays:
+          - "03-14"
+          - "09-02"
+        birthday_calendar: calendar.family  # optional: events whose title contains a keyword
+        birthday_keywords: [Birthday, Anniversaire]
+        christmas: true
+        new_year: true
+        easter: true
+        lite: false
+```
+
+| Period | When | Theme |
+|---|---|---|
+| Birthday | a listed date, or a calendar event of the day whose title contains a keyword | Seasons Birthday |
+| New Year | 31 December – 1 January | Seasons New Year |
+| Christmas | 1 – 30 December | Seasons Christmas |
+| Easter | Holy Saturday – Easter Monday (computed every year) | Seasons Easter |
+| Spring | 20 March – 20 June | Seasons Spring |
+| Summer | 21 June – 22 September | Seasons Summer |
+| Autumn | 23 September – 20 December | Seasons Autumn |
+| Winter | 21 December – 19 March | Seasons Winter |
+
+The first matching row wins. A special period switched off falls back to the season.
+
+The season dates are fixed approximations of the equinoxes and solstices: depending on the year, the astronomical date can fall a day earlier or later.
+
+`frontend.set_theme` sets the **default** theme: it applies to users who left **Theme** on **Use default theme** in their profile, not to those who picked a theme there. The **Auto** / **Light** / **Dark** switch of the profile still selects the mode.
+
+### By hand
+
+Open your **Profile** (bottom left) and choose a **Seasons** theme under **Theme**. A theme can also be set on a dashboard view with `theme:`.
+
+## How it works
+
+The theme ships a single file, `themes/seasons.yaml`, defining eight themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
+
+- `ha-panel-background`: the background Home Assistant paints behind every page — the period's scenery over a gradient. The scenery is SVG embedded as data URIs: the still landscape, and above it a small layer with what moves, animated with SMIL (the Lite versions use a single still image). `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
+- surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the translucent cards of the dark modes;
+- shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
+- the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.
+
+`themes/seasons.yaml` is generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery (`scripts/scenery.py`, and `scripts/christmas.py` for the Starry Night of ha-christmas) and checks that every status color stays readable. `scripts/check_blueprint.py` checks the period the blueprint picks on known dates.
+
+## License
+
+[MIT](LICENSE)
