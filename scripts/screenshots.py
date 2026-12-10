@@ -4,7 +4,8 @@
     pip install playwright pyyaml && playwright install chromium
     python scripts/screenshots.py
 
-Captures: spring, summer, autumn, winter, easter, christmas, new-year and birthday, each -light and
+Captures: spring, summer, autumn, winter, valentine, st-patrick, easter, halloween, christmas,
+new-year and birthday, each -light and
 -dark (screenshots/*.png). They render the still « Lite » version of each theme (same scenery, no
 animation), so a capture only changes when the theme does.
 """
@@ -22,7 +23,10 @@ THEMES = {
     "summer": "Seasons Summer",
     "autumn": "Seasons Autumn",
     "winter": "Seasons Winter",
+    "valentine": "Seasons Valentine",
+    "st-patrick": "Seasons St Patrick",
     "easter": "Seasons Easter",
+    "halloween": "Seasons Halloween",
     "christmas": "Seasons Christmas",
     "new-year": "Seasons New Year",
     "birthday": "Seasons Birthday",

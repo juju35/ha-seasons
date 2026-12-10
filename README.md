@@ -11,7 +11,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/images/icon.svg" alt="Seasons" width="120"></p>
 
-A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Easter, Christmas, New Year and birthdays**, each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
+A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, New Year and birthdays**, each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-seasons&category=theme)
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-seasons%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjuju35%2Fha-seasons.yaml)
@@ -48,6 +48,22 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-light.png" alt="Seasons Winter light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-dark.png" alt="Seasons Winter dark" width="400"> |
 
+### Seasons Valentine
+
+*14 February* — A tree whose crown is a big heart made of hearts, heart-shaped trees on the hill, heart balloons tied to a bench, a garland of hearts, heart-shaped clouds, hearts scattered on the grass and rising into the sky (a glowing street lamp under the moon in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/valentine-light.png" alt="Seasons Valentine light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/valentine-dark.png" alt="Seasons Valentine dark" width="400"> |
+
+### Seasons St Patrick
+
+*17 March* — A band of tipsy leprechauns swaying, laughing and raising their pints of stout and ale, a barrel with spilled glasses, a thatched pub with flower boxes and a swinging sign, a rainbow ending in a glittering pot of gold, a sparkling four-leaf clover, emerald hills with dry-stone walls and sheep, shamrocks drifting down (a faint moonbow and glowing windows in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/st-patrick-light.png" alt="Seasons St Patrick light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/st-patrick-dark.png" alt="Seasons St Patrick dark" width="400"> |
+
 ### Seasons Easter
 
 *Holy Saturday – Easter Monday* — A rabbit in a spring meadow with a basket of decorated eggs, eggs hidden among the daffodils and flying Easter bells.
@@ -55,6 +71,14 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-light.png" alt="Seasons Easter light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-dark.png" alt="Seasons Easter dark" width="400"> |
+
+### Seasons Halloween
+
+*24 – 31 October* — Trick-or-treaters dressed as a ghost, a witch, a skeleton and a pumpkin, jack-o'-lanterns everywhere, a haunted house with flashing windows and a figure watching, a witch crossing the moon, bats, a dead tree with a cobweb and dangling spiders, hands rising from the graves, wailing ghosts, eyes blinking in the bushes and crawling fog under a blood-red dusk (a full moon in dark mode).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/halloween-light.png" alt="Seasons Halloween light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/halloween-dark.png" alt="Seasons Halloween dark" width="400"> |
 
 ### Seasons Christmas
 
@@ -82,11 +106,11 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ## Features
 
-- **Eight themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Easter, Christmas, New Year and Birthday.
+- **Eleven themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Valentine, St Patrick, Easter, Halloween, Christmas, New Year and Birthday.
 - **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages. It fills the window: anchored bottom-right so its subject stays in view on a phone, and wider than tall so a wide or ultra-wide screen shows more landscape instead of cropping the top.
 - **Light on the device**: what moves (falling leaves, snow, fireworks, balloons…) lives in its own small layer above the still landscape, so the browser only redraws that layer while it animates.
 - **Lite versions** (`Seasons Spring Lite`, …): the same scenery, still. Pick them on wall panels, old tablets or any device where the animation costs too much.
-- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Christmas, New Year, and birthdays from a list of dates and/or a calendar — birthdays first, then New Year, Christmas, Easter and the season.
+- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Valentine's Day, St Patrick's Day, Halloween, Christmas, New Year, and birthdays from a list of dates and/or a calendar — birthdays first, then New Year, Christmas, Easter, Halloween, St Patrick's Day, Valentine's Day and the season.
 - **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
 - **Headers untouched**: the app header and side panel keep the calm look of ha-neutral, and ha-dashboard-header banners keep their own scenes.
 - **Status palette** shared with the ha-* cards, readable on every theme's cards and inner tiles — over the page and over the scenery:
@@ -101,7 +125,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
   | Alert | red |
   | Idle | gray |
 
-- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, lilac, Christmas red, gold, birthday pink.
+- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, Valentine red, shamrock green, lilac, pumpkin orange, Christmas red, gold, birthday pink.
 
 ## Prerequisites
 
@@ -165,6 +189,9 @@ automation:
         christmas: true
         new_year: true
         easter: true
+        halloween: true
+        st_patrick: true
+        valentine: true
         lite: false
 ```
 
@@ -174,6 +201,9 @@ automation:
 | New Year | 31 December – 1 January | Seasons New Year |
 | Christmas | 1 – 30 December | Seasons Christmas |
 | Easter | Holy Saturday – Easter Monday (computed every year) | Seasons Easter |
+| Halloween | 24 – 31 October | Seasons Halloween |
+| St Patrick's Day | 17 March | Seasons St Patrick |
+| Valentine's Day | 14 February | Seasons Valentine |
 | Spring | 20 March – 20 June | Seasons Spring |
 | Summer | 21 June – 22 September | Seasons Summer |
 | Autumn | 23 September – 20 December | Seasons Autumn |
@@ -191,7 +221,7 @@ Open your **Profile** (bottom left) and choose a **Seasons** theme under **Theme
 
 ## How it works
 
-The theme ships a single file, `themes/seasons.yaml`, defining eight themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
+The theme ships a single file, `themes/seasons.yaml`, defining eleven themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
 
 - `ha-panel-background`: the background Home Assistant paints behind every page — the period's scenery over a gradient. The scenery is SVG embedded as data URIs: the still landscape, and above it a small layer with what moves, animated with SMIL (the Lite versions use a single still image). `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
 - surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the translucent cards of the dark modes;
