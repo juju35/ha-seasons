@@ -69,7 +69,7 @@ def _reindeer(c: dict, x: float, y: float, rudolph: bool, animated: bool, phase:
     else:
         legs = legs_a
     nose = c["harness"] if not rudolph else "#ff2a2a"
-    glow = f'<circle cx="70" cy="9" r="6" fill="#ff4d4d" opacity="0.35"/>' if rudolph else ""
+    glow = '<circle cx="70" cy="9" r="6" fill="#ff4d4d" opacity="0.35"/>' if rudolph else ""
     return (
         f'<g transform="translate({x} {y})">{legs}'
         f'<path d="M6 26Q2 22 6 19Q10 22 9 26Z" fill="{c["fur_white"]}"/>'

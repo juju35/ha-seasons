@@ -83,7 +83,8 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 ## Features
 
 - **Eight themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Easter, Christmas, New Year and Birthday.
-- **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages — anchored bottom-right so its subject stays in view on a phone.
+- **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages. It fills the window: anchored bottom-right so its subject stays in view on a phone, and wider than tall so a wide or ultra-wide screen shows more landscape instead of cropping the top.
+- **Light on the device**: what moves (falling leaves, snow, fireworks, balloons…) lives in its own small layer above the still landscape, so the browser only redraws that layer while it animates.
 - **Lite versions** (`Seasons Spring Lite`, …): the same scenery, still. Pick them on wall panels, old tablets or any device where the animation costs too much.
 - **Automatic switching** with the blueprint: the season by date, Easter computed every year, Christmas, New Year, and birthdays from a list of dates and/or a calendar — birthdays first, then New Year, Christmas, Easter and the season.
 - **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
@@ -148,7 +149,7 @@ Or **Settings → Automations & scenes → Blueprints → Import blueprint**, wi
 
 ### Automatic (recommended)
 
-Create an automation from the **Seasons theme** blueprint. It runs at midnight and when Home Assistant starts, and sets the default theme to the theme of the day with `frontend.set_theme`.
+Create an automation from the **Seasons theme** blueprint. It runs at midnight, when Home Assistant starts and when automations are reloaded — so a new or edited automation applies right away — and sets the default theme to the theme of the day with `frontend.set_theme`.
 
 ```yaml
 automation:
@@ -180,6 +181,8 @@ automation:
 
 The first matching row wins. A special period switched off falls back to the season.
 
+The season dates are fixed approximations of the equinoxes and solstices: depending on the year, the astronomical date can fall a day earlier or later.
+
 `frontend.set_theme` sets the **default** theme: it applies to users who left **Theme** on **Use default theme** in their profile, not to those who picked a theme there. The **Auto** / **Light** / **Dark** switch of the profile still selects the mode.
 
 ### By hand
@@ -190,7 +193,7 @@ Open your **Profile** (bottom left) and choose a **Seasons** theme under **Theme
 
 The theme ships a single file, `themes/seasons.yaml`, defining eight themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
 
-- `ha-panel-background`: the background Home Assistant paints behind every page — the period's scenery, an SVG image embedded as a data URI and animated with SMIL (except in the Lite versions), over a gradient. `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
+- `ha-panel-background`: the background Home Assistant paints behind every page — the period's scenery over a gradient. The scenery is SVG embedded as data URIs: the still landscape, and above it a small layer with what moves, animated with SMIL (the Lite versions use a single still image). `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
 - surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the translucent cards of the dark modes;
 - shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
 - the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.

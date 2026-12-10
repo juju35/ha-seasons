@@ -43,7 +43,16 @@ jobs:
           python-version: "3.12"
 
       - name: Install tools
-        run: pip install pyyaml yamllint jinja2
+        run: pip install pyyaml yamllint jinja2 ruff==0.17.6 vulture==2.16
+
+      - name: Ruff
+        run: ruff check --output-format=github scripts/
+
+      - name: Dead code (vulture)
+        run: vulture scripts/ --min-confidence 60
+
+      - name: Duplication (jscpd)
+        run: npx --yes jscpd@5.4.2 --exit-code 1 .
 
       - name: Generated theme is up to date and readable over the scenery
         run: python scripts/build_themes.py --check

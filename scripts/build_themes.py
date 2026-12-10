@@ -56,56 +56,48 @@ def surfaces(page, accent, text, secondary, tint, card_dark=None, border=None):
 
 
 # ---------------------------------------------------------------------------------------------
-# Themes. `shapes` lists the large colors of the scenery a card may sit on (readability check).
+# Themes: surfaces of each mode; the scenery comes from scenery.py (christmas.py for Christmas).
 # ---------------------------------------------------------------------------------------------
 THEMES = {
     "Seasons Spring": {
-        "scene": lambda dark: scenery.spring(dark),
+        "scene": scenery.SCENES["spring"],
         "light": surfaces(["#cfe7f6", "#e6f3ec", "#f1f7e6"], "#b0336a", "#1c2520", "#4e5c53", "#f1f6f2", border="#dce7e0"),
         "dark": surfaces(["#0c1a2a", "#142a2c", "#1b3527"], "#f4a3c4", "#eef3ef", "#a8b6ad", None, "rgba(18, 32, 30, 0.92)"),
-        "shapes": {"light": ["#7fbe69", "#f3a9c3"], "dark": ["#284d31", "#c97a98", "#f6ecc8"]},
     },
     "Seasons Summer": {
-        "scene": scenery.summer,
+        "scene": scenery.SCENES["summer"],
         "light": surfaces(["#8fd0f2", "#c4e8f6", "#fff0cf"], "#a14f00", "#2a2216", "#5e5240", "#f8f4ea", border="#e7e0cf"),
         "dark": surfaces(["#0b1830", "#17284a", "#2a3556"], "#f5c46b", "#f3eee4", "#b9ae9c", None, "rgba(16, 26, 46, 0.92)"),
-        "shapes": {"light": ["#4fb6df", "#f6dfaf", "#fff3b8"], "dark": ["#1f4a70", "#6e5d45", "#f7eccb"]},
     },
     "Seasons Autumn": {
-        "scene": scenery.autumn,
+        "scene": scenery.SCENES["autumn"],
         "light": surfaces(["#f2d3ad", "#f6e4cc", "#efe1cc"], "#a8431a", "#2b1e14", "#62503f", "#f8f2ea", border="#eadfce"),
         "dark": surfaces(["#1c1430", "#33213a", "#4a2c2c"], "#f09a62", "#f4ece3", "#bcaa98", None, "rgba(34, 24, 30, 0.92)"),
-        "shapes": {"light": ["#c79a55", "#e9a23b", "#d9622b"], "dark": ["#4a3524", "#a8502a", "#f4c27a"]},
     },
     "Seasons Winter": {
-        "scene": scenery.winter,
+        "scene": scenery.SCENES["winter"],
         "light": surfaces(["#c9dbee", "#e3ecf6", "#f4f7fb"], "#245f96", "#17212b", "#4c5b69", "#f1f5fa", border="#dbe3ee"),
         "dark": surfaces(["#070e1c", "#111d33", "#1c2b45"], "#8ec2f2", "#edf2f7", "#a6b3c1", None, "rgba(16, 24, 40, 0.92)"),
-        "shapes": {"light": ["#ffffff", "#9fb3c8"], "dark": ["#cdd8e6", "#2e3d55", "#eef2fb"]},
     },
     "Seasons Easter": {
-        "scene": lambda dark: scenery.spring(dark, easter=True),
+        "scene": scenery.SCENES["easter"],
         "light": surfaces(["#e6dcf6", "#f1ecfa", "#eef6e6"], "#7247b0", "#221d2e", "#564f66", "#f4f1fa", border="#e3dcef"),
         "dark": surfaces(["#141026", "#1e1a34", "#1d2e26"], "#c9aef2", "#f2eff8", "#b0a8c2", None, "rgba(28, 24, 44, 0.92)"),
-        "shapes": {"light": ["#7fbe69", "#f6f1ea", "#e2b33c"], "dark": ["#284d31", "#d8d0e3", "#f6ecc8"]},
     },
     "Seasons Christmas": {
         "scene": None,  # Starry Night layers from christmas.py
         "light": surfaces(["#e4ecf8", "#c9d6ee", "#b4c4e3"], "#c8102e", "#17203a", "#556079", "#eef2f9", border="#dbe3f0"),
         "dark": surfaces(["#0a1230", "#15214a", "#1d2b5c"], "#ffa0ad", "#eef2ff", "#b6c0dc", "#242d4e", "rgba(22, 32, 66, 0.9)"),
-        "shapes": {"light": ["#ffffff", "#1f7a3e", "#f1f5fc"], "dark": ["#d4dcee", "#aebbd8", "#fdf3c6", "#1f7a3e"]},
     },
     "Seasons New Year": {
-        "scene": scenery.newyear,
+        "scene": scenery.SCENES["new-year"],
         "light": surfaces(["#f3c5a6", "#d3a9cf", "#9a8fca"], "#8a5a00", "#1c1a30", "#504d6a", "#f5f2f8", border="#e2dcef"),
         "dark": surfaces(["#05071a", "#110f30", "#241c48"], "#f5c94e", "#f4f2fb", "#ada8c8", None, "rgba(20, 16, 44, 0.92)"),
-        "shapes": {"light": ["#463e72", "#ffe08a"], "dark": ["#07061a", "#ffd56a"]},
     },
     "Seasons Birthday": {
-        "scene": scenery.birthday,
+        "scene": scenery.SCENES["birthday"],
         "light": surfaces(["#fde3ec", "#fdf0e4", "#fbe9d8"], "#c0306a", "#2a1c24", "#64505a", "#fbf3f5", border="#f0dfe4"),
         "dark": surfaces(["#140f2a", "#1f1838", "#2a2042"], "#ff8fb4", "#f6f0fa", "#b8aec8", None, "rgba(28, 22, 48, 0.92)"),
-        "shapes": {"light": ["#efd9c4", "#3d8ee8", "#e8437a"], "dark": ["#2e2440", "#6fb6ff", "#ff6f9c"]},
     },
 }
 
@@ -157,6 +149,16 @@ def resolved(mode: str, v: dict) -> dict:
 # ---------------------------------------------------------------------------------------------
 # Readability over the scenery
 # ---------------------------------------------------------------------------------------------
+def large_shapes(name: str, mode: str) -> list[str]:
+    """Large colors of the scenery a card may sit on: registered by the scene itself (big()), or,
+    for the Starry Night of ha-christmas, its moon, snowy ground and tree."""
+    scene = THEMES[name]["scene"]
+    if scene is not None:
+        return scenery.large_shapes(scene, mode == "dark")
+    v = christmas.STARRY_NIGHT[mode]
+    return [v["sky"]["moon"], v["ground"]["back"], v["ground"]["front"], v["tree"]["needles"]]
+
+
 def scenery_errors() -> list[str]:
     """Tiles must be opaque (panels lay them straight on the page, over the scenery). Every status
     color, the text, the secondary text and the accent must read (4.5:1 as text, 3:1 as an icon on
@@ -167,7 +169,7 @@ def scenery_errors() -> list[str]:
         for mode in ("light", "dark"):
             v = resolved(mode, t[mode])
             backs = {f"page {c}": _parse(c) for c in v["page"]}
-            backs.update({f"scenery {c}": _parse(c) for c in t["shapes"][mode]})
+            backs.update({f"scenery {c}": _parse(c) for c in large_shapes(name, mode)})
             card, tile = _parse(v["card"]), _parse(v["tile"])
             if tile[3] != 1:
                 errors.append(f"{name} {mode}: tile {v['tile']} must be an opaque #rrggbb color")
@@ -195,19 +197,21 @@ def data_uri(svg: str) -> str:
 
 
 def background(name: str, mode: str, v: dict, animated: bool) -> str:
-    """Scenery layers over the page gradient. A seasonal scene fills the window, anchored
-    bottom-right (`xMaxYMax slice` in the SVG), so its subject stays in view on a phone."""
+    """Scenery layers over the page gradient, all fixed to the window.
+
+    A seasonal scene is two images: the still landscape, and on top a light layer holding only what
+    moves, so the browser redraws that small layer — not the whole landscape — at every frame. The
+    Lite themes use one still image with everything. Scenes fill the window, anchored bottom-right
+    (`xMaxYMax slice` in the SVG), so their subject stays in view on a phone."""
     page = v["page"]
     gradient = f"linear-gradient(180deg, {page[0]} 0%, {page[1]} 60%, {page[2]} 100%) fixed"
     scene = THEMES[name]["scene"]
     if scene is None:
         return ", ".join(christmas.layers(mode, animated) + [gradient])
-    scenery.ANIMATED = animated
-    try:
-        svg = scene(mode == "dark")
-    finally:
-        scenery.ANIMATED = True
-    return f'left top / 100vw 100vh no-repeat fixed url("{data_uri(svg)}"), {gradient}'
+    dark = mode == "dark"
+    layers = [scenery.render(scene, dark, "motion"), scenery.render(scene, dark, "base")] if animated else [scenery.render(scene, dark, "all")]
+    images = [f'left top / 100vw 100vh no-repeat fixed url("{data_uri(svg)}")' for svg in layers if svg]
+    return ", ".join(images + [gradient])
 
 
 def mode_block(name: str, mode: str, v: dict, animated: bool) -> list[str]:

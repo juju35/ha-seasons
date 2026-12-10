@@ -13,13 +13,12 @@
   mere idea or feature issue.
 - Keep history clean and linear: small, focused commits, one logical change each.
 - `main` is protected by a ruleset: **squash-merge only**, the commit message is the PR
-  **title + description** (not the commit list, so the screenshots bot's `[skip ci]` never
-  reaches `main`); tags follow a `v*` ruleset.
+  **title + description** (not the commit list); tags follow a `v*` ruleset.
 
 ## Before opening a PR — run the checks locally
 CI mirrors these; running them first avoids round-trips:
 ```sh
-pre-commit run -a
+pre-commit run -a          # ruff, vulture, build check, blueprint check, screenshots, commitlint
 npx --yes jscpd@5.4.2 .
 ```
 
@@ -33,8 +32,20 @@ ha-christmas, **copied** on purpose — repos stay independent; keep it in step 
 date, or if a status color, the text, the secondary text or the accent falls below 4.5:1 on a card
 or tile over the page gradient or the large shapes of the scenery. Every theme also ships a still
 `… Lite` version (no animation) for wall panels and low-power devices: keep both in sync through the
-script — in `scenery.py`, every animated element needs a resting position of its own (static
-`transform`), since `ANIMATED = False` strips the SMIL animations.
+script.
+
+How a scene is built (`scenery.py`):
+- **Layers.** Each scene renders as `base` (still landscape), `motion` (only what moves, animated)
+  or `all` (everything, still: the Lite themes). The animated themes stack `motion` over `base`, so
+  the browser only redraws the small moving layer. Wrap every moving part with `motion()`; it must
+  be self-contained (its own `transform`, no parent group) and have a resting position of its own,
+  since `all` strips the SMIL animations. A moving part is drawn over the whole landscape: keep it
+  where nothing should cover it (sky, foreground) — e.g. only the front row of windows twinkles.
+  Never animate a large group (a tree crown): it forces a full redraw at every frame.
+- **Width.** Scenes span `X0 = -360` to 720: full-width shapes start at `X0` (`ridge()`, `grass()`,
+  `stars()` already do), so wide screens show more landscape instead of cropping the top.
+- **Readability.** Register the large colors a card may sit on with `big()`: the build checks every
+  status color, text and accent over them. Christmas uses the colors of `christmas.STARRY_NIGHT`.
 
 Keep the theme file small: it is sent to every browser. Prefer one path per color (leaves, grass,
 distant trees, windows) and whole-unit coordinates for dense geometry.

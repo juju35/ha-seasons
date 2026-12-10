@@ -4,7 +4,8 @@ blueprint:
     Switches the default Home Assistant theme to the **Seasons** theme of the day: spring, summer,
     autumn or winter, or a special period that takes precedence — birthdays, New Year
     (31 December – 1 January), Christmas (1 – 30 December) and Easter (Holy Saturday to Easter
-    Monday). Runs at midnight and when Home Assistant starts.
+    Monday). Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
+    new or edited automation applies right away).
 
 
     Install the themes first (Marketplace, repository juju35/ha-seasons). The default theme only
@@ -87,6 +88,8 @@ triggers:
     event: start
   - trigger: time
     at: "00:00:05"
+  - trigger: event
+    event_type: automation_reloaded
 
 variables:
   birthdays: !input birthdays

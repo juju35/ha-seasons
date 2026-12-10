@@ -75,6 +75,13 @@ def main() -> int:
     for name in sorted(used - set(declared)):
         errors.append(f"!input {name} has no declared input")
 
+    triggers = data.get("triggers", [])
+    for wanted in ({"trigger": "homeassistant", "event": "start"}, {"trigger": "event", "event_type": "automation_reloaded"}):
+        if not any(all(t.get(k) == v for k, v in wanted.items()) for t in triggers):
+            errors.append(f"missing trigger {wanted}")
+    if not any(t.get("trigger") == "time" for t in triggers):
+        errors.append("missing the midnight time trigger")
+
     period = next(a["variables"]["period"] for a in data["actions"] if "variables" in a and "period" in a["variables"])
     defaults = {"birthdays": ["03-14", " 1990-09-02 "], "calendar_birthday": False,
                 "use_christmas": True, "use_new_year": True, "use_easter": True}
