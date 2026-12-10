@@ -1,0 +1,142 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version consistency
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Changelog has a top version entry
+        run: |
+          VERSION="$(grep -m1 '^## ' CHANGELOG.md | awk '{print $2}')"
+          echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "::error file=CHANGELOG.md::top entry is not '## x.y.z - date'"; exit 1; }
+          echo "Version $VERSION"
+
+  theme:
+    name: Theme YAML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install pyyaml yamllint jinja2
+
+      - name: Generated theme is up to date and readable over the scenery
+        run: python scripts/build_themes.py --check
+
+      - name: Lint themes and blueprint
+        run: |
+          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" themes/ blueprints/
+
+      - name: Blueprint picks the right period on known dates
+        run: python scripts/check_blueprint.py
+
+      - name: Every capture shown in the README, and only those
+        run: python scripts/check_screenshots.py
+
+      - name: Check theme structure
+        run: |
+          python - <<'PY'
+          import glob, re, sys, yaml
+          ok = True
+          for path in glob.glob("themes/*.yaml"):
+              data = yaml.safe_load(open(path))
+              if not isinstance(data, dict) or not data:
+                  print(f"::error file={path}::no theme defined"); ok = False; continue
+              for name, vars in data.items():
+                  modes = (vars or {}).get("modes", {})
+                  if not ({"light", "dark"} <= set(modes)):
+                      print(f"::error file={path}::'{name}' must define modes.light and modes.dark"); ok = False
+                  # Every rgb-X-color must match the X-color it shadows (in the same mode, or at the top level).
+                  for mode in ("light", "dark"):
+                      merged = {**{k: v for k, v in (vars or {}).items() if k != "modes"}, **(modes.get(mode) or {})}
+                      for key, value in merged.items():
+                          if not key.startswith("rgb-") or key[4:] not in merged:
+                              continue
+                          color = str(merged[key[4:]])
+                          if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                              continue
+                          want = ", ".join(str(int(color[i:i + 2], 16)) for i in (1, 3, 5))
+                          if str(value).replace(" ", "") != want.replace(" ", ""):
+                              print(f"::error file={path}::'{name}' {mode}: {key} is '{value}', {key[4:]} {color} is '{want}'"); ok = False
+          sys.exit(0 if ok else 1)
+          PY
+
+      - name: Check status color contrast
+        # Every status color must read as text (WCAG >= 4.5:1) on the backgrounds the theme
+        # declares: the card over each page color (gradient stops included, for translucent
+        # cards), the inner tile (secondary-background-color) over that card, and the dialog
+        # surface; as an icon (>= 3:1) on its own 20% tinted pastille over those backgrounds.
+        run: |
+          python - <<'PY'
+          import glob, re, sys, yaml
+          NAMES = ("green amber orange yellow blue light-blue cyan teal purple deep-purple red grey"
+                   " success warning error info").split()
+          def parse(c):
+              c = str(c).strip()
+              if re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+                  return [int(c[i:i + 2], 16) for i in (1, 3, 5)] + [1.0]
+              m = re.fullmatch(r"rgba?\(([^)]*)\)", c)
+              if m:
+                  p = [float(x) for x in m.group(1).split(",")]
+                  return p[:3] + [p[3] if len(p) > 3 else 1.0]
+              return None
+          def over(fg, bg):
+              return [fg[i] * fg[3] + bg[i] * (1 - fg[3]) for i in range(3)] + [1.0]
+          def lum(c):
+              ch = [v / 255 for v in c[:3]]
+              ch = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in ch]
+              return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+          def ratio(a, b):
+              hi, lo = sorted((lum(a), lum(b)), reverse=True)
+              return (hi + 0.05) / (lo + 0.05)
+          ok = True
+          for path in glob.glob("themes/*.yaml"):
+              for name, vars in yaml.safe_load(open(path)).items():
+                  for mode in ("light", "dark"):
+                      m = {**{k: v for k, v in vars.items() if k != "modes"}, **(vars["modes"].get(mode) or {})}
+                      pages = [parse(m["primary-background-color"])]
+                      pages += [parse(x) for x in re.findall(r"#[0-9a-fA-F]{6}", str(m.get("ha-panel-background", "")) + str(m.get("lovelace-background", "")))]
+                      card = parse(m.get("ha-card-background", m.get("card-background-color")))
+                      cards = [over(card, p) for p in pages]
+                      bgs = {f"card over page stop {i}": c for i, c in enumerate(cards)}
+                      bgs.update({f"tile over card {i}": over(parse(m["secondary-background-color"]), c) for i, c in enumerate(cards)})
+                      if "ha-dialog-surface-background" in m:
+                          bgs.update({f"dialog over page stop {i}": over(parse(m["ha-dialog-surface-background"]), p) for i, p in enumerate(pages)})
+                      for n in NAMES:
+                          col = parse(m.get(f"{n}-color"))
+                          if col is None or col[3] != 1.0:
+                              print(f"::error file={path}::'{name}' {mode}: {n}-color must be a #rrggbb color"); ok = False; continue
+                          text = min((ratio(col, b), k) for k, b in bgs.items())
+                          icon = min((ratio(col, over(col[:3] + [0.2], b)), k) for k, b in bgs.items())
+                          print(f"{name} {mode:5} {n:12} {m[n + '-color']}  text {text[0]:.2f}  icon {icon[0]:.2f}")
+                          if text[0] < 4.5:
+                              print(f"::error file={path}::'{name}' {mode}: {n}-color {m[n + '-color']} is {text[0]:.2f}:1 on the {text[1]} (< 4.5:1)"); ok = False
+                          if icon[0] < 3:
+                              print(f"::error file={path}::'{name}' {mode}: {n}-color {m[n + '-color']} icon is {icon[0]:.2f}:1 on its pastille over the {icon[1]} (< 3:1)"); ok = False
+          sys.exit(0 if ok else 1)
+          PY

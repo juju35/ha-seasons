@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Render the README captures: a mock dashboard on each theme, in light and dark.
+
+    pip install playwright pyyaml && playwright install chromium
+    python scripts/screenshots.py
+
+Captures: spring, summer, autumn, winter, easter, christmas, new-year and birthday, each -light and
+-dark (screenshots/*.png). They render the still « Lite » version of each theme (same scenery, no
+animation), so a capture only changes when the theme does.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+THEMES = {
+    "spring": "Seasons Spring",
+    "summer": "Seasons Summer",
+    "autumn": "Seasons Autumn",
+    "winter": "Seasons Winter",
+    "easter": "Seasons Easter",
+    "christmas": "Seasons Christmas",
+    "new-year": "Seasons New Year",
+    "birthday": "Seasons Birthday",
+}
+
+ICONS = {
+    "thermo": '<path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z"/>',
+    "bulb": '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+    "blind": '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 8h16M4 13h16"/>',
+    "weather": '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+    "door": '<path d="M6 21V4h12v17M4 21h16M14 12h.01"/>',
+    "plug": '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+}
+TILES = [
+    ("thermo", "green", "Living room", "21.5 °C · Comfort"),
+    ("bulb", "amber", "Lights", "2 on"),
+    ("blind", "blue", "Shutters", "Open"),
+    ("weather", "cyan", "Tomorrow", "Clouds · 12 °C"),
+    ("door", "grey", "Front door", "Closed"),
+    ("plug", "amber", "Washing machine", "Running · 38 min"),
+]
+SCENES = ["Evening", "Morning", "Away", "All off"]
+
+
+def variables(name: str, mode: str) -> dict:
+    data = yaml.safe_load((ROOT / "themes" / "seasons.yaml").read_text())[f"{name} Lite"]
+    merged = {k: v for k, v in data.items() if k != "modes"}
+    merged.update(data["modes"][mode])
+    return merged
+
+
+def page(v: dict) -> str:
+    css = ";".join(f"--{k}:{val}" for k, val in v.items())
+    tiles = "".join(
+        f'<div class="card tile"><span class="pastille" style="background:rgba(var(--rgb-{c}-color),.2);color:var(--{c}-color)">'
+        f'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" '
+        f'stroke-linecap="round" stroke-linejoin="round">{ICONS[i]}</svg></span>'
+        f'<span><b>{n}</b><small style="color:var(--{c}-color)">{s}</small></span></div>'
+        for i, c, n, s in TILES
+    )
+    scenes = "".join(f'<span class="chip{" on" if k == 0 else ""}">{s}</span>' for k, s in enumerate(SCENES))
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{{margin:0;height:100%}}
+body{{{css};background:var(--ha-panel-background);font-family:Inter,Roboto,system-ui,sans-serif;color:var(--primary-text-color)}}
+header{{height:56px;display:flex;align-items:center;padding:0 24px;font-size:20px;font-weight:500;
+background:var(--app-header-background-color);color:var(--app-header-text-color);border-bottom:var(--app-header-border-bottom)}}
+main{{padding:24px;max-width:780px;display:flex;flex-direction:column;gap:12px}}
+h2{{margin:8px 0 0;font-size:15px;font-weight:600;color:var(--secondary-text-color)}}
+.grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}}
+.card{{background:var(--ha-card-background);border:var(--ha-card-border-width) solid var(--ha-card-border-color);
+border-radius:var(--ha-card-border-radius);box-shadow:var(--ha-card-box-shadow);backdrop-filter:var(--ha-card-backdrop-filter, none)}}
+.tile{{display:flex;align-items:center;gap:12px;padding:14px}}
+.pastille{{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}}
+.tile b{{display:block;font-size:15px;font-weight:600}} .tile small{{font-size:13px}}
+.list{{padding:6px 16px}}
+.row{{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--divider-color);font-size:15px}}
+.row:last-child{{border:0}} .row span{{color:var(--secondary-text-color);font-size:13px}}
+.toggle{{width:36px;height:20px;border-radius:10px;background:var(--primary-color);position:relative}}
+.toggle::after{{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--text-primary-color)}}
+.toggle.off{{background:var(--secondary-background-color);border:1px solid var(--divider-color)}}
+.toggle.off::after{{left:2px;right:auto;background:var(--secondary-text-color)}}
+.chips{{display:flex;gap:8px}}
+.chip{{padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;background:var(--ha-card-background);
+border:1px solid var(--ha-card-border-color);backdrop-filter:var(--ha-card-backdrop-filter, none)}}
+.chip.on{{color:var(--primary-color);border-color:var(--primary-color)}}
+</style></head><body><header>Home</header><main>
+<div class="grid">{tiles}</div>
+<h2>Lighting</h2>
+<div class="card list">
+<div class="row">Kitchen <div class="toggle"></div></div>
+<div class="row">Terrace <div class="toggle"></div></div>
+<div class="row">Bedroom <div class="toggle off"></div></div>
+</div>
+<h2>Scenes</h2><div class="chips">{scenes}</div>
+</main></body></html>"""
+
+
+def main() -> None:
+    out = ROOT / "screenshots"
+    out.mkdir(exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--disable-partial-raster"])
+        ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+        tab = ctx.new_page()
+        for slug, name in THEMES.items():
+            for mode in ("light", "dark"):
+                tab.set_content(page(variables(name, mode)))
+                tab.wait_for_timeout(300)
+                tab.screenshot(path=str(out / f"{slug}-{mode}.png"))
+                print(f"screenshots/{slug}-{mode}.png")
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

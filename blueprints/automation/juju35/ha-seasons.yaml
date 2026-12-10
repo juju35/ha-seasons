@@ -1,0 +1,150 @@
+blueprint:
+  name: Seasons theme
+  description: >-
+    Switches the default Home Assistant theme to the **Seasons** theme of the day: spring, summer,
+    autumn or winter, or a special period that takes precedence — birthdays, New Year
+    (31 December – 1 January), Christmas (1 – 30 December) and Easter (Holy Saturday to Easter
+    Monday). Runs at midnight and when Home Assistant starts.
+
+
+    Install the themes first (Marketplace, repository juju35/ha-seasons). The default theme only
+    applies to users whose profile theme is left on **Use default theme**.
+  domain: automation
+  source_url: https://github.com/juju35/ha-seasons/blob/main/blueprints/automation/juju35/ha-seasons.yaml
+  author: juju35
+  homeassistant:
+    min_version: 2026.12.0
+  input:
+    birthdays_section:
+      name: Birthdays
+      icon: mdi:cake-variant
+      input:
+        birthdays:
+          name: Birthday dates
+          description: >-
+            One date per line, as MM-DD (for example 03-14). A full date (YYYY-MM-DD) works too;
+            the year is ignored.
+          default: []
+          selector:
+            text:
+              multiple: true
+        birthday_calendar:
+          name: Birthday calendar
+          description: >-
+            Optional. A calendar whose events of the day are read: an event whose title contains
+            one of the keywords below makes it a birthday.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: calendar
+        birthday_keywords:
+          name: Calendar keywords
+          description: Words that mark a birthday in the calendar event title (case ignored).
+          default:
+            - Birthday
+            - Anniversaire
+          selector:
+            text:
+              multiple: true
+    periods_section:
+      name: Special periods
+      icon: mdi:calendar-star
+      input:
+        christmas:
+          name: Christmas (1 – 30 December)
+          description: Starry Night scenery, as in ha-christmas.
+          default: true
+          selector:
+            boolean:
+        new_year:
+          name: New Year (31 December – 1 January)
+          default: true
+          selector:
+            boolean:
+        easter:
+          name: Easter (Holy Saturday to Easter Monday)
+          default: true
+          selector:
+            boolean:
+    display_section:
+      name: Display
+      icon: mdi:palette
+      input:
+        lite:
+          name: Lite versions
+          description: >-
+            Use the still « Lite » themes (same scenery, no animation), for wall panels and
+            low-power devices.
+          default: false
+          selector:
+            boolean:
+
+mode: single
+
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: time
+    at: "00:00:05"
+
+variables:
+  birthdays: !input birthdays
+  birthday_calendar: !input birthday_calendar
+  birthday_keywords: !input birthday_keywords
+  use_christmas: !input christmas
+  use_new_year: !input new_year
+  use_easter: !input easter
+  lite: !input lite
+
+actions:
+  - variables:
+      calendar_birthday: false
+  - if:
+      - condition: template
+        value_template: "{{ birthday_calendar not in [none, '', []] }}"
+    then:
+      - action: calendar.get_events
+        target:
+          entity_id: "{{ birthday_calendar }}"
+        data:
+          start_date_time: "{{ today_at('00:00').isoformat() }}"
+          end_date_time: "{{ (today_at('00:00') + timedelta(days=1)).isoformat() }}"
+        response_variable: agenda
+      - variables:
+          calendar_birthday: >-
+            {% set ns = namespace(found=false) %}
+            {% for event in agenda[birthday_calendar].events | default([]) %}
+              {% for word in birthday_keywords %}
+                {% if word | lower in (event.summary | default('')) | lower %}{% set ns.found = true %}{% endif %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.found }}
+  - variables:
+      period: >-
+        {%- set today = today_at('00:00') -%}
+        {%- set md = today.strftime('%m-%d') -%}
+        {%- set dates = birthdays | map('trim') | map('regex_replace', '^\d{4}-', '') | list -%}
+        {#- Easter Sunday, anonymous Gregorian algorithm -#}
+        {%- set y = today.year -%}
+        {%- set a = y % 19 -%}{%- set b = y // 100 -%}{%- set c = y % 100 -%}
+        {%- set d = b // 4 -%}{%- set e = b % 4 -%}{%- set f = (b + 8) // 25 -%}
+        {%- set g = (b - f + 1) // 3 -%}{%- set h = (19 * a + b - d - g + 15) % 30 -%}
+        {%- set i = c // 4 -%}{%- set k = c % 4 -%}{%- set l = (32 + 2 * e + 2 * i - h - k) % 7 -%}
+        {%- set m = (a + 11 * h + 22 * l) // 451 -%}
+        {%- set easter = today.replace(month=(h + l - 7 * m + 114) // 31, day=((h + l - 7 * m + 114) % 31) + 1) -%}
+        {%- set from_easter = (today.date() - easter.date()).days -%}
+        {%- if calendar_birthday | bool or md in dates -%}Birthday
+        {%- elif use_new_year and md in ['12-31', '01-01'] -%}New Year
+        {%- elif use_christmas and '12-01' <= md <= '12-30' -%}Christmas
+        {%- elif use_easter and -1 <= from_easter <= 1 -%}Easter
+        {%- elif '03-20' <= md < '06-21' -%}Spring
+        {%- elif '06-21' <= md < '09-23' -%}Summer
+        {%- elif '09-23' <= md < '12-21' -%}Autumn
+        {%- else -%}Winter
+        {%- endif -%}
+      theme: "Seasons {{ period }}{{ ' Lite' if lite else '' }}"
+  - action: frontend.set_theme
+    data:
+      name: "{{ theme }}"
+      name_dark: "{{ theme }}"
