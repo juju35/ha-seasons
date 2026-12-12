@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.4.0 - 2026-12-12
+
+### Features
+- **Seasons Easter**: the winged bells fly lower, below the dashboard header, swinging and ringing; the clouds come down too.
+- **Seasons Spring and Easter**: distinct trees on the far hill (round crowns, poplars, trees in blossom) replace the blurry tree line; the meadow has nodding daffodils, tulip cups and primroses.
+- **Seasons Spring**: a new cherry tree in bloom, its gnarled limbs carrying separate clouds of blossom.
+- **Seasons Easter**: the bunny has fur tufts, toes, a blush and a twitching nose.
+- **Seasons Valentine**: a Victorian park lamp and a cast-iron park bench with wooden slats.
+- **Seasons Summer**: a sailboat with a curved hull, a cabin, a boom and a reflection, and the distant boats rigged the same way; a palm tree with hanging leaflets and rings following its curved trunk; a lighthouse with a gallery, a lantern room and a keeper's house; gliding gulls; a long swell, broken foam near the shore and a lace of foam washing on the wet sand; a striped, fringed towel with flip-flops. Sea glints no longer cross the boats.
+- **Seasons New Year**: fireworks burst into dotted trails that droop and fade (peonies, rings, golden willows) with a soft flash; the skyline gets setback towers, pointed roofs, domes, water tanks and cool-lit windows.
+
+- **All themes**: clouds are heaped cumulus, sunlit on top and greyer underneath, and sit below the dashboard header.
+- **All themes**: every glow, halo and ground shadow fades out softly at its rim instead of ending in a hard disc.
+- **Seasons Autumn**: a broad tree in clouds of red, orange and gold leaves, distinct trees on the far hill, fallen leaves shaped like leaves.
+- **Seasons Winter**: jagged mountain ranges with shaded faces and snowfields down the gullies, a hazy far range; snowy spruces with drooping tiers, soft chimney smoke, a snowman made of lit snowballs with a knitted scarf; skiers carving down a slope and children sledging.
+- **Seasons Birthday**: a party indoors: papered wall, a curtained window on the sky, a wooden floor, the cake on a draped table, glossy balloons and wrapped boxes in perspective.
+
+- **Seasons St Patrick**: the rainbow is light rather than paint, its colours melting into each other and fading where it meets the ground; distinct trees on the far hill; a soft glow behind the four-leaf clover.
+- **Seasons Autumn**: ribbed pumpkins with a curled stem and a leaf; a weathered fence with grain, nails and leaning boards.
+- **Seasons Easter**: a woven basket with a rim and a ribbon on its handle.
+- **Seasons New Year**: the city lights mirrored in the river.
+- **Seasons Halloween**: each child carries a different candy pail — a jack-o'-lantern, a ghost pail, a little cauldron, a monster pail, a drawstring bag — each heaped with its own sweets (wrapped candies, lollipops, chocolate bars, candy corn).
+
+### Fixes
+- Moon halos and lamp glows fade out softly instead of showing stacked discs.
+
 ## 1.3.0 - 2026-12-12
 
 ### Features
