@@ -122,8 +122,9 @@ def stars(n: int, seed: int, color: str, y_max: float = 300, twinkles=lambda x, 
 
 
 def moon(x: float, y: float, r: float, color: str, glow: str) -> str:
-    return (f'<circle cx="{x}" cy="{y}" r="{f(r * 2.4)}" fill="{glow}" opacity="0.08"/>'
-            f'<circle cx="{x}" cy="{y}" r="{f(r * 1.6)}" fill="{glow}" opacity="0.12"/>'
+    g = f"mg{_n(x)}x{_n(y)}"  # a soft halo, not stacked discs
+    return (f'<radialGradient id="{g}"><stop offset="0" stop-color="{glow}" stop-opacity="0.3"/><stop offset="0.45" stop-color="{glow}" stop-opacity="0.12"/>'
+            f'<stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient><circle cx="{x}" cy="{y}" r="{f(r * 2.6)}" fill="url(#{g})"/>'
             f'<circle cx="{x}" cy="{y}" r="{r}" fill="{big(color)}"/>'
             f'<circle cx="{f(x - r * .3)}" cy="{f(y - r * .2)}" r="{f(r * .18)}" fill="#000" opacity="0.05"/>'
             f'<circle cx="{f(x + r * .35)}" cy="{f(y + r * .3)}" r="{f(r * .12)}" fill="#000" opacity="0.05"/>')
@@ -352,6 +353,111 @@ def treeline(yfn, x0, x1, cols, seed, hmin=10, hmax=22, kind="broad", conifer_sh
 
 
 # ----------------------------------------------------------------------------- spring, Easter
+def grove(yfn, x0, x1, dark: bool, sky: str, seed: int) -> str:
+    """A row of distinct spring trees on a far hill: round crowns lit from the top-left, slim poplars
+    and trees in white or pink blossom. One path per color keeps the file small."""
+    r = random.Random(seed)
+    if dark:
+        green, lit, shade, trunk = ["#26472f", "#2c5236", "#22402b"], "#36603f", "#1a3322", "#2a2420"
+        bloom = [("#8a8270", "#a29a86"), ("#7a5a68", "#94707e")]
+    else:
+        green, lit, shade, trunk = ["#7cb85e", "#88c26a", "#6fae55"], "#a6d688", "#5a9646", "#7a5a44"
+        bloom = [("#f4efe2", "#ffffff"), ("#f2bccf", "#fad6e2")]
+    hz = .3 if not dark else .2
+    green = [_blend(c, sky, hz) for c in green]
+    lit, shade, trunk = _blend(lit, sky, hz), _blend(shade, sky, hz), _blend(trunk, sky, hz)
+    bloom = [(_blend(a, sky, hz * .5), _blend(b, sky, hz * .5)) for a, b in bloom]
+    paths: dict[str, list[str]] = {}
+    trunks, shadows = [], []
+
+    def blob(c: str, cx: float, cy: float, rr: float) -> None:
+        paths.setdefault(c, []).append(f"M{f(cx - rr)} {f(cy)}a{f(rr)} {f(rr)} 0 1 0 {f(2 * rr)} 0a{f(rr)} {f(rr)} 0 1 0 {f(-2 * rr)} 0")
+
+    x = x0
+    while x <= x1:
+        base = yfn(x) + 3
+        h = r.uniform(18, 34)
+        kind = r.random()
+        shadows.append(f"M{f(x - h * .3)} {f(base)}a{f(h * .3)} {f(h * .05)} 0 1 0 {f(h * .6)} 0a{f(h * .3)} {f(h * .05)} 0 1 0 {f(-h * .6)} 0")
+        if kind < .18:  # poplar
+            trunks.append(f"M{f(x - .8)} {f(base)}h1.6v{f(-h * .25)}h-1.6z")
+            c = r.choice(green)
+            paths.setdefault(c, []).append(f"M{f(x)} {f(base - h * 1.15)}C{f(x + h * .2)} {f(base - h * .8)} {f(x + h * .17)} {f(base - h * .3)} {f(x)} {f(base - h * .18)}"
+                                           f"C{f(x - h * .17)} {f(base - h * .3)} {f(x - h * .2)} {f(base - h * .8)} {f(x)} {f(base - h * 1.15)}Z")
+            paths.setdefault(lit, []).append(f"M{f(x - h * .04)} {f(base - h * 1.05)}C{f(x - h * .14)} {f(base - h * .8)} {f(x - h * .13)} {f(base - h * .45)} {f(x - h * .06)} {f(base - h * .3)}"
+                                             f"C{f(x - h * .02)} {f(base - h * .55)} {f(x - h * .02)} {f(base - h * .85)} {f(x - h * .04)} {f(base - h * 1.05)}Z")
+            x += r.uniform(9, 14)
+            continue
+        R = h * .32
+        cx, cy = x, base - h * .66
+        trunks.append(f"M{f(x - 1.3)} {f(base)}l.4 {f(-h * .5)}h1.8l.4 {f(h * .5)}z"
+                      f"M{f(x)} {f(base - h * .38)}l{f(-R * .45)} {f(-R * .5)}M{f(x)} {f(base - h * .42)}l{f(R * .4)} {f(-R * .55)}")
+        if kind < .4:  # in blossom
+            body, top = r.choice(bloom)
+            base_c, lit_c = body, top
+        else:
+            base_c, lit_c = r.choice(green), lit
+        blob(shade, cx + R * .18, cy + R * .2, R * .95)
+        for dx, dy, k in [(-.55, .2, .7), (.55, .22, .68), (0, -.05, .85), (-.25, -.45, .62), (.3, -.38, .6)]:
+            blob(base_c, cx + dx * R, cy + dy * R, R * k)
+        blob(lit_c, cx - R * .32, cy - R * .38, R * .42)
+        blob(lit_c, cx + R * .05, cy - R * .55, R * .28)
+        x += r.uniform(14, 24)
+    out = [f'<path d="{"".join(shadows)}" fill="#000" opacity="0.08"/>',
+           f'<path d="{"".join(trunks)}" fill="{trunk}" stroke="{trunk}" stroke-width="1.2" stroke-linecap="round"/>']
+    order = [shade] + [c for c in paths if c not in (shade, lit) and c not in {b for _, b in bloom}] + [lit] + [b for _, b in bloom]
+    out += [f'<path d="{"".join(paths[c])}" fill="{c}"/>' for c in order if c in paths]
+    return "".join(out)
+
+
+def spring_flower(x: float, y: float, s: float, r: random.Random, dark: bool) -> str:
+    """One Easter meadow flower: a nodding daffodil (petal star and frilled trumpet), a tulip cup,
+    or a tuft of primroses — each with its strap leaves."""
+    stem, leaf = ("#4a9a3e", "#5aac4a") if not dark else ("#2e5a30", "#356836")
+    kind, lean, side = r.random(), r.uniform(-2, 2) * s, r.choice((-1, 1))
+    if kind > .8:  # primroses: low rosette, three five-petalled flowers
+        col, eye = r.choice([("#fff2a0", "#f2a516"), ("#f6b8d0", "#ffd84a"), ("#c8a8ec", "#ffd84a")]) if not dark \
+            else r.choice([("#bfb478", "#a8782a"), ("#a8788c", "#c4a040"), ("#8a76a8", "#c4a040")])
+        out = [f'<path d="M{f(x)} {f(y)}q{f(-9 * s)} {f(-2 * s)} {f(-10 * s)} {f(-7 * s)}q{f(5 * s)} 0 {f(10 * s)} {f(7 * s)}'
+               f'q{f(9 * s)} {f(-2 * s)} {f(10 * s)} {f(-7 * s)}q{f(-5 * s)} 0 {f(-10 * s)} {f(7 * s)}z" fill="{leaf}"/>']
+        for dx, dy in [(-4, -6), (3.5, -7), (0, -10)]:
+            cx, cy = x + dx * s, y + dy * s
+            pet = "".join(f'<circle cx="{f(cx + math.cos(a) * 1.9 * s)}" cy="{f(cy + math.sin(a) * 1.9 * s)}" r="{f(1.6 * s)}"/>'
+                          for a in [k * 2 * math.pi / 5 - math.pi / 2 for k in range(5)])
+            out.append(f'<g fill="{col}">{pet}</g><circle cx="{f(cx)}" cy="{f(cy)}" r="{f(.9 * s)}" fill="{eye}"/>')
+        return "".join(out)
+    hx, hy = x + lean, y - 19 * s
+    out = [f'<path d="M{f(x)} {f(y)}c{f(-6 * s)} {f(-6 * s)} {f(-7 * s)} {f(-14 * s)} {f(-4 * s)} {f(-20 * s)}c{f(0)} {f(7 * s)} {f(2 * s)} {f(13 * s)} {f(5 * s)} {f(20 * s)}z'
+           f'M{f(x)} {f(y)}c{f(5 * s)} {f(-5 * s)} {f(6 * s)} {f(-10 * s)} {f(4 * s)} {f(-15 * s)}c{f(1 * s)} {f(6 * s)} {f(-1 * s)} {f(10 * s)} {f(-3 * s)} {f(15 * s)}z" fill="{leaf}"/>',
+           f'<path d="M{f(x)} {f(y)}Q{f(x + lean * .2)} {f(y - 10 * s)} {f(hx)} {f(hy)}" stroke="{stem}" stroke-width="{f(1.3 * s)}" fill="none"/>']
+    if kind < .5:  # daffodil, nodding to one side
+        petal, cup, rim = (("#fff6b8", "#f7b52c", "#e8891a") if r.random() < .75 else ("#ffffff", "#f7c84a", "#ec9a2a")) if not dark \
+            else ("#cfc48a", "#b88a30", "#a06a1e")
+        cx, cy = hx + side * 1.2 * s, hy + 1 * s
+        d = f"M{f(cx)} {f(cy)}"
+        for k in range(6):
+            a = k * math.pi / 3 + .3
+            tx, ty = cx + math.cos(a) * 5.4 * s * .8, cy + math.sin(a) * 5.4 * s
+            l1 = (cx + math.cos(a - .62) * 5 * s * .8, cy + math.sin(a - .62) * 5 * s)
+            l2 = (cx + math.cos(a + .62) * 5 * s * .8, cy + math.sin(a + .62) * 5 * s)
+            d += f"Q{f(l1[0])} {f(l1[1])} {f(tx)} {f(ty)}Q{f(l2[0])} {f(l2[1])} {f(cx)} {f(cy)}"
+        ex = cx + side * 5 * s
+        out.append(f'<path d="{d}" fill="{petal}" stroke="{_blend(petal, "#000000", .12)}" stroke-width="{f(.3 * s)}"/>'
+                   f'<path d="M{f(cx)} {f(cy - 1.5 * s)}L{f(ex)} {f(cy - 2.6 * s)}L{f(ex)} {f(cy + 2.6 * s)}L{f(cx)} {f(cy + 1.5 * s)}Z" fill="{cup}"/>'
+                   f'<ellipse cx="{f(ex)}" cy="{f(cy)}" rx="{f(1 * s)}" ry="{f(3 * s)}" fill="{rim}"/>'
+                   f'<path d="M{f(ex)} {f(cy - 3 * s)}l{f(side * .8 * s)} {f(1 * s)}l{f(-side * .6 * s)} {f(1 * s)}l{f(side * .8 * s)} {f(1 * s)}l{f(-side * .6 * s)} {f(1 * s)}l{f(side * .8 * s)} {f(1 * s)}"'
+                   f' stroke="{rim}" stroke-width="{f(.5 * s)}" fill="none"/>')
+        return "".join(out)
+    # tulip: a closed cup of three petals with a lit edge
+    c1 = r.choice(["#e5484f", "#f589b4", "#f6b731", "#a56ad6", "#ffffff"] if not dark else ["#a8434b", "#b5708f", "#c4973a", "#7f58a8", "#d8d2dc"])
+    c2 = _blend(c1, "#000000", .2)
+    out.append(f'<g transform="translate({f(hx)} {f(hy + 1 * s)}) scale({f(s)})">'
+               f'<path d="M-3.4 0C-3.8 -4 -3.2 -7.6 -1.7 -9.2L-.6 -6.6L0 -9.8L.8 -6.6L1.9 -9.2C3.4 -7.6 3.8 -4 3.4 0C1.7 1.9 -1.7 1.9 -3.4 0Z" fill="{c1}"/>'
+               f'<path d="M-1.1 -.2C-1.7 -4 -.8 -8 0 -9.8C.8 -8 1.7 -4 1.1 -.2Z" fill="{c2}"/>'
+               f'<path d="M-2.6 -1C-3 -4 -2.6 -6.6 -1.8 -8" stroke="#fff" stroke-opacity=".45" stroke-width=".6" fill="none"/></g>')
+    return "".join(out)
+
+
 def spring(dark: bool, easter: bool = False) -> str:
     if dark:
         far, mid, near, near_hi = "#1d3a3a", "#21412f", "#284d31", "#2f5a38"
@@ -366,14 +472,15 @@ def spring(dark: bool, easter: bool = False) -> str:
         tulips = ["#e5484f", "#f6b731", "#f589b4", "#ffffff", "#a56ad6"]
         grassc = ["#5fa34d", "#4c8f3e", "#79b85e"]
     p = []
+    low = 90 if easter else 0  # at Easter the sky holds the bells: bring it below the dashboard header
     if dark:
         p.append(stars(60, 11, "#ffffff", 260))
-        p.append(moon(560, 70, 22, "#f6ecc8", "#f6ecc8"))
+        p.append(moon(560, 70 + low, 22, "#f6ecc8", "#f6ecc8"))
     else:
-        p.append(cloud(-220, 50, .8, "#ffffff", .85, 40, 75))
-        p.append(cloud(110, 70, 1.0, "#ffffff", .9, 40, 70))
-        p.append(cloud(330, 40, .7, "#ffffff", .8, -30, 80))
-        p.append(cloud(640, 60, .8, "#ffffff", .85, -25, 65))
+        p.append(cloud(-220, 50 + low, .8, "#ffffff", .85, 40, 75))
+        p.append(cloud(110, 70 + low, 1.0, "#ffffff", .9, 40, 70))
+        p.append(cloud(330, 40 + low, .7, "#ffffff", .8, -30, 80))
+        p.append(cloud(640, 60 + low, .8, "#ffffff", .85, -25, 65))
     # hills, with the forest edge on the middle one
     p.append(f'<path d="{ridge(300, 18, 6, 3)}" fill="{big(far)}"/>')
     mid_line = (330, 16, 5, 4)
@@ -385,10 +492,14 @@ def spring(dark: bool, easter: bool = False) -> str:
     else:
         acc = ["#f2b8cc", "#f6c9d7", "#ffffff"] if not easter else ["#fff2b8", "#ffffff", "#f6e08a"]
     hi_t = .25 if not dark else .08
-    p.append(treeline(lambda x: ridge_y(*mid_line, x), X0, 330, greens, 6, 16, 30, accent=acc, accent_share=.22,
-                      haze=sky, haze_t=.35, conifer_share=.08, hi_t=hi_t))
-    p.append(treeline(lambda x: ridge_y(*mid_line, x) + 4, 640, 730, greens, 7, 18, 32, accent=acc, accent_share=.2,
-                      haze=sky, haze_t=.3, hi_t=hi_t))
+    if easter:
+        p.append(grove(lambda x: ridge_y(*mid_line, x), X0, 330, dark, sky, 6))
+        p.append(grove(lambda x: ridge_y(*mid_line, x) + 4, 650, 730, dark, sky, 7))
+    else:
+        p.append(treeline(lambda x: ridge_y(*mid_line, x), X0, 330, greens, 6, 16, 30, accent=acc, accent_share=.22,
+                          haze=sky, haze_t=.35, conifer_share=.08, hi_t=hi_t))
+        p.append(treeline(lambda x: ridge_y(*mid_line, x) + 4, 640, 730, greens, 7, 18, 32, accent=acc, accent_share=.2,
+                          haze=sky, haze_t=.3, hi_t=hi_t))
     p.append(f'<path d="{ridge(378, 12, 5, 9)}" fill="{big(near)}"/>')
     p.append(f'<path d="{ridge(392, 10, 6, 10)}" fill="{near_hi}" opacity="0.6"/>')
     p.append(f'<path d="M300 480C330 440 380 410 470 392L500 392C440 414 400 446 390 480Z" fill="{"#d9c9a0" if not dark else "#4a4535"}" opacity="0.8"/>')
@@ -399,28 +510,23 @@ def spring(dark: bool, easter: bool = False) -> str:
         r = random.Random(31)
         petal = f'<ellipse cx="0" cy="0" rx="4" ry="2.4" fill="{blossoms[1]}"/>'
         p.append("".join(falling(petal, r.uniform(440, 720), r.uniform(-160, -40), r.uniform(9, 14), r.uniform(0, 14)) for _ in range(14)))
-    # tulips, or daffodils at Easter
+    # tulips, or a meadow of daffodils, tulips and primroses at Easter
     r = random.Random(41)
     fl = []
     stem = "#3f8a3a" if not dark else "#2e5a30"
-    star_fill, heart = ("#fff6c2", "#f2a516") if not dark else ("#cfc48a", "#c4882a")
     for _ in range(64):
         x, y = r.uniform(X0, W), r.uniform(408, 474)
         if 300 < x < 470 and y < 440:
             continue
         s = .6 + (y - 400) / 90
         c = r.choice(tulips)
+        if easter:
+            fl.append(spring_flower(x, y, s, r, dark))
+            continue
         fl.append(f'<path d="M{f(x)} {f(y)}v{f(-14 * s)}" stroke="{stem}" stroke-width="{f(1.6 * s)}"/>'
                   f'<path d="M{f(x)} {f(y - 3 * s)}q{f(-6 * s)} {f(-4 * s)} {f(-5 * s)} {f(-11 * s)}q{f(4 * s)} {f(3 * s)} {f(5 * s)} {f(9 * s)}Z" fill="{stem}"/>')
-        if easter and r.random() < .6:
-            yc = y - 16 * s
-            star = " ".join(f"{f(x + math.cos(a) * (6 if k % 2 == 0 else 2.2) * s)},{f(yc + math.sin(a) * (6 if k % 2 == 0 else 2.2) * s)}"
-                            for k, a in enumerate(i * math.pi / 6 for i in range(12)))
-            fl.append(f'<polygon points="{star}" fill="{star_fill}" stroke="{star_fill}" stroke-width="{f(1.4 * s)}" stroke-linejoin="round"/>'
-                      f'<circle cx="{f(x)}" cy="{f(yc)}" r="{f(2.2 * s)}" fill="{heart}"/>')
-        else:
-            fl.append(f'<path d="M{f(x - 4 * s)} {f(y - 20 * s)}l{f(2 * s)} {f(3 * s)}l{f(2 * s)} {f(-3 * s)}l{f(2 * s)} {f(3 * s)}l{f(2 * s)} {f(-3 * s)}'
-                      f'v{f(4 * s)}q{f(-4 * s)} {f(6 * s)} {f(-8 * s)} 0Z" fill="{c}"/>')
+        fl.append(f'<path d="M{f(x - 4 * s)} {f(y - 20 * s)}l{f(2 * s)} {f(3 * s)}l{f(2 * s)} {f(-3 * s)}l{f(2 * s)} {f(3 * s)}l{f(2 * s)} {f(-3 * s)}'
+                  f'v{f(4 * s)}q{f(-4 * s)} {f(6 * s)} {f(-8 * s)} 0Z" fill="{c}"/>')
     p.append(grass(43, 400, 480, 150, grassc))
     p.append('<g stroke-linecap="round">' + "".join(fl) + "</g>")
     # fireflies (night), butterflies (day)
@@ -471,14 +577,25 @@ def bunny(x, y, s, dark, uid):
             '<circle cx="46" cy="-74.6" r="1.4" fill="#fff"/><circle cx="43.4" cy="-71" r="0.7" fill="#fff" opacity="0.6"/>'
             '<path d="M57 -64q2 -2 3 0q0 2 -1.5 3q-1.5 -1 -1.5 -3z" fill="#d98a8a"/>'
             f'<path d="M58.5 -61v3q-2 2 -4 1" stroke="{shade}" stroke-width="1" fill="none"/>'
-            f'<path d="M56 -62l16 -4M56 -61l17 1M55 -60l14 5" stroke="{shade}" stroke-width="0.7" opacity="0.8"/>')
+            f'<path d="M56 -62l16 -4M56 -61l17 1M55 -60l14 5M54 -63l12 -8" stroke="{shade}" stroke-width="0.6" opacity="0.7"/>'
+            # fur: tufts on the cheek and chest, strokes along the back, toes, a blush, fluff on the tail
+            f'<path d="M24 -56q2 5 6 4q1 4 6 3q2 3 6 0q3 2 6 -2q-10 -4 -24 -5z" fill="{light}" opacity="0.9"/>'
+            f'<path d="M6 -44q-3 4 0 6q-3 3 0 6q-2 4 2 5q4 -8 0 -17z" fill="{light}" opacity="0.9"/>'
+            f'<path d="M-36 -50q3 -2 6 -1M-26 -58q3 -2 6 -1M-14 -62q3 -2 6 -1M-44 -36q2 -3 5 -3M-48 -22q2 -3 5 -3M-2 -60q3 -1 6 0" stroke="{shade}" stroke-width="1.1" fill="none" opacity="0.45" stroke-linecap="round"/>'
+            f'<path d="M26 -1v-3M29 -1.5v-3M16 -1v-3M19 -1v-3M-4 -1v-3M-8 -1v-3" stroke="{shade}" stroke-width="0.8" opacity="0.6" stroke-linecap="round"/>'
+            '<ellipse cx="50" cy="-60" rx="4.5" ry="3" fill="#f08a9a" opacity="0.3"/>'
+            f'<path d="M-58 -28l3 1M-52 -36l2 2M-44 -32l-1 3M-56 -22l3 -1" stroke="{shade}" stroke-width="0.7" opacity="0.35"/>'
+            '<path d="M41.5 -76.5q3 -2 6.5 0" stroke="#fff" stroke-width="0.6" fill="none" opacity="0.5"/>')
     ear = ('<g><animateTransform attributeName="transform" type="rotate" values="0 34 -84;-6 34 -84;0 34 -84;0 34 -84" '
            'keyTimes="0;0.1;0.2;1" dur="5s" repeatCount="indefinite"/>'
            f'<path d="M26 -84C24 -114 30 -142 40 -142C50 -140 44 -110 38 -84Z" fill="{fur}"/>'
            f'<path d="M30 -88C29 -112 33 -134 39 -135C44 -133 39 -110 35 -88Z" fill="{ear_in}"/>'
            f'<path d="M27 -86C26 -110 30 -136 38 -140" stroke="{light}" stroke-width="1.4" fill="none" opacity="0.7"/></g>')
+    nose = ('<g><animateTransform attributeName="transform" type="translate" values="0 0;0.6 -0.6;0 0;0.6 -0.6;0 0;0 0" '
+            'keyTimes="0;0.04;0.08;0.12;0.16;1" dur="4s" repeatCount="indefinite"/>'
+            '<path d="M57 -64q2 -2 3 0q0 2 -1.5 3q-1.5 -1 -1.5 -3z" fill="#e28c96"/><circle cx="58" cy="-63.6" r="0.5" fill="#fff" opacity="0.7"/></g>')
     place = f'transform="translate({x} {y}) scale({s})"'
-    return f'<g {place}>{body}</g>' + motion(f'<g {place}>{ear}</g>')
+    return f'<g {place}>{body}</g>' + motion(f'<g {place}>{ear}{nose}</g>')
 
 
 def egg(cx, cy, rx, ry, base, deco, kind, rot=0) -> str:
@@ -518,16 +635,33 @@ def easter_layer(dark: bool) -> str:
                                   (530, 458, 1, "zigzag", 10, .6), (60, 430, 2, "band", 4, 1.4), (-160, 452, 1, "dots", 6, .3)]:
         p.append(motion(f'<g><animateTransform attributeName="transform" type="rotate" values="0 {x} {y + 14};-7 {x} {y + 14};0 {x} {y + 14};7 {x} {y + 14};0 {x} {y + 14}" '
                         f'dur="3s" begin="-{dl}s" repeatCount="indefinite"/>{egg(x, y, 10, 13, eggs[c], "#ffffff", k, rot)}</g>'))
-    # flying bells
-    bell, ribbon = ("#d9b04a", "#c9799c") if dark else ("#e2b33c", "#e85d8a")
-    for (x, y, s, dl) in [(470, 60, 1, 0), (530, 96, .75, 1.5)]:
-        p.append(motion(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="3.5s" begin="-{dl}s" repeatCount="indefinite"/>'
-                        f'<g transform="translate({x} {y}) scale({s}) rotate(-14)">'
-                        f'<path d="M-16 14c0 -26 4 -34 16 -34c12 0 16 8 16 34l4 6h-40z" fill="{bell}"/>'
-                        '<path d="M-10 4c0 -14 3 -18 6 -20" stroke="#fff" stroke-width="2.5" fill="none" opacity="0.5"/>'
-                        f'<circle cx="0" cy="22" r="4" fill="{bell}"/><path d="M-20 18h40" stroke="#000" stroke-opacity="0.12" stroke-width="2"/>'
-                        f'<path d="M0 -20c-10 -12 -22 -6 -16 2c4 6 12 0 16 -2c4 2 12 8 16 2c6 -8 -6 -14 -16 -2z" fill="{ribbon}"/>'
-                        f'<path d="M-2 -18q-8 14 -22 14M2 -18q8 14 22 18" stroke="{ribbon}" stroke-width="3" fill="none"/></g></g>'))
+    # winged bells flying back from Rome, swinging and ringing, low enough to clear the dashboard header
+    bell, bell_hi, bell_lo, ribbon = ("#d9b04a", "#f0d27a", "#9a7428", "#c9799c") if dark else ("#e8b83c", "#fde49a", "#b0821e", "#e85d8a")
+    uid = "d" if dark else "l"
+    for i, (x, y, s, dl, rot) in enumerate([(455, 150, 1.25, 0, -12), (548, 196, .95, 1.5, 10)]):
+        g = f"bell{uid}{i}"
+        wing = ('<path d="M0 0C6 -10 18 -16 30 -14C24 -10 28 -8 22 -4C26 -2 22 2 16 1C18 4 12 6 6 4Z" fill="#ffffff" stroke="#c4cada" stroke-width="0.7"/>'
+                '<path d="M4 -1C12 -8 20 -11 26 -12M6 2C12 -2 18 -4 22 -4" stroke="#d8dce8" stroke-width="0.8" fill="none"/>')
+        flap = '<animateTransform attributeName="transform" type="scale" values="1 1;1 0.45;1 1" dur="0.5s" repeatCount="indefinite"/>'
+        p.append(motion(
+            f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x} {y - 8};{x} {y}" dur="3.5s" begin="-{dl}s" repeatCount="indefinite"/>'
+            f'<g transform="scale({s})"><linearGradient id="{g}" x1="0" x2="1"><stop offset="0" stop-color="{bell_lo}"/><stop offset="0.3" stop-color="{bell_hi}"/>'
+            f'<stop offset="0.55" stop-color="{bell}"/><stop offset="1" stop-color="{bell_lo}"/></linearGradient>'
+            f'<g transform="translate(-13 -6)"><g transform="scale(-1 1)">{flap}{wing}</g></g><g transform="translate(13 -6)"><g>{flap}{wing}</g></g>'
+            f'<g transform="rotate({rot})"><animateTransform attributeName="transform" type="rotate" values="{rot};{-rot};{rot}" dur="1.8s" begin="-{dl}s" repeatCount="indefinite"/>'
+            f'<g><animateTransform attributeName="transform" type="rotate" values="-16 0 12;16 0 12;-16 0 12" dur="1.8s" begin="-{f(dl + .25)}s" repeatCount="indefinite"/>'
+            f'<path d="M0 12v12" stroke="{bell_lo}" stroke-width="1.6"/><circle cx="0" cy="25" r="3.4" fill="{bell_lo}"/></g>'
+            f'<path d="M-4 -20a4 4 0 1 1 8 0" stroke="{bell_lo}" stroke-width="2.4" fill="none"/>'
+            f'<path d="M-15 15C-15 0 -14 -18 0 -20C14 -18 15 0 15 15Q19 19 22 21H-22Q-19 19 -15 15Z" fill="url(#{g})"/>'
+            f'<ellipse cx="0" cy="21" rx="22" ry="3" fill="{bell_lo}"/><ellipse cx="0" cy="21.4" rx="18" ry="1.8" fill="#3a2a10" opacity="0.55"/>'
+            f'<path d="M-14.6 4Q0 7 14.6 4M-15 8Q0 11 15 8" stroke="{bell_lo}" stroke-width="1.1" fill="none"/>'
+            f'<path d="M-9 -12C-11 -4 -11 6 -12 14" stroke="#fff" stroke-width="2.4" fill="none" opacity="0.45" stroke-linecap="round"/>'
+            f'<circle cx="-6" cy="6.3" r="0.8" fill="{bell_lo}"/><circle cx="0" cy="7" r="0.8" fill="{bell_lo}"/><circle cx="6" cy="6.3" r="0.8" fill="{bell_lo}"/>'
+            f'<path d="M0 -21c-9 -11 -20 -6 -15 1c4 5 11 0 15 -1c4 1 11 6 15 1c5 -7 -6 -12 -15 -1z" fill="{ribbon}"/>'
+            f'<path d="M0 -21c-6 -6 -12 -5 -11 -1M0 -21c6 -6 12 -5 11 -1" stroke="#fff" stroke-width="0.8" fill="none" opacity="0.5"/>'
+            f'<circle cx="0" cy="-21" r="2.6" fill="{_blend(ribbon, "#000000", .15)}"/>'
+            f'<path d="M-1.5 -19.5q-4 10 -10 18l3 -1l-1 3M1.5 -19.5q4 10 11 17l-3 0l2 2.6" stroke="{ribbon}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>'
+            '</g></g></g>'))
     return "".join(p)
 
 
