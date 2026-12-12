@@ -23,6 +23,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/spring-light.png" alt="Seasons Spring light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/spring-dark.png" alt="Seasons Spring dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/spring-light.gif" alt="Seasons Spring light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/spring-dark.gif" alt="Seasons Spring dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Summer
 
@@ -31,6 +32,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/summer-light.png" alt="Seasons Summer light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/summer-dark.png" alt="Seasons Summer dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/summer-light.gif" alt="Seasons Summer light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/summer-dark.gif" alt="Seasons Summer dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Autumn
 
@@ -39,6 +41,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/autumn-light.png" alt="Seasons Autumn light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/autumn-dark.png" alt="Seasons Autumn dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/autumn-light.gif" alt="Seasons Autumn light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/autumn-dark.gif" alt="Seasons Autumn dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Winter
 
@@ -47,6 +50,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-light.png" alt="Seasons Winter light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-dark.png" alt="Seasons Winter dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-light.gif" alt="Seasons Winter light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/winter-dark.gif" alt="Seasons Winter dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Valentine
 
@@ -55,6 +59,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/valentine-light.png" alt="Seasons Valentine light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/valentine-dark.png" alt="Seasons Valentine dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/valentine-light.gif" alt="Seasons Valentine light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/valentine-dark.gif" alt="Seasons Valentine dark, animated" width="400" loading="lazy"> |
 
 ### Seasons St Patrick
 
@@ -63,6 +68,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/st-patrick-light.png" alt="Seasons St Patrick light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/st-patrick-dark.png" alt="Seasons St Patrick dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/st-patrick-light.gif" alt="Seasons St Patrick light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/st-patrick-dark.gif" alt="Seasons St Patrick dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Easter
 
@@ -71,6 +77,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-light.png" alt="Seasons Easter light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-dark.png" alt="Seasons Easter dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-light.gif" alt="Seasons Easter light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/easter-dark.gif" alt="Seasons Easter dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Halloween
 
@@ -79,6 +86,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/halloween-light.png" alt="Seasons Halloween light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/halloween-dark.png" alt="Seasons Halloween dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/halloween-light.gif" alt="Seasons Halloween light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/halloween-dark.gif" alt="Seasons Halloween dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Christmas
 
@@ -87,6 +95,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/christmas-light.png" alt="Seasons Christmas light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/christmas-dark.png" alt="Seasons Christmas dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/christmas-light.gif" alt="Seasons Christmas light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/christmas-dark.gif" alt="Seasons Christmas dark, animated" width="400" loading="lazy"> |
 
 ### Seasons New Year
 
@@ -95,6 +104,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/new-year-light.png" alt="Seasons New Year light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/new-year-dark.png" alt="Seasons New Year dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/new-year-light.gif" alt="Seasons New Year light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/new-year-dark.gif" alt="Seasons New Year dark, animated" width="400" loading="lazy"> |
 
 ### Seasons Birthday
 
@@ -103,6 +113,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-light.png" alt="Seasons Birthday light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-dark.png" alt="Seasons Birthday dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-light.gif" alt="Seasons Birthday light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-dark.gif" alt="Seasons Birthday dark, animated" width="400" loading="lazy"> |
 
 ## Features
 
