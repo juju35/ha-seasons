@@ -8,7 +8,7 @@
 - **Seasons Spring**: a new cherry tree in bloom, its gnarled limbs carrying separate clouds of blossom.
 - **Seasons Easter**: the bunny has fur tufts, toes, a blush and a twitching nose.
 - **Seasons Valentine**: a Victorian park lamp and a cast-iron park bench with wooden slats.
-- **Seasons Summer**: a sailboat with a curved hull, a cabin, a boom and a reflection; a palm tree with feathered fronds; a lighthouse with a gallery, a lantern room and a keeper's house.
+- **Seasons Summer**: a sailboat with a curved hull, a cabin, a boom and a reflection, and the distant boats rigged the same way; a palm tree with hanging leaflets and rings following its curved trunk; a lighthouse with a gallery, a lantern room and a keeper's house; gliding gulls; a long swell, broken foam near the shore and a lace of foam washing on the wet sand; a striped, fringed towel with flip-flops. Sea glints no longer cross the boats.
 - **Seasons New Year**: fireworks burst into dotted trails that droop and fade (peonies, rings, golden willows) with a soft flash; the skyline gets setback towers, pointed roofs, domes, water tanks and cool-lit windows.
 
 ### Fixes

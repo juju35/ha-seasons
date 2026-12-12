@@ -672,26 +672,68 @@ def easter_layer(dark: bool) -> str:
 
 
 # ----------------------------------------------------------------------------- summer
-def frond(x0: float, y0: float, ang: float, ln: float, droop: float) -> tuple[str, str]:
-    """A palm frond: a curved rib and leaflets swept back along it, shorter towards the tip.
-    Returns (rib path, leaflet path)."""
+def frond(x0: float, y0: float, ang: float, ln: float, droop: float) -> tuple[str, str, str]:
+    """A coconut palm frond: an arching rib with lance-shaped leaflets hanging from both sides under
+    their own weight, longest mid-frond. Returns (rib, upper leaflets, lower leaflets)."""
     ex, ey = x0 + math.cos(ang) * ln, y0 + math.sin(ang) * ln + droop
-    cx, cy = x0 + math.cos(ang) * ln * .55, y0 + math.sin(ang) * ln * .55 - droop * .5
+    cx, cy = x0 + math.cos(ang) * ln * .5, y0 + math.sin(ang) * ln * .5 - ln * .28
     rib = f"M{_n(x0)} {_n(y0)}Q{_n(cx)} {_n(cy)} {_n(ex)} {_n(ey)}"
-    leaf = []
-    for i in range(2, 14):
-        t = i / 14
+    up, low = [], []
+    for i in range(2, 21):
+        t = i / 21
         px = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * ex
         py = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * ey
         tx, ty = 2 * (1 - t) * (cx - x0) + 2 * t * (ex - cx), 2 * (1 - t) * (cy - y0) + 2 * t * (ey - cy)
         n = math.hypot(tx, ty) or 1
         tx, ty = tx / n, ty / n
-        size = ln * .34 * (1 - t * .7)
-        for side in (-1, 1):
-            nx, ny = -ty * side, tx * side
-            lx, ly = px + (nx * .7 - tx * .5) * size, py + (ny * .7 - ty * .5) * size + size * .55
-            leaf.append(f"M{f(px)} {f(py)}L{f(lx)} {f(ly)}")
-    return rib, "".join(leaf)
+        L = ln * .36 * (.35 + .9 * math.sin(math.pi * min(1, t * 1.15)))
+        for side, bucket in ((1, up), (-1, low)):
+            nx, ny = ty * side, -tx * side                      # the side's normal
+            dx, dy = tx * .35 + nx * .45, ty * .35 + ny * .45 + .75   # swept forward and hanging down
+            m = math.hypot(dx, dy)
+            dx, dy = dx / m, dy / m
+            w = L * .09
+            qx, qy = -dy * w, dx * w
+            mx, my = px + dx * L * .45, py + dy * L * .45
+            bucket.append(f"M{f(px)} {f(py)}Q{f(mx + qx)} {f(my + qy)} {f(px + dx * L)} {f(py + dy * L)}Q{f(mx - qx)} {f(my - qy)} {f(px)} {f(py)}Z")
+    return rib, "".join(up), "".join(low)
+
+
+def gull() -> str:
+    """A gliding herring gull seen from below-side: white body, grey wings with black tips, a slow
+    flap of the bent wings."""
+    up = "M-2 -1C-6 -8 -11 -10 -18 -7L-14 -3C-10 -3 -6 0 -2 2ZM2 -1C6 -8 11 -10 18 -7L14 -3C10 -3 6 0 2 2Z"
+    down = "M-2 -1C-6 -3 -11 -1 -17 3L-13 4C-9 3 -5 3 -2 2ZM2 -1C6 -3 11 -1 17 3L13 4C9 3 5 3 2 2Z"
+    tip_up = "M-18 -7L-14 -3L-15.6 -7.6ZM18 -7L14 -3L15.6 -7.6Z"
+    tip_down = "M-17 3L-13 4L-14.4 2ZM17 3L13 4L14.4 2Z"
+    return ('<g transform="scale(1.3)">' +f'<path d="{up}" fill="#c4ccd6" stroke="#8a96a4" stroke-width=".4"><animate attributeName="d" values="{up};{down};{up}" dur="1.6s" repeatCount="indefinite"/></path>'
+            f'<path d="{tip_up}" fill="#2a2a30"><animate attributeName="d" values="{tip_up};{tip_down};{tip_up}" dur="1.6s" repeatCount="indefinite"/></path>'
+            '<ellipse cx="0" cy="1" rx="4.2" ry="1.8" fill="#ffffff"/><circle cx="-4" cy=".4" r="1.4" fill="#ffffff"/>'
+            '<path d="M-5.2 .4l-1.8 .4l1.8 .3z" fill="#f2b43a"/><path d="M4 1l2.4 -.6l-.4 1.4z" fill="#ffffff"/></g>')
+
+
+def towel(dark: bool) -> str:
+    """A striped beach towel lying flat on the sand in perspective, fringed at both ends, a soft
+    ripple across it, with a pair of flip-flops."""
+    base, stripe = ("#3aa0d8", "#ffffff") if not dark else ("#2b6f99", "#c8d0d8")
+    # corners: near edge wider than the far one (perspective)
+    a, b, c, d = (104, 470), (184, 462), (172, 446), (112, 452)
+    def lerp(p: tuple[float, float], q: tuple[float, float], t: float) -> tuple[float, float]:
+        return p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+    out = [f'<path d="M{a[0]} {a[1]}L{b[0]} {b[1]}L{c[0]} {c[1]}L{d[0]} {d[1]}Z" fill="{base}"/>']
+    for t0, t1 in [(.12, .2), (.32, .4), (.6, .68), (.8, .88)]:  # stripes across the towel's length
+        p0, p1, p2, p3 = lerp(a, b, t0), lerp(a, b, t1), lerp(d, c, t1), lerp(d, c, t0)
+        out.append(f'<path d="M{f(p0[0])} {f(p0[1])}L{f(p1[0])} {f(p1[1])}L{f(p2[0])} {f(p2[1])}L{f(p3[0])} {f(p3[1])}Z" fill="{stripe}" opacity="0.9"/>')
+    m0, m1 = lerp(a, b, .5), lerp(d, c, .5)
+    out.append(f'<path d="M{f(m0[0] - 3)} {f(m0[1])}Q{f(m0[0] + 2)} {f((m0[1] + m1[1]) / 2)} {f(m1[0] - 2)} {f(m1[1])}" stroke="#000" stroke-width="3" opacity="0.07" fill="none"/>')
+    fringe = "".join(f"M{f(lerp(a, d, t)[0])} {f(lerp(a, d, t)[1])}l-2.4 .6M{f(lerp(b, c, t)[0])} {f(lerp(b, c, t)[1])}l2.4 -.6" for t in [i / 7 for i in range(8)])
+    out.append(f'<path d="{fringe}" stroke="{stripe}" stroke-width=".8" stroke-linecap="round"/>')
+    out.append('<path d="M126 476q-2 -6 1 -9q3 2 2 9q-1 2 -3 0zM133 477q-2 -6 1 -9q3 2 2 9q-1 2 -3 0z" fill="#f2a516"/>'
+               '<path d="M127 470l1 2l1 -2M134 471l1 2l1 -2" stroke="#e8505b" stroke-width=".8" fill="none"/>')
+    return "".join(out)
+
+
+BOATS = [(452, 552, 250, 386), (326, 362, 290, 324), (-145, -115, 294, 320)]  # x0, x1, y0, y1 of the sailboats and their reflections
 
 
 def summer(dark: bool) -> str:
@@ -738,12 +780,34 @@ def summer(dark: bool) -> str:
     # sea, glittering
     p.append(f'<rect x="{X0}" y="300" width="{W - X0}" height="110" fill="url(#sea{k})"/>')
     r = random.Random(71)
-    glints = "".join(f'<path d="M{f(r.uniform(X0, W))} {f(r.uniform(306, 400))}h{f(r.uniform(6, 18))}" stroke-width="1.2" opacity="0.5">'
-                     f'{twinkle(r.uniform(2, 4), r.uniform(0, 4), .05)}</path>' for _ in range(48))
+    spots = [(r.uniform(X0, W), r.uniform(306, 384), r.uniform(6, 18)) for _ in range(56)]
+    glints = "".join(f'<path d="M{f(x)} {f(y)}h{f(w)}" stroke-width="1.2" opacity="0.5">{twinkle(r.uniform(2, 4), r.uniform(0, 4), .05)}</path>'
+                     for x, y, w in spots if not any(bx0 < x + w and x < bx1 and by0 < y < by1 for bx0, bx1, by0, by1 in BOATS))  # glints sit on open water
     p.append(motion(f'<g stroke="#ffffff" stroke-linecap="round">{glints}</g>'))
     rc = "#fff3b8" if not dark else "#f7eccb"
     p.append(motion("".join(f'<ellipse cx="600" cy="{306 + i * 9}" rx="{f(22 - i * 1.4 + (i % 2) * 6)}" ry="1.6" fill="{rc}" opacity="{f(.7 - i * .05)}">'
                             f'{twinkle(1.8, i * .3, .3)}</ellipse>' for i in range(10))))
+    # swell: long low crests, closer and more marked towards the beach
+    r = random.Random(74)
+    swell = []
+    for row in range(7):
+        y0 = 312 + row * row * 1.7
+        x = X0 + r.uniform(0, 40)
+        while x < W:
+            w = r.uniform(30, 70) * (1 + row * .25)
+            if not any(bx0 < x + w and x < bx1 and by0 < y0 < by1 for bx0, bx1, by0, by1 in BOATS):  # never across a boat
+                swell.append(f"M{_n(x)} {_n(y0 + r.uniform(-2, 2))}q{_n(w / 2)} {f(-1.2 - row * .3)} {_n(w)} 0")
+            x += w + r.uniform(20, 60)
+    p.append(f'<path d="{"".join(swell)}" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.35" stroke-linecap="round"/>')
+    # foam where the waves break near the shore: soft broken lines, no solid band
+    foam = []
+    for row, y0 in enumerate((386, 392)):
+        x = X0 + row * 23
+        while x < W:
+            w = r.uniform(26, 54)
+            foam.append(f"M{_n(x)} {y0 + r.uniform(-1.5, 1.5):.0f}q{_n(w * .3)} -3 {_n(w * .6)} -1q{_n(w * .2)} 1 {_n(w * .4)} 1")
+            x += w + r.uniform(8, 26)
+    p.append(f'<path d="{"".join(foam)}" stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.7" stroke-linecap="round"/>')
     # sailboats (still: they sit between the waves)
     hull, sail, sail2 = ("#d9e2ea", "#e7e1d3", "#c96a45") if dark else ("#ffffff", "#ffffff", "#ef7b45")
     sail_sh = _blend(sail, "#7a8a9a", .25)
@@ -759,24 +823,31 @@ def summer(dark: bool) -> str:
              '<path d="M500 258l12 4l-12 4z" fill="#d64545"/><path d="M500 260L460 343" stroke="#6b5a48" stroke-width=".6"/></g>'
              f'<path d="M462 362h84" stroke="#ffffff" stroke-width="1.4" opacity="0.5" stroke-dasharray="6 4"/>'
              f'<path d="M478 366h48M484 371h36M490 376h24M466 372h8M496 382h12" stroke="{hull}" stroke-width="1.6" opacity="0.3" stroke-linecap="round"/>'  # reflection
-             f'<path d="M330 318q2 5 6 5h12q4 -1 6 -5z" fill="{hull}" opacity="0.8"/><path d="M342 316V296Q349 305 352 316z" fill="{sail}" opacity="0.8"/>'
-             f'<path d="M-140 314q1 4 4 4h10q3 0 4 -4z" fill="{hull}" opacity="0.7"/><path d="M-131 312V297Q-126 304 -124 312z" fill="{sail}" opacity="0.7"/>')
-    # beach
+             )
+    for (bx, by, bs, op, jib) in [(342, 318, .26, .85, sail2), (-131, 314, .2, .75, sail)]:  # distant sailboats, same rig in small
+        p.append(f'<g transform="translate({bx} {by}) scale({bs})" opacity="{op}">'
+                 f'<path d="M-42 0Q-38 14 -24 17H30Q42 13 48 0Z" fill="{hull}"/><path d="M-41 3Q-36 13 -24 15H30Q41 12 47 3" stroke="#1f5f8a" stroke-width="3" fill="none"/>'
+                 f'<path d="M0 0V-86" stroke="#6b5a48" stroke-width="3"/><path d="M2 -82Q26 -46 37 -14H2Z" fill="{sail}"/>'
+                 f'<path d="M-2 -78Q-22 -40 -38 -4H-2Z" fill="{jib}"/><path d="M2 -82Q26 -46 37 -14" stroke="{sail_sh}" stroke-width="2" fill="none"/></g>'
+                 f'<path d="M{bx - 10} {by + 6}h20" stroke="#ffffff" stroke-width="1" opacity="0.5"/>')
+    # beach, wet sand at the water's edge and a lace of foam washing in and out
     shore = f"M{X0} 402C-240 396 -120 410 0 404C150 392 300 410 450 400C560 393 640 404 720 398"
     p.append(f'<path d="{shore}V480H{X0}Z" fill="url(#sand{k})"/>')
-    p.append(f'<path d="{shore}" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.6"/>')
+    p.append(f'<path d="{shore}" stroke="{_blend(sand[0], "#6a4a2a", .25)}" stroke-width="7" fill="none" opacity="0.35"/>')
+    p.append(motion(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="5s" repeatCount="indefinite"/>'
+                    f'<path d="{shore}" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8" stroke-dasharray="14 3 6 3" stroke-linecap="round"/>'
+                    f'<path d="{shore}" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.5" transform="translate(0 3)" stroke-dasharray="3 5"/></g>'))
     r = random.Random(73)
     p.append('<g fill="#000" opacity="0.10">' + "".join(f'<circle cx="{_n(r.uniform(X0, W))}" cy="{_n(r.uniform(414, 476))}" r="{f(r.uniform(.6, 1.4))}"/>' for _ in range(110)) + "</g>")
     # parasol, towel, ball
     stripes = ["#e8505b", "#ffffff"] if not dark else ["#a8434b", "#d8d2c8"]
     p.append('<ellipse cx="150" cy="458" rx="64" ry="7" fill="#000" opacity="0.12"/>'
-             f'<path d="M110 462l60 -12l14 16l-60 12z" fill="{"#3aa0d8" if not dark else "#2b6f99"}"/>'
-             '<path d="M120 460l60 -12M126 468l60 -12" stroke="#ffffff" stroke-width="3" opacity="0.8"/>'
+             + towel(dark) +
              '<path d="M166 462L150 360" stroke="#7a5a3a" stroke-width="3"/>')
     xs = [86 + i * 128 / 6 for i in range(7)]
     can = "".join(f'<path d="M150 356L{f(xs[i])} 394Q{f((xs[i] + xs[i + 1]) / 2)} 402 {f(xs[i + 1])} 394Z" fill="{stripes[i % 2]}"/>' for i in range(6))
     p.append(f'<g transform="rotate(-10 150 394)">{can}'
-             '<path d="M150 356C110 360 90 376 86 394L214 394C210 376 190 360 150 356Z" fill="#000" opacity="0.06"/>'
+
              '<circle cx="150" cy="355" r="3" fill="#7a5a3a"/></g>')
     p.append('<circle cx="236" cy="452" r="11" fill="#ffffff"/><path d="M225 452a11 11 0 0 1 22 0z" fill="#f6b731"/>'
              '<path d="M236 441a11 11 0 0 1 0 22a5 11 0 0 1 0 -22z" fill="#3aa0d8"/>')
@@ -801,23 +872,21 @@ def summer(dark: bool) -> str:
         hw = w / 2 - .6
         rings += (f"M{f(x - nx * hw)} {f(y - ny * hw)}Q{f(x)} {f(y + 2.4)} {f(x + nx * hw)} {f(y + ny * hw)}")
     p.append(f'<path d="{rings}" stroke="{ring}" stroke-width="1.4" fill="none" stroke-linecap="round"/>')
-    leaf, leaf2 = ("#3f9a52", "#2f7d41") if not dark else ("#2b5f3a", "#214a2d")
-    ribs, back, front = [], [], []
-    for ang, ln, droop, layer in [(-2.9, 74, 34, back), (-2.4, 64, 14, back), (-1.75, 54, 0, back), (-.75, 64, 10, back), (-.15, 76, 36, back),
-                                  (2.75, 60, 30, front), (.45, 58, 30, front), (-1.2, 50, 6, front)]:
-        rb, lf = frond(666, 318, ang, ln, droop)
+    leaf, leaf2, leaf3 = ("#4aa85a", "#2f7d41", "#1f5e30") if not dark else ("#2f6a40", "#214a2d", "#163a22")
+    ribs, ups, lows = [], [], []
+    for ang, ln, droop in [(-2.95, 82, 40), (-2.45, 72, 22), (-1.9, 58, 8), (-1.2, 58, 8), (-.65, 74, 24), (-.15, 84, 42), (2.6, 64, 34), (.5, 64, 34)]:
+        rb, up, low = frond(666, 318, ang, ln, droop)
         ribs.append(rb)
-        layer.append(lf)
-    p.append(f'<path d="{"".join(back)}" stroke="{leaf2}" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-             f'<path d="{"".join(front)}" stroke="{leaf}" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-             f'<path d="{"".join(ribs)}" stroke="{_blend(leaf2, "#000000", .2)}" stroke-width="1.4" fill="none"/>'
+        ups.append(up)
+        lows.append(low)
+    p.append(f'<path d="{"".join(lows)}" fill="{leaf3}"/><path d="{"".join(ups)}" fill="{leaf}"/>'
+             f'<path d="{"".join(ribs)}" stroke="{leaf2}" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
              '<circle cx="661" cy="324" r="4.6" fill="#6b4a2a"/><circle cx="669" cy="325" r="4.6" fill="#5a3d22"/><circle cx="665" cy="330" r="4.6" fill="#6b4a2a"/>'
              '<circle cx="659.6" cy="322.6" r="1.4" fill="#fff" opacity="0.25"/><circle cx="667.6" cy="323.6" r="1.4" fill="#fff" opacity="0.2"/>')
     if not dark:
         for (x, y, dur) in [(420, 130, 26), (480, 160, 32)]:
             p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x - 120} {y + 10};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
-                            '<path d="M-10 0q5 -6 10 0q5 -6 10 0" stroke="#55606b" stroke-width="2" fill="none" stroke-linecap="round">'
-                            '<animate attributeName="d" values="M-10 0q5 -6 10 0q5 -6 10 0;M-10 -3q5 2 10 3q5 -1 10 -3;M-10 0q5 -6 10 0q5 -6 10 0" dur="0.8s" repeatCount="indefinite"/></path></g>'))
+                            + gull() + '</g>'))
     return svg("".join(p), "".join(defs))
 
 
