@@ -2130,27 +2130,61 @@ def halloween(dark: bool) -> str:
                       (582, 448, .9), (626, 458, .7), (680, 444, 1.05), (220, 470, .7), (20, 466, .8), (-320, 470, .9), (-130, 472, .65)]:
         p.append(jack(x, y, s, dark, True))
     # trick-or-treaters on their way to the house, each with a pumpkin bucket
-    def bucket(x: float, y: float) -> str:
-        """A plastic jack-o'-lantern candy pail: ribbed and shaded, a carved grin, a black handle
-        clipped on both sides, heaped with sweets — twist-wrapped candies, a lollipop, a chocolate bar."""
-        return (f'<path d="M{x - 6.4} {y - 8}q.4 -9 6.4 -9.4q6 .4 6.4 9.4" stroke="#1a1a1a" stroke-width="1" fill="none"/>'  # handle
-                # sweets heaped above the rim
-                f'<path d="M{x + 2.6} {y - 9}l1.4 -7" stroke="#f2eee6" stroke-width=".7"/><circle cx="{x + 4.1}" cy="{y - 16.4}" r="2.2" fill="#e8384a"/>'
-                f'<path d="M{x + 2.6} {y - 16.4}a1.5 1.5 0 0 1 3 0" stroke="#fff" stroke-width=".6" fill="none"/>'
-                f'<path d="M{x - 5} {y - 9.6}l3.6 -3.4l2.4 2.6l-3.6 3.4z" fill="#5a3418"/><path d="M{x - 4.2} {y - 10.8}l3 -2.8" stroke="#c8a060" stroke-width=".5"/>'
-                f'<ellipse cx="{x - 1.6}" cy="{y - 9.8}" rx="1.6" ry="1.2" fill="#ffd23a"/><path d="M{x - 3.2} {y - 9.8}l-1.2 -.9v1.8zM{x} {y - 9.8}l1.2 -.9v1.8z" fill="#ffd23a"/>'
-                f'<ellipse cx="{x + 1.4}" cy="{y - 10.4}" rx="1.5" ry="1.1" fill="#3aa0d8"/><path d="M{x - .1} {y - 10.4}l-1.1 -.8v1.6zM{x + 2.9} {y - 10.4}l1.1 -.8v1.6z" fill="#3aa0d8"/>'
-                f'<ellipse cx="{x + 4.4}" cy="{y - 9.4}" rx="1.4" ry="1.1" fill="#ff4a8a"/>'
-                # the pumpkin pail: lobes, shading, rim
-                f'<path d="M{x - 6.6} {y - 8.6}q-1.4 8.6 6.6 8.8q8 -.2 6.6 -8.8z" fill="#f07a22"/>'
-                f'<path d="M{x - 3} {y - 8.4}q-1 4.4 .2 8.2M{x + 3} {y - 8.4}q1 4.4 -.2 8.2" stroke="#c85a10" stroke-width=".6" fill="none"/>'
-                f'<path d="M{x + 2} {y - 8.6}h4.6q1 6 -4 8.4q2 -4 -.6 -8.4z" fill="#000" opacity="0.14"/>'
-                f'<path d="M{x - 6.6} {y - 8.6}h13.2" stroke="#c85a10" stroke-width="1.1" stroke-linecap="round"/>'
-                f'<path d="M{x - 5} {y - 7}q-.6 3 .2 5" stroke="#ffb060" stroke-width=".7" fill="none" opacity="0.8"/>'
-                # carved face
-                f'<path d="M{x - 3.6} {y - 5}l1.4 -1.8l1.4 1.8zM{x + .8} {y - 5}l1.4 -1.8l1.4 1.8z" fill="#2a1208"/>'
-                f'<path d="M{x - 3.8} {y - 3}q3.8 3 7.6 0l-1 .1l-.8 .9l-.8 -.8l-1 .9l-1 -.9l-.8 .8l-.8 -.9z" fill="#2a1208"/>'
-                f'<circle cx="{x - 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/><circle cx="{x + 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/>')
+    def sweets(x: float, y: float, seed: int) -> str:
+        """A different heap of sweets in each pail: twist-wrapped candies, a lollipop or two,
+        a chocolate bar, a candy corn."""
+        r = random.Random(seed)
+        out = []
+        if r.random() < .8:  # lollipop
+            lx, c = x + r.uniform(-4, 4), r.choice(["#e8384a", "#3aa0d8", "#8a4ad8", "#3aa060"])
+            out.append(f'<path d="M{f(lx)} {y - 9}l{f(r.uniform(-1.5, 1.5))} -7" stroke="#f2eee6" stroke-width=".7"/><circle cx="{f(lx)}" cy="{y - 16.2}" r="2.2" fill="{c}"/>'
+                       f'<path d="M{f(lx - 1.5)} {y - 16.2}a1.5 1.5 0 0 1 3 0" stroke="#fff" stroke-width=".6" fill="none"/>')
+        if r.random() < .6:  # chocolate bar
+            cx = x + r.uniform(-4, 1)
+            out.append(f'<path d="M{f(cx)} {y - 9.4}l3.6 -3.4l2.4 2.6l-3.6 3.4z" fill="#5a3418"/><path d="M{f(cx + .8)} {y - 10.6}l3 -2.8" stroke="{r.choice(["#c8a060", "#e8384a", "#3aa0d8"])}" stroke-width=".8"/>')
+        for _ in range(r.randint(2, 4)):  # wrapped candies
+            cx, cy, c = x + r.uniform(-4.6, 4.6), y - 9 - r.uniform(0, 2), r.choice(["#ffd23a", "#3aa0d8", "#ff4a8a", "#6ad08a", "#ff8a2a", "#c89aff"])
+            out.append(f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="1.5" ry="1.1" fill="{c}"/><path d="M{f(cx - 1.5)} {f(cy)}l-1.1 -.8v1.6zM{f(cx + 1.5)} {f(cy)}l1.1 -.8v1.6z" fill="{c}"/>')
+        if r.random() < .5:  # candy corn
+            cx = x + r.uniform(-3, 3)
+            out.append(f'<path d="M{f(cx - 1.4)} {y - 9}l1.4 -3.6l1.4 3.6z" fill="#ffffff"/><path d="M{f(cx - 1.4)} {y - 9}h2.8l-.5 -1.2h-1.8z" fill="#f2a516"/>')
+        return "".join(out)
+
+    def bucket(x: float, y: float, kind: str = "pumpkin", seed: int = 0) -> str:
+        """A trick-or-treat pail, a different one for each child, heaped with sweets: a plastic
+        jack-o'-lantern, a ghost pail, a little cauldron, a monster pail or a drawstring bag."""
+        handle = f'<path d="M{x - 6.4} {y - 8}q.4 -9 6.4 -9.4q6 .4 6.4 9.4" stroke="#1a1a1a" stroke-width="1" fill="none"/>'
+        if kind == "bag":  # a velvet drawstring bag, gathered at the neck
+            return (sweets(x, y, seed)
+                    + f'<path d="M{x - 4} {y - 10}q-5 4 -4 9q1 2 8 2q7 0 8 -2q1 -5 -4 -9q-4 1 -8 0z" fill="#6a2a9a"/>'
+                    + f'<path d="M{x - 4} {y - 10}q4 1.6 8 0" stroke="#e0bc4a" stroke-width="1" fill="none"/><path d="M{x + 3} {y - 9.4}q3 3 1 6" stroke="#e0bc4a" stroke-width=".7" fill="none"/>'
+                    + f'<path d="M{x - 2} {y - 7}q-2 3 -1 6M{x + 2} {y - 7}q1 3 2 5" stroke="#4a1a72" stroke-width=".7" fill="none"/>'
+                    + f'<path d="M{x - 1.6} {y - 5}l.5 1.2l1.3 .1l-1 .8l.3 1.3l-1.1 -.7l-1.1 .7l.3 -1.3l-1 -.8l1.3 -.1z" fill="#ffd23a"/>')
+        if kind == "cauldron":  # a little black cauldron on three feet
+            return (handle + sweets(x, y, seed)
+                    + f'<path d="M{x - 7.4} {y - 8.4}q-1 8 7.4 8.6q8.4 -.6 7.4 -8.6z" fill="#22222a"/>'
+                    + f'<path d="M{x - 8} {y - 8.6}h16v1.6h-16z" fill="#34343e"/><path d="M{x - 5} {y - 6}q-.4 3 .6 4.6" stroke="#5a5a68" stroke-width=".8" fill="none"/>'
+                    + f'<path d="M{x - 4} {y}l-1 1.6M{x + 4} {y}l1 1.6M{x} {y + .2}v1.6" stroke="#22222a" stroke-width="1.2" stroke-linecap="round"/>'
+                    + f'<path d="M{x - 6} {y - 8.8}q2 -1.4 4 0q2 -1.6 4 0q2 -1.4 4 0" stroke="#6ad08a" stroke-width="1" fill="none" opacity="0.8"/>')
+        body, line, face = {"ghost": ("#f4f2f8", "#cfc8dc", "#2a2a3a"), "monster": ("#7ab062", "#4a7a3a", "#1a2a14")}.get(kind, ("#f07a22", "#c85a10", "#2a1208"))
+        if kind == "ghost":
+            mouth = f'<ellipse cx="{x}" cy="{y - 3}" rx="1.2" ry="1.6" fill="{face}"/>'
+            eyes = f'<ellipse cx="{x - 2.2}" cy="{y - 5.6}" rx="1" ry="1.4" fill="{face}"/><ellipse cx="{x + 2.2}" cy="{y - 5.6}" rx="1" ry="1.4" fill="{face}"/>'
+        elif kind == "monster":
+            mouth = f'<path d="M{x - 3.4} {y - 3}h6.8M{x - 2} {y - 3.8}v1.6M{x} {y - 3.8}v1.6M{x + 2} {y - 3.8}v1.6" stroke="{face}" stroke-width=".7"/>'
+            eyes = (f'<circle cx="{x - 2.2}" cy="{y - 5.6}" r=".9" fill="{face}"/><circle cx="{x + 2.2}" cy="{y - 5.6}" r=".9" fill="{face}"/>'
+                    f'<path d="M{x - 6.6} {y - 5}h-1.4M{x + 6.6} {y - 5}h1.4" stroke="#8a8a96" stroke-width="1.6"/><path d="M{x - 4.4} {y - 7.6}h8.8" stroke="{face}" stroke-width="1"/>')
+        else:
+            mouth = f'<path d="M{x - 3.8} {y - 3}q3.8 3 7.6 0l-1 .1l-.8 .9l-.8 -.8l-1 .9l-1 -.9l-.8 .8l-.8 -.9z" fill="{face}"/>'
+            eyes = f'<path d="M{x - 3.6} {y - 5}l1.4 -1.8l1.4 1.8zM{x + .8} {y - 5}l1.4 -1.8l1.4 1.8z" fill="{face}"/>'
+        return (handle + sweets(x, y, seed)
+                + f'<path d="M{x - 6.6} {y - 8.6}q-1.4 8.6 6.6 8.8q8 -.2 6.6 -8.8z" fill="{body}"/>'
+                + (f'<path d="M{x - 3} {y - 8.4}q-1 4.4 .2 8.2M{x + 3} {y - 8.4}q1 4.4 -.2 8.2" stroke="{line}" stroke-width=".6" fill="none"/>' if kind == "pumpkin" else "")
+                + f'<path d="M{x + 2} {y - 8.6}h4.6q1 6 -4 8.4q2 -4 -.6 -8.4z" fill="#000" opacity="0.14"/>'
+                + f'<path d="M{x - 6.6} {y - 8.6}h13.2" stroke="{line}" stroke-width="1.1" stroke-linecap="round"/>'
+                + f'<path d="M{x - 5} {y - 7}q-.6 3 .2 5" stroke="#ffffff" stroke-width=".7" fill="none" opacity="0.4"/>'
+                + eyes + mouth
+                + f'<circle cx="{x - 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/><circle cx="{x + 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/>')
 
     kid_skin = "#f2c8a0" if not dark else "#c8a080"
     kids = [
@@ -2166,7 +2200,7 @@ def halloween(dark: bool) -> str:
         f'<circle cx="-3.3" cy="-23.2" r="0.7" fill="#fff"/><circle cx="4.7" cy="-23.2" r="0.7" fill="#fff"/>'
         f'<ellipse cx="0" cy="-16.5" rx="1.6" ry="2" fill="#1a1a2a"/>'
         f'<circle cx="-6.5" cy="-18.5" r="1.4" fill="#ff9ab0" opacity="0.5"/><circle cx="6.5" cy="-18.5" r="1.4" fill="#ff9ab0" opacity="0.5"/>'
-        f'<path d="M-6 -29Q-2 -31.5 2 -31" stroke="#fff" stroke-width="1" opacity="0.8" fill="none" stroke-linecap="round"/>{bucket(-15, -6)}</g>',
+        f'<path d="M-6 -29Q-2 -31.5 2 -31" stroke="#fff" stroke-width="1" opacity="0.8" fill="none" stroke-linecap="round"/>{bucket(-15, -6, "ghost", 1)}</g>',
         # little witch: braids, starry dress, cape, striped stockings, a straw broom
         f'<g transform="translate(418 478) scale(1.3)">'
         f'<path d="M15 1L5 -40" stroke="#7a5030" stroke-width="1.8" stroke-linecap="round"/>'
@@ -2190,7 +2224,7 @@ def halloween(dark: bool) -> str:
         f'<path d="M-1.6 -28.2q1.6 1.4 3.2 0" stroke="#7a2a1a" stroke-width="0.6" fill="none"/>'
         f'<ellipse cx="0" cy="-36" rx="11" ry="2.4" fill="#1e1626"/><path d="M-6 -36.5L0 -52Q3 -57 8 -55Q3 -53 2 -50L6 -36.5Z" fill="#1e1626"/>'
         f'<path d="M-5.6 -37.6L5.7 -37.6L5.3 -39.6L-5.1 -39.6Z" fill="#9a4ad8"/><path d="M-1.2 -39.8h2.4v2.4h-2.4z" fill="none" stroke="#e0bc4a" stroke-width="0.5"/>'
-        f'<path d="M1 -46l.5 1.2l1.3 .1l-1 .8l.3 1.3l-1.1 -.7l-1.1 .7l.3 -1.3l-1 -.8l1.3 -.1z" fill="#ffd23a"/>{bucket(-12, -11)}</g>',
+        f'<path d="M1 -46l.5 1.2l1.3 .1l-1 .8l.3 1.3l-1.1 -.7l-1.1 .7l.3 -1.3l-1 -.8l1.3 -.1z" fill="#ffd23a"/>{bucket(-12, -11, "cauldron", 2)}</g>',
         # skeleton costume: hooded black suit, ribs, spine, pelvis, arm and leg bones, a big grinning skull
         f'<g transform="translate(456 476) scale(1.3)">'
         f'<path d="M-6 0v-15h4.5v15zM1.5 0v-15h4.5v15z" fill="#141018"/><path d="M-7 0h6v-2h-6zM1 0h6v-2h-6z" fill="#0a080c"/>'
@@ -2208,7 +2242,7 @@ def halloween(dark: bool) -> str:
         f'<circle cx="-3.4" cy="-36.9" r="0.5" fill="#ff8a2a"/><circle cx="3.4" cy="-36.9" r="0.5" fill="#ff8a2a"/>'
         f'<path d="M0 -34.6l-1 2h2z" fill="#141018"/>'
         f'<path d="M-4 -31.2h8M-2.7 -32.3v2.2M-1.3 -32.3v2.2M0 -32.3v2.2M1.3 -32.3v2.2M2.7 -32.3v2.2" stroke="#141018" stroke-width="0.5"/>'
-        f'<path d="M-4 -41q2 -1.5 4 -1" stroke="#fff" stroke-width="0.6" opacity="0.6" fill="none"/>{bucket(13, -9)}</g>',
+        f'<path d="M-4 -41q2 -1.5 4 -1" stroke="#fff" stroke-width="0.6" opacity="0.6" fill="none"/>{bucket(13, -9, "pumpkin", 3)}</g>',
         # little vampire: slicked hair, fangs, high-collared cape lined in red, medallion
         f'<g transform="translate(330 478) scale(1.3)">'
         f'<path d="M-11 -27C-14 -18 -13 -8 -11 -2L-6 -4L-4 -26ZM11 -27C14 -18 13 -8 11 -2L6 -4L4 -26Z" fill="#a0202a"/>'
@@ -2225,13 +2259,13 @@ def halloween(dark: bool) -> str:
         f'<path d="M-3.4 -32.6l1.8 .6M3.4 -32.6l-1.8 .6" stroke="#141018" stroke-width="0.6"/>'
         f'<circle cx="-2.2" cy="-31" r="0.95" fill="#a0202a"/><circle cx="2.2" cy="-31" r="0.95" fill="#a0202a"/>'
         f'<path d="M-2 -28.2q2 1.2 4 0" stroke="#5a1a1a" stroke-width="0.6" fill="none"/><path d="M-1.4 -27.8l.4 1.2l.4 -1.1zM0.6 -27.8l.4 1.2l.4 -1.1z" fill="#fff"/>'
-        f'{bucket(-10, -9)}</g>',
+        f'{bucket(-10, -9, "bag", 4)}</g>',
         # pumpkin costume
         f'<g transform="translate(-196 478) scale(1.3)"><path d="M-5 0v-6h3v6zM2 0v-6h3v6z" fill="#1a3a10"/>'
         f'<ellipse cx="0" cy="-15" rx="12" ry="11" fill="#f07a22"/><path d="M-6 -24q-3 9 0 18M6 -24q3 9 0 18" stroke="#c85a10" stroke-width="1.4" fill="none"/>'
         f'<path d="M-5 -16l2.5 -3l2.5 3zM0.5 -16l2.5 -3l2.5 3zM-5 -11q5 4 10 0" fill="#2a1208" stroke="#2a1208" stroke-width="0.6"/>'
         f'<circle cx="0" cy="-31" r="6" fill="{kid_skin}"/><circle cx="-2" cy="-31" r="0.9" fill="#1a1a1a"/><circle cx="2" cy="-31" r="0.9" fill="#1a1a1a"/>'
-        f'<path d="M-6 -34q6 -6 12 0q-6 -2 -12 0z" fill="#2f7a2a"/><path d="M0 -37q2 -5 5 -5" stroke="#2f7a2a" stroke-width="2" fill="none"/>{bucket(-14, -8)}</g>',
+        f'<path d="M-6 -34q6 -6 12 0q-6 -2 -12 0z" fill="#2f7a2a"/><path d="M0 -37q2 -5 5 -5" stroke="#2f7a2a" stroke-width="2" fill="none"/>{bucket(-14, -8, "monster", 5)}</g>',
     ]
     p.append("".join(kids))
     # thick fog crawling over the graveyard
