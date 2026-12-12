@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 - 2026-12-12
+
+### Fixes
+- **Seasons Christmas**: four twinkling sparkles around the tree star replace its blurry glow.
+
 ## 1.2.0 - 2026-12-12
 
 ### Features

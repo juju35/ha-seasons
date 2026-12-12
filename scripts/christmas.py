@@ -253,15 +253,19 @@ def tree_svg(t: dict, animated: bool = True) -> str:
         p.append(f'<rect x="{x - 2}" y="{y - r - 3}" width="4" height="3" fill="{t["garland"]}"/>'
                  f'<circle cx="{x}" cy="{y}" r="{r}" fill="{balls[i % len(balls)]}"/>'
                  f'<circle cx="{x - r * 0.35:.1f}" cy="{y - r * 0.35:.1f}" r="{r * 0.28:.1f}" fill="#ffffff" opacity="0.75"/>')
-    # faceted star with a soft glow: light and dark facets, thin golden rim
+    # faceted star with twinkling sparkles around it: light and dark facets, thin golden rim
     pts = [(100, 0), (105.3, 11.7), (118, 13), (108.5, 21.6), (111.2, 34),
            (100, 27.6), (88.8, 34), (91.5, 21.6), (82, 13), (94.7, 11.7)]
     star = "M" + "L".join(f"{x} {y}" for x, y in pts) + "Z"
     light = "".join(f"M100 18L{pts[k][0]} {pts[k][1]}L{pts[k + 1][0]} {pts[k + 1][1]}Z" for k in range(0, 10, 2))
     dark = "".join(f"M100 18L{pts[k][0]} {pts[k][1]}L{pts[(k + 1) % 10][0]} {pts[(k + 1) % 10][1]}Z" for k in range(1, 10, 2))
-    p.append(f'<defs><radialGradient id="glow"><stop offset="0" stop-color="{t["star"]}" stop-opacity="0.55"/>'
-             f'<stop offset="1" stop-color="{t["star"]}" stop-opacity="0"/></radialGradient></defs>'
-             f'<circle cx="100" cy="17" r="22" fill="url(#glow)">{twinkle(0, 2.4, animated)}</circle>'
+    sparkles = ""
+    for i, (x, y, r, op) in enumerate([(80, 5, 5, 0.9), (121, 6, 4, 0.8), (118, 30, 3, 0.7), (83, 28, 2.6, 0.6)]):
+        w = r * 0.22
+        sparkles += (f'<path d="M{x} {y - r}Q{x + w:.1f} {y - w:.1f} {x + r} {y}Q{x + w:.1f} {y + w:.1f} {x} {y + r}'
+                     f'Q{x - w:.1f} {y + w:.1f} {x - r} {y}Q{x - w:.1f} {y - w:.1f} {x} {y - r}Z" fill="{t["star"]}" opacity="{op}">'
+                     f'{twinkle(i * 0.6, 2.4, animated)}</path>')
+    p.append(sparkles +
              f'<path d="{star}" fill="{t["star"]}"/><path d="{light}" fill="#ffffff" opacity="0.35"/>'
              f'<path d="{dark}" fill="#b07a00" opacity="0.3"/>'
              f'<path d="{star}" fill="none" stroke="#a86f00" stroke-width="0.8" stroke-linejoin="round"/>')
