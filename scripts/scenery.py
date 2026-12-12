@@ -2131,10 +2131,27 @@ def halloween(dark: bool) -> str:
         p.append(jack(x, y, s, dark, True))
     # trick-or-treaters on their way to the house, each with a pumpkin bucket
     def bucket(x: float, y: float) -> str:
-        return (f'<path d="M{x - 6} {y - 9}q6 -8 12 0" stroke="#1a1a1a" stroke-width="1" fill="none"/>'
-                f'<path d="M{x - 6} {y - 8}q-1 8 6 8q7 0 6 -8z" fill="#f07a22"/>'
-                f'<path d="M{x - 3} {y - 5}l1.5 -1.5l1.5 1.5zM{x} {y - 5}l1.5 -1.5l1.5 1.5zM{x - 3} {y - 2}h6" stroke="#2a1208" stroke-width="0.9" fill="#2a1208"/>'
-                f'<circle cx="{x - 2}" cy="{y - 9}" r="1.6" fill="#ff4a8a"/><circle cx="{x + 2}" cy="{y - 10}" r="1.6" fill="#ffd23a"/>')
+        """A plastic jack-o'-lantern candy pail: ribbed and shaded, a carved grin, a black handle
+        clipped on both sides, heaped with sweets — twist-wrapped candies, a lollipop, a chocolate bar."""
+        return (f'<path d="M{x - 6.4} {y - 8}q.4 -9 6.4 -9.4q6 .4 6.4 9.4" stroke="#1a1a1a" stroke-width="1" fill="none"/>'  # handle
+                # sweets heaped above the rim
+                f'<path d="M{x + 2.6} {y - 9}l1.4 -7" stroke="#f2eee6" stroke-width=".7"/><circle cx="{x + 4.1}" cy="{y - 16.4}" r="2.2" fill="#e8384a"/>'
+                f'<path d="M{x + 2.6} {y - 16.4}a1.5 1.5 0 0 1 3 0" stroke="#fff" stroke-width=".6" fill="none"/>'
+                f'<path d="M{x - 5} {y - 9.6}l3.6 -3.4l2.4 2.6l-3.6 3.4z" fill="#5a3418"/><path d="M{x - 4.2} {y - 10.8}l3 -2.8" stroke="#c8a060" stroke-width=".5"/>'
+                f'<ellipse cx="{x - 1.6}" cy="{y - 9.8}" rx="1.6" ry="1.2" fill="#ffd23a"/><path d="M{x - 3.2} {y - 9.8}l-1.2 -.9v1.8zM{x} {y - 9.8}l1.2 -.9v1.8z" fill="#ffd23a"/>'
+                f'<ellipse cx="{x + 1.4}" cy="{y - 10.4}" rx="1.5" ry="1.1" fill="#3aa0d8"/><path d="M{x - .1} {y - 10.4}l-1.1 -.8v1.6zM{x + 2.9} {y - 10.4}l1.1 -.8v1.6z" fill="#3aa0d8"/>'
+                f'<ellipse cx="{x + 4.4}" cy="{y - 9.4}" rx="1.4" ry="1.1" fill="#ff4a8a"/>'
+                # the pumpkin pail: lobes, shading, rim
+                f'<path d="M{x - 6.6} {y - 8.6}q-1.4 8.6 6.6 8.8q8 -.2 6.6 -8.8z" fill="#f07a22"/>'
+                f'<path d="M{x - 3} {y - 8.4}q-1 4.4 .2 8.2M{x + 3} {y - 8.4}q1 4.4 -.2 8.2" stroke="#c85a10" stroke-width=".6" fill="none"/>'
+                f'<path d="M{x + 2} {y - 8.6}h4.6q1 6 -4 8.4q2 -4 -.6 -8.4z" fill="#000" opacity="0.14"/>'
+                f'<path d="M{x - 6.6} {y - 8.6}h13.2" stroke="#c85a10" stroke-width="1.1" stroke-linecap="round"/>'
+                f'<path d="M{x - 5} {y - 7}q-.6 3 .2 5" stroke="#ffb060" stroke-width=".7" fill="none" opacity="0.8"/>'
+                # carved face
+                f'<path d="M{x - 3.6} {y - 5}l1.4 -1.8l1.4 1.8zM{x + .8} {y - 5}l1.4 -1.8l1.4 1.8z" fill="#2a1208"/>'
+                f'<path d="M{x - 3.8} {y - 3}q3.8 3 7.6 0l-1 .1l-.8 .9l-.8 -.8l-1 .9l-1 -.9l-.8 .8l-.8 -.9z" fill="#2a1208"/>'
+                f'<circle cx="{x - 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/><circle cx="{x + 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/>')
+
     kid_skin = "#f2c8a0" if not dark else "#c8a080"
     kids = [
         # little ghost: a sheet with folds and a soft shade, sneakers peeking out, a round "oh" face

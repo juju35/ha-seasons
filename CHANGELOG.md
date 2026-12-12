@@ -21,6 +21,7 @@
 - **Seasons Autumn**: ribbed pumpkins with a curled stem and a leaf; a weathered fence with grain, nails and leaning boards.
 - **Seasons Easter**: a woven basket with a rim and a ribbon on its handle.
 - **Seasons New Year**: the city lights mirrored in the river.
+- **Seasons Halloween**: the children's candy pails are ribbed plastic jack-o'-lanterns with a carved grin and a clipped handle, heaped with wrapped sweets, a lollipop and a chocolate bar.
 
 ### Fixes
 - Moon halos and lamp glows fade out softly instead of showing stacked discs.
