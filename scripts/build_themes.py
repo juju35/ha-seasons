@@ -102,8 +102,8 @@ THEMES = {
     },
     "Seasons Christmas": {
         "scene": None,  # Starry Night layers from christmas.py
-        "light": surfaces(["#e4ecf8", "#c9d6ee", "#b4c4e3"], "#c8102e", "#17203a", "#556079", "#eef2f9", border="#dbe3f0"),
-        "dark": surfaces(["#0a1230", "#15214a", "#1d2b5c"], "#ffa0ad", "#eef2ff", "#b6c0dc", "#242d4e", "rgba(22, 32, 66, 0.9)"),
+        "light": surfaces(["#e4ecf8", "#c9d6ee", "#b4c4e3"], "#0f6b4a", "#17203a", "#556079", "#eef2f9", border="#dbe3f0"),
+        "dark": surfaces(["#0a1230", "#15214a", "#1d2b5c"], "#6fd3a8", "#eef2ff", "#b6c0dc", "#242d4e", "rgba(22, 32, 66, 0.9)"),
     },
     "Seasons New Year": {
         "scene": scenery.SCENES["new-year"],

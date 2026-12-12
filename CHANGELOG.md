@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-12
+
+### Fixes
+- **Seasons Christmas**: the primary and accent color is now fir green (`#0f6b4a` light, `#6fd3a8` dark) instead of red, which looked like an error next to Home Assistant's error color.
+
 ## 1.1.0 - 2026-12-10
 
 ### Features
