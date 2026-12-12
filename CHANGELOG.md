@@ -14,8 +14,8 @@
 - **All themes**: clouds are heaped cumulus, sunlit on top and greyer underneath, and sit below the dashboard header.
 - **All themes**: every glow, halo and ground shadow fades out softly at its rim instead of ending in a hard disc.
 - **Seasons Autumn**: a broad tree in clouds of red, orange and gold leaves, distinct trees on the far hill, fallen leaves shaped like leaves.
-- **Seasons Winter**: shaded mountain slopes, snowy spruces with drooping tiers, soft chimney smoke, a snowman made of lit snowballs with a knitted scarf.
-- **Seasons Birthday**: a garden party: hills, trees and a lawn, the cake on a draped table, glossy balloons and wrapped boxes in perspective.
+- **Seasons Winter**: jagged mountain ranges with shaded faces and snowfields down the gullies, a hazy far range; snowy spruces with drooping tiers, soft chimney smoke, a snowman made of lit snowballs with a knitted scarf; skiers carving down a slope and children sledging.
+- **Seasons Birthday**: a party indoors: papered wall, a curtained window on the sky, a wooden floor, the cake on a draped table, glossy balloons and wrapped boxes in perspective.
 
 ### Fixes
 - Moon halos and lamp glows fade out softly instead of showing stacked discs.

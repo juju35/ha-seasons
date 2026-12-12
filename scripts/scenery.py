@@ -1045,6 +1045,90 @@ def pine_tree(x, y, h, c, cap) -> str:
     return "".join(out)
 
 
+def massif(x0: float, x1: float, base: float, peaks: list[tuple[float, float]], seed: int, rock: str, snow: str,
+           snowline: float, shade_op: float) -> str:
+    """A mountain range: a jagged crest (peaks joined by a noisy ridge), its faces turned away from
+    the light in shade, snowfields reaching down the gullies below the summits."""
+    r = random.Random(seed)
+    knots = [(x0, base)] + peaks + [(x1, base)]
+    crest: list[tuple[float, float]] = []
+    for (ax, ay), (bx, by) in zip(knots, knots[1:], strict=False):
+        n = max(4, int(abs(bx - ax) / 6))
+        for i in range(n):
+            t = i / n
+            j = r.uniform(-1, 1) * min(6, abs(bx - ax) * .04) * math.sin(math.pi * t)
+            crest.append((ax + (bx - ax) * t, ay + (by - ay) * t + j))
+    crest.append(knots[-1])
+    out = [f'<path d="M{"L".join(f"{f(x)} {f(y)}" for x, y in crest)}V{base + 40}H{x0}Z" fill="{big(rock)}"/>']
+    # snow: down from the crest, deeper the higher the ground, ragged along gullies
+    lower = []
+    for x, y in crest:
+        depth = max(0.0, (snowline - y)) * .55 * (1 + .35 * math.sin(x * .21) + .25 * math.sin(x * .57))
+        lower.append((x, y + depth))
+    snow_d = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in crest) + "L" + "L".join(f"{f(x)} {f(y)}" for x, y in reversed(lower)) + "Z"
+    out.append(f'<path d="{snow_d}" fill="{snow}"/>')
+    # shade: every stretch of crest going down to the right has its face below it in shadow
+    shade = []
+    for (ax, ay), (bx, by) in zip(knots[1:-1], knots[2:], strict=False):
+        if by > ay:
+            shade.append(f"M{f(ax)} {f(ay)}L{f(bx)} {f(by)}L{f(ax + (bx - ax) * .2)} {f(base + 40)}Z")
+    if shade:
+        out.append(f'<path d="{"".join(shade)}" fill="#1a2a44" opacity="{shade_op}"/>')
+    # rock ribs showing through the snow
+    ribs = "".join(f"M{f(px)} {f(py + 4)}l{f(r.uniform(-6, 6))} {f(r.uniform(10, 22))}" for px, py in peaks for _ in range(2))
+    out.append(f'<path d="{ribs}" stroke="{rock}" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>')
+    return "".join(out)
+
+
+def skier(c: str, pants: str) -> str:
+    """A skier carving down a slope, facing right, drawn on the slope's own axis: skis with
+    bindings and raised tips, boots, bent legs with lit knees, a zipped jacket leaning into the
+    turn, gloves, poles with baskets, a striped helmet and mirrored goggles, snow spraying behind."""
+    dark_c, lit_c = _blend(c, "#000000", .3), _blend(c, "#ffffff", .3)
+    pants_lit = _blend(pants, "#ffffff", .25)
+    return (f'<path d="M-22 1q-4 -2 -6 1M-20 2q-5 0 -8 4" stroke="#ffffff" stroke-width="2" opacity="0.8" stroke-linecap="round" fill="none"/>'  # spray
+            f'<path d="M-18 0H20q4 0 5 -4" stroke="#1e1e26" stroke-width="2" fill="none" stroke-linecap="round"/>'
+            f'<path d="M-14 3H22q4 0 5 -4" stroke="#c8102e" stroke-width="1.6" fill="none" stroke-linecap="round"/>'  # two skis
+            f'<path d="M-2 -2h7v-3h-7zM6 1h7v-3h-7z" fill="#2a2a34"/>'  # boots
+            f'<path d="M-1 -5L1 -14L7 -21L12 -18L7 -12L5 -5zM7 -2L9 -11L13 -19L17 -16L13 -9L12 -2z" fill="{pants}"/>'
+            f'<path d="M1 -14L7 -21L8 -19L3 -13zM9 -11L13 -19L14 -17L10 -10z" fill="{pants_lit}"/>'  # lit knees
+            f'<path d="M7 -20Q8 -32 18 -35L22 -30Q15 -27 14 -18z" fill="{c}"/><path d="M9 -22Q11 -30 18 -33" stroke="{lit_c}" stroke-width="1.4" fill="none"/>'
+            f'<path d="M14 -18L20 -32" stroke="{dark_c}" stroke-width=".8"/>'  # zip
+            f'<path d="M17 -30L9 -22L-6 -10M19 -28L12 -19L-2 -6" stroke="#4a4a56" stroke-width="1" fill="none"/>'  # poles
+            f'<ellipse cx="-5" cy="-10" rx="2" ry=".8" fill="#4a4a56"/><ellipse cx="-1" cy="-6" rx="2" ry=".8" fill="#4a4a56"/>'
+            f'<path d="M17 -30L10 -23M19 -28L13 -20" stroke="{c}" stroke-width="3" stroke-linecap="round"/>'
+            f'<circle cx="9.6" cy="-22.6" r="1.8" fill="#1e1e26"/><circle cx="12.6" cy="-19.6" r="1.8" fill="#1e1e26"/>'  # gloves
+            f'<circle cx="22" cy="-38" r="4.6" fill="#f0c8a0"/><path d="M17.2 -38.6a4.9 4.9 0 0 1 9.6 -1.8l-.4 1.6l-9.2 1z" fill="{dark_c}"/>'
+            f'<path d="M18.6 -41.4q3.6 -2.6 7.6 -.6" stroke="#ffffff" stroke-width="1" fill="none"/>'  # helmet stripe
+            f'<path d="M21 -38.4h6v2.6h-6z" fill="#ff9a2a"/><path d="M22 -37.8h3" stroke="#fff" stroke-width=".6" opacity="0.8"/><path d="M17.6 -37.6h3.4" stroke="#1e1e26" stroke-width=".9"/>')
+
+
+def sledge_kids(coat1: str, coat2: str, hat1: str, hat2: str) -> str:
+    """Two children on a wooden sledge sliding right: curled runners, slats and a rope, the front
+    child with legs out and mittens on the rope, the second hugging them; bobble hats, rosy
+    cheeks, smiles and scarves flying behind."""
+    skin, skin2 = "#f2c8a0", "#e2b088"
+    return (f'<path d="M-24 0H18q8 0 8 -7q0 -3 -3 -3" stroke="#7a5030" stroke-width="2" fill="none" stroke-linecap="round"/>'  # runner
+            f'<path d="M-20 -1v-4M-6 -1v-4M8 -1v-4" stroke="#7a5030" stroke-width="1.6"/>'
+            f'<path d="M-24 -8H18l3 3H-24z" fill="#c8884c"/><path d="M-22 -6.6H17" stroke="#9a6030" stroke-width=".6"/>'
+            f'<path d="M20 -8q4 -8 -6 -16" stroke="#8a6a4a" stroke-width=".8" fill="none"/>'  # rope
+            # front child
+            f'<path d="M3 -8l14 -3l1 3l-14 3z" fill="#2a3a5a"/><path d="M16 -12l4 -1v4l-4 1z" fill="#3a2a20"/>'
+            f'<path d="M-3 -8q-2 -13 7 -16q7 2 6 16z" fill="{coat1}"/><path d="M0 -20q3 -2 6 0" stroke="{_blend(coat1, "#ffffff", .3)}" stroke-width="1.2" fill="none"/>'
+            f'<path d="M8 -16l6 -6" stroke="{coat1}" stroke-width="3" stroke-linecap="round"/><circle cx="14.6" cy="-22.4" r="1.8" fill="#e8384a"/>'
+            f'<circle cx="4" cy="-28" r="5" fill="{skin}"/><circle cx="6.4" cy="-28.6" r=".7" fill="#2a1a14"/><circle cx="7.4" cy="-26.2" r="1.2" fill="#ff8a9a" opacity="0.6"/>'
+            f'<path d="M5.6 -25.4q1.4 1 2.6 -.2" stroke="#7a2a1a" stroke-width=".6" fill="none"/>'
+            f'<path d="M-1.2 -29a5.2 5.2 0 0 1 10.4 0z" fill="{hat1}"/><path d="M-1.4 -29h10.8" stroke="#ffffff" stroke-width="1.4"/><circle cx="4" cy="-34.6" r="2" fill="#ffffff"/>'
+            f'<path d="M1 -23q-8 -2 -14 2q2 1 4 1l-2 3q5 -2 12 -4z" fill="#e8384a"/>'
+            # second child
+            f'<path d="M-16 -8q-2 -12 6 -15q7 2 6 15z" fill="{coat2}"/><path d="M-6 -17l7 -1" stroke="{coat2}" stroke-width="3" stroke-linecap="round"/>'
+            f'<circle cx="1.6" cy="-18" r="1.6" fill="#f2a516"/>'
+            f'<circle cx="-10" cy="-26.6" r="4.6" fill="{skin2}"/><circle cx="-7.8" cy="-27.2" r=".65" fill="#2a1a14"/><circle cx="-7" cy="-25" r="1.1" fill="#ff8a9a" opacity="0.6"/>'
+            f'<path d="M-8.4 -24.4q1.2 .8 2.2 -.2" stroke="#7a2a1a" stroke-width=".6" fill="none"/>'
+            f'<path d="M-14.8 -27.4a4.8 4.8 0 0 1 9.6 0z" fill="{hat2}"/><path d="M-15 -27.4h10" stroke="#ffffff" stroke-width="1.3"/><circle cx="-10" cy="-32.6" r="1.8" fill="#ffffff"/>'
+            f'<path d="M-13 -22q-7 -1 -12 3q2 .6 4 .4l-1.6 2.6q4 -2 10 -4z" fill="#3a8a4a"/>')
+
+
 def winter(dark: bool) -> str:
     k = "d" if dark else "l"
     defs, p = [], []
@@ -1060,17 +1144,13 @@ def winter(dark: bool) -> str:
         p.append(cloud(-160, 60, .8, "#ffffff", .75, 24, 85) + cloud(160, 70, .9, "#ffffff", .8, 24, 80))
         mt, mt2, cap, ground, ground2, shadow = "#9fb3c8", "#b7c8da", "#ffffff", "#ffffff", "#eef3f9", "#d6e1ee"
         pine, pine2 = "#2f5e4e", "#3b6e5c"
-    # mountains: the high range on the right, lower peaks to the left
-    for pts, c in [([(X0, 320), (-300, 250), (-220, 290), (-120, 230), (-20, 300), (60, 260), (180, 320)], mt2),
-                   ([(300, 320), (420, 190), (480, 240), (560, 150), (660, 250), (720, 210), (720, 320)], mt2),
-                   ([(360, 330), (470, 230), (540, 280), (610, 200), (720, 300), (720, 330)], mt)]:
-        p.append(f'<path d="M{" ".join(f"{x} {y}" for x, y in pts)}Z" fill="{big(c)}"/>')
-        # the slope facing away from the light (left) is in shade: from each peak down to the next valley
-        shade = "".join(f"M{pts[i][0]} {pts[i][1]}L{pts[i + 1][0]} {pts[i + 1][1]}L{f(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * .25)} {max(pts[i + 1][1], pts[i][1]) + 40}Z"
-                        for i in range(len(pts) - 1) if pts[i][1] < pts[i + 1][1])
-        p.append(f'<path d="{shade}" fill="#1a2a40" opacity="{0.18 if dark else 0.12}"/>')
-    for x, y, w in [(420, 190, 30), (560, 150, 40), (610, 200, 30), (470, 230, 22), (-300, 250, 22), (-120, 230, 24)]:
-        p.append(f'<path d="M{x} {y}l{w} {f(w * 1.1)}l{f(-w * .3)} {f(-w * .2)}l{f(-w * .35)} {f(w * .3)}l{f(-w * .35)} {f(-w * .3)}l{f(-w * .3)} {f(w * .25)}z" fill="{cap}"/>')
+    # mountains: a hazy far range, then the high massif on the right and lower peaks on the left
+    haze = "#dfe9f3" if not dark else "#16243a"
+    snow_m, snow_far = ("#ffffff", "#f2f6fb") if not dark else ("#c8d4e4", "#8a9ab4")
+    p.append(massif(X0, 720, 300, [(-280, 236), (-200, 262), (-90, 226), (20, 268), (120, 240), (240, 276), (330, 232), (420, 270), (520, 220), (640, 250)],
+                    108, _blend(mt2, haze, .4), snow_far, 262, .06 if not dark else .12))
+    p.append(massif(X0, 200, 330, [(-300, 250), (-220, 286), (-120, 228), (-20, 296), (60, 258)], 109, mt2, snow_m, 280, .12 if not dark else .2))
+    p.append(massif(300, 720, 330, [(420, 190), (480, 236), (560, 146), (620, 204), (660, 182), (720, 224)], 110, mt, snow_m, 236, .16 if not dark else .26))
     # snowy hills and two rows of spruce
     p.append(f'<path d="{ridge(336, 12, 5, 102)}" fill="{big(ground2)}"/>')
     line = (350, 10, 6, 104)
@@ -1103,9 +1183,40 @@ def winter(dark: bool) -> str:
         f'<animate attributeName="opacity" values="0.8;0" dur="4s" begin="-{i}s" repeatCount="indefinite"/>'
         f'<animate attributeName="cx" values="{cx + 17};{cx + 34}" dur="4s" begin="-{i}s" repeatCount="indefinite"/></circle>' for i in range(4))))
     p.append(pine_tree(650, 410, 70, pine, cap) + pine_tree(694, 418, 52, pine2, cap) + pine_tree(450, 412, 44, pine2, cap))
+    # a ski slope on the left: tracks in the snow and two skiers carving down it
+    slope = (-200, 384, 160, 470)  # top-left to bottom-right of the run
+    p.append(f'<path d="M{X0} 370C-260 368 -160 384 -40 420C60 446 140 466 220 480H{X0}Z" fill="{ground}"/>'
+             f'<path d="M{X0} 370C-260 368 -160 384 -40 420C60 446 140 466 220 480" stroke="{shadow}" stroke-width="3" fill="none" opacity="0.6"/>')
+    tracks = "M-200 386Q-140 400 -100 410T0 436T100 456T170 472M-180 390Q-120 410 -80 418T20 444T120 466"
+    p.append(f'<path d="{tracks}" stroke="{shadow}" stroke-width="1.2" fill="none" opacity="0.9"/>')
+    ang = math.degrees(math.atan2(slope[3] - slope[1], slope[2] - slope[0]))
+    for i, (c, pants, dur, dl) in enumerate([("#e8384a", "#2a3a5a", 9, 0), ("#3a8ae8", "#1e1e28", 11, 4.5)]):
+        x0, y0, x1, y1 = slope
+        rest = (x0 + (x1 - x0) * (.35 + i * .3), y0 + (y1 - y0) * (.35 + i * .3))
+        p.append(motion(f'<g transform="translate({f(rest[0])} {f(rest[1])})">'
+                        f'<animateTransform attributeName="transform" type="translate" values="{x0} {y0};{x1} {y1}" dur="{dur}s" begin="-{dl}s" repeatCount="indefinite"/>'
+                        f'<g transform="rotate({f(ang)})"><animateTransform attributeName="transform" type="rotate" values="{f(ang - 6)};{f(ang + 6)};{f(ang - 6)}" dur="1.6s" repeatCount="indefinite"/>'
+                        f'<g transform="scale(1.6)">{skier(c, pants)}</g></g></g>'))
+    # a sledging mound: two children sliding down, another pulling a sledge back up
+    p.append(f'<path d="M190 452Q260 400 330 404Q380 410 420 452Z" fill="{ground}"/><path d="M190 452Q260 400 330 404" stroke="{shadow}" stroke-width="2.4" fill="none" opacity="0.7"/>'
+             f'<path d="M268 406Q300 412 330 430T390 448" stroke="{shadow}" stroke-width="1.2" fill="none"/>')
+    p.append(motion('<g transform="translate(330 430)"><animateTransform attributeName="transform" type="translate" values="262 408;330 430;400 452;420 456" '
+                    'keyTimes="0;0.4;0.85;1" dur="5s" repeatCount="indefinite"/><g transform="rotate(14)">'
+                    '<animateTransform attributeName="transform" type="rotate" values="8;20;10;0" keyTimes="0;0.4;0.85;1" dur="5s" repeatCount="indefinite"/>'
+                    '<g transform="scale(1.5)">' + sledge_kids("#f2a516", "#8a4ad8", "#e8384a", "#3a8ae8") + '</g></g></g>'))
+    p.append('<g transform="translate(212 440) rotate(-24)">'
+             '<path d="M-14 0h20q4 0 4 -4" stroke="#7a5030" stroke-width="1.6" fill="none"/><path d="M-14 -4h20l1 2h-21z" fill="#c8884c"/>'
+             '<path d="M9 -4L24 -14" stroke="#8a6a4a" stroke-width=".8"/></g>'
+             '<g transform="translate(236 424) scale(1.5)">'  # a child climbing back up, pulling the sledge
+             '<path d="M-4 0l1.6 -10h3l-.6 10zM1 0l.4 -10h3l.6 10z" fill="#2a3a5a"/><path d="M-5 0h5v-2h-5zM1 0h5v-2h-5z" fill="#3a2a20"/>'
+             '<path d="M-5 -9q-1 -12 6 -13q7 1 6 13z" fill="#3aa060"/><path d="M-2 -19q3 -2 6 0" stroke="#6ad08a" stroke-width="1" fill="none"/>'
+             '<path d="M-3 -15l-6 5" stroke="#3aa060" stroke-width="2.6" stroke-linecap="round"/><circle cx="-9.4" cy="-9.6" r="1.6" fill="#e8384a"/>'
+             '<circle cx="1" cy="-26" r="4.4" fill="#f0c8a0"/><circle cx="-1" cy="-26.4" r=".6" fill="#2a1a14"/><circle cx="-1.8" cy="-24.4" r="1" fill="#ff8a9a" opacity="0.6"/>'
+             '<path d="M-3.6 -27a4.6 4.6 0 0 1 9.2 0z" fill="#f2a516"/><path d="M-3.8 -27h9.6" stroke="#fff" stroke-width="1.2"/><circle cx="1" cy="-31.8" r="1.8" fill="#fff"/>'
+             '<path d="M-2 -21q6 1 9 5l-2 1q-3 -3 -7 -4z" fill="#e8384a"/></g>')
     # snowman: three packed snowballs lit from the top-left, coal eyes and buttons, a carrot nose,
     # a knitted scarf with fringes, twig arms and a top hat
-    sx, sy = 140, 440
+    sx, sy = 470, 452
     snow = "#ffffff" if not dark else "#d8e2ee"
     defs.append(f'<radialGradient id="ball{k}" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/>'
                 f'<stop offset="0.6" stop-color="{snow}"/><stop offset="1" stop-color="{shadow}"/></radialGradient>')
@@ -1239,19 +1350,37 @@ def birthday(dark: bool) -> str:
     cols = ["#e8437a", "#f2b12a", "#3d8ee8", "#45b35a", "#8b5fd6", "#f07a3a"] if not dark else ["#ff6f9c", "#ffc94e", "#6fb6ff", "#6fd08a", "#b896ff", "#ff9a5a"]
     p, defs = [], []
     k = "d" if dark else "l"
+    # indoors: a papered wall, a window on the sky, a wooden floor, a skirting board
+    wall, wall2, floor, floor2, skirt = (("#f6e6dc", "#efd8cc", "#c8935e", "#b47e4c", "#ffffff") if not dark
+                                         else ("#3a2e44", "#33283c", "#5a3e2c", "#4c3424", "#d8d0e0"))
+    p.append(f'<rect x="{X0}" y="0" width="{W - X0}" height="400" fill="{big(wall)}"/>')
+    p.append(f'<path d="{"".join(f"M{x} 0v400" for x in range(X0, W, 18))}" stroke="{wall2}" stroke-width="7"/>')  # striped wallpaper
+    wx, wy, ww, wh = 140, 120, 150, 170  # window
+    sky_a, sky_b = ("#a8d4f0", "#e4f2fb") if not dark else ("#0c1430", "#1e2a52")
+    defs.append(lin("win" + k, [(0, sky_a), (1, sky_b)]))
+    p.append(f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" fill="url(#win{k})"/>')
     if dark:
-        p.append(stars(36, 141, "#ffffff", 200, twinkles=lambda x, y: x < 440))
+        r0 = random.Random(141)
+        p.append('<g fill="#ffffff">' + "".join(f'<circle cx="{_n(r0.uniform(wx + 4, wx + ww - 4))}" cy="{_n(r0.uniform(wy + 4, wy + wh * .6))}" r="{f(r0.uniform(.5, 1.3))}"/>' for _ in range(24)) + "</g>"
+                 f'<circle cx="{wx + ww - 40}" cy="{wy + 40}" r="14" fill="#f6ecc8"/>')
     else:
-        p.append(cloud(-180, 64, .7, "#ffffff", .75, 30, 75) + cloud(150, 60, .8, "#ffffff", .8, 30, 70))
-    # a garden party: hills, a row of trees, the lawn
-    far, mid, lawn, lawn2 = ("#b9d6c4", "#9cc79a", "#86bd6e", "#7ab062") if not dark else ("#22303a", "#1e3328", "#24402c", "#2a4a32")
-    sky = "#f6e6ee" if not dark else "#1a1428"
-    p.append(f'<path d="{ridge(320, 16, 5, 148)}" fill="{big(far)}"/>')
-    line = (352, 12, 6, 149)
-    p.append(f'<path d="{ridge(*line)}" fill="{big(mid)}"/>')
-    p.append(grove(lambda x: ridge_y(*line, x), X0, 730, dark, sky, 150))
-    p.append(f'<path d="M{X0} 396C-200 390 -100 400 0 396C200 386 500 402 720 392V480H{X0}Z" fill="{big(lawn)}"/>')
-    p.append(grass(151, 398, 480, 120, [lawn2, _blend(lawn, "#ffffff", .1), _blend(lawn2, "#000000", .1)]))
+        p.append(f'<path d="M{wx + 20} {wy + 60}a12 12 0 0 1 22 -6a14 14 0 0 1 26 4a9 9 0 0 1 4 16h-48a8 8 0 0 1 -4 -14z" fill="#ffffff" opacity="0.9"/>')
+    p.append(f'<path d="M{wx} {wy + wh}c20 -30 50 -40 80 -36c30 4 50 -6 70 -20v56z" fill="{"#7ab062" if not dark else "#1e3326"}"/>')  # garden outside
+    frame = "#ffffff" if not dark else "#c8c0d0"
+    p.append(f'<path d="M{wx} {wy}h{ww}v{wh}h{-ww}zM{wx + ww / 2} {wy}v{wh}M{wx} {wy + wh * .45}h{ww}" stroke="{frame}" stroke-width="6" fill="none"/>'
+             f'<rect x="{wx - 12}" y="{wy + wh}" width="{ww + 24}" height="8" fill="{frame}"/>'
+             f'<path d="M{wx - 30} {wy - 14}h{ww + 60}" stroke="#6a4a30" stroke-width="3"/>')
+    curtain = "#c84a6a" if not dark else "#7a3448"
+    for side in (-1, 1):
+        cx0 = wx - 26 if side < 0 else wx + ww + 26
+        p.append(f'<path d="M{cx0 - 18} {wy - 14}h36c-6 60 -2 140 {side * -10} 200l-26 6c-4 -70 -10 -140 -10 -206z" fill="{curtain}"/>'
+                 f'<path d="M{cx0 - 8} {wy - 12}c-2 60 0 140 -4 200M{cx0 + 6} {wy - 12}c0 60 2 140 -2 200" stroke="#000" stroke-width="2" opacity="0.12" fill="none"/>')
+    p.append(f'<rect x="-120" y="170" width="70" height="54" fill="#8a6a48"/><rect x="-114" y="176" width="58" height="42" fill="{"#d8e8c8" if not dark else "#3a4a3a"}"/>'
+             f'<path d="M-114 218l18 -20l12 12l10 -8l18 16z" fill="{"#7ab062" if not dark else "#2a4a32"}"/>')  # a framed picture
+    # floor boards in perspective, a skirting board
+    p.append(f'<path d="M{X0} 400H{W}V480H{X0}Z" fill="{big(floor)}"/>')
+    p.append(f'<path d="{"".join(f"M{x} 400L{f(x + (x - 180) * .9)} 480" for x in range(X0, W + 200, 40))}M{X0} 424H{W}M{X0} 452H{W}" stroke="{floor2}" stroke-width="1.4"/>')
+    p.append(f'<rect x="{X0}" y="392" width="{W - X0}" height="10" fill="{skirt}"/><path d="M{X0} 392H{W}" stroke="#000" stroke-opacity="0.08"/>')
     # bunting garlands, swaying
     for gi, (y0, sag, x0, x1) in enumerate([(14, 46, 470, 740), (70, 34, 520, 740)]):
         n = 9
@@ -1283,10 +1412,10 @@ def birthday(dark: bool) -> str:
     for (x, y, ci, s, dl) in [(560, 200, 0, 1.0, 0), (612, 170, 2, 1.1, 1), (664, 210, 1, .95, 2), (590, 250, 4, .85, 1.5), (640, 260, 3, .9, .5), (690, 150, 5, .8, 2.5)]:
         p.append(balloon(x, y, cols[ci], s, dl))
     # cake with flickering candles
-    cx, cy = 520, 372
+    cx, cy = 520, 382
     cloth, cloth2, wood = ("#ffffff", "#e4e8ee", "#8a5a36") if not dark else ("#d8d2e0", "#aaa2b8", "#5a3a24")
-    p.append(f'<ellipse cx="{cx}" cy="414" rx="96" ry="8" fill="#000" opacity="0.16"/>'
-             f'<path d="M{cx - 74} 412v-34M{cx + 74} 412v-34" stroke="{wood}" stroke-width="4"/>'
+    p.append(f'<ellipse cx="{cx}" cy="432" rx="100" ry="8" fill="#000" opacity="0.16"/>'
+             f'<path d="M{cx - 74} 430v-52M{cx + 74} 430v-52" stroke="{wood}" stroke-width="4"/>'
              f'<path d="M{cx - 92} {cy + 2}h184l4 26' + "q-8 5 -16 0" * 12 + f'l4 -26z" fill="{cloth}"/>'
              f'<path d="M{cx - 92} {cy + 2}h184l2 6h-188z" fill="{cloth2}"/>'
              + "".join(f'<path d="M{cx - 76 + i * 16} {cy + 9}q1 10 -1 19" stroke="{cloth2}" stroke-width="1.2" fill="none"/>' for i in range(10)))
@@ -1321,8 +1450,8 @@ def birthday(dark: bool) -> str:
                 f'<path d="M{f(x + w / 2 - 3)} {y - h}l{f(d)} {f(-d * .5)}h6l{f(-d)} {f(d * .5)}zM{x + 2} {f(y - h - d * .25 - 1)}h{w}l{f(d - 4)} 0" fill="{rib}" stroke="{rib}" stroke-width="2"/>'
                 f'<path d="M{f(x + w / 2 + d / 2)} {f(y - h - d * .25)}c-12 -14 -20 -2 -9 2zM{f(x + w / 2 + d / 2)} {f(y - h - d * .25)}c12 -14 20 -2 9 2z" fill="{rib}"/>'
                 f'<path d="M{f(x + w / 2 + d / 2 - 1)} {f(y - h - d * .25 - 6)}q-4 -3 -6 -1" stroke="#fff" stroke-width=".8" fill="none" opacity="0.5"/>')
-    p.append(gift(612, 410, 44, 34, cols[2], cols[1]) + gift(664, 412, 34, 26, cols[4], cols[0]) + gift(430, 412, 30, 22, cols[3], cols[5])
-             + gift(-150, 414, 32, 24, cols[0], cols[1]))
+    p.append(gift(626, 446, 44, 34, cols[2], cols[1]) + gift(676, 452, 34, 26, cols[4], cols[0]) + gift(400, 450, 30, 22, cols[3], cols[5])
+             + gift(-150, 452, 32, 24, cols[0], cols[1]))
     r = random.Random(147)
     p.append("".join(falling(f'<rect x="-2.5" y="-4" width="5" height="8" rx="1" fill="{r.choice(cols)}"/>', r.uniform(400, 740), r.uniform(-60, 20),
                              r.uniform(7, 11), r.uniform(0, 11)) for _ in range(20)))
