@@ -1258,15 +1258,13 @@ def stpatrick(dark: bool) -> str:
 
 
 # ----------------------------------------------------------------------------- Halloween
-def jack(x: float, y: float, s: float, dark: bool, lit: bool, glow: str = "") -> str:
-    """A carved pumpkin with slanted eyes and jagged teeth; a lit one flickers from inside and casts
-    a soft pool of light on the ground (`glow`: id of a radial gradient)."""
+def jack(x: float, y: float, s: float, dark: bool, lit: bool) -> str:
+    """A carved pumpkin with slanted eyes and jagged teeth; a lit one flickers from inside."""
     pk, pk2 = ("#d9661f", "#a84a14") if not dark else ("#c25a1e", "#8a3a12")
     face_c = "#ffd25a" if lit else "#2a1208"
     face = (f'<path d="M{x - 11} {y - 7}l8 3l-2 5zM{x + 11} {y - 7}l-8 3l2 5zM{x - 2} {y}l2 -4l2 4z'
             f'M{x - 12} {y + 3}q12 6 24 0l-2 8l-3 -4l-3 5l-3 -5l-3 5l-3 -5l-3 4z" fill="{face_c}"/>')
-    pool = f'<ellipse cx="{x}" cy="{y + 13}" rx="38" ry="9" fill="url(#{glow})"/>' if lit and glow else ""
-    out = (f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})">{pool}'
+    out = (f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})">'
            f'<ellipse cx="{x}" cy="{y + 14}" rx="24" ry="3" fill="#000" opacity="0.25"/>'
            f'<ellipse cx="{x - 10}" cy="{y}" rx="11" ry="15" fill="{pk2}"/><ellipse cx="{x + 10}" cy="{y}" rx="11" ry="15" fill="{pk2}"/>'
            f'<ellipse cx="{x}" cy="{y}" rx="12" ry="16" fill="{pk}"/>'
@@ -1284,17 +1282,92 @@ def ghost_shape(eye: str) -> str:
 
 
 def zombie_hand(x: float, y: float, s: float, skin: str, dirt: str, rot: float) -> str:
+    """A rotting hand clawing out of its grave: torn sleeve, bony knuckles, broken nails. It rises,
+    sways and its fingers clutch at the air; the front of the dirt mound moves with it so the arm
+    keeps coming out of the ground."""
+    shade = _blend(skin, "#000000", .35)
+    open_f = ("M-3.6 -25l-2.6 -6l-1 -5M-1.2 -27l-0.6 -7l0.4 -6M1.4 -27l1 -7l1.4 -5M3.8 -25l2.6 -5l2 -3")
+    shut_f = ("M-3.6 -25l-1.4 -5l2 -3M-1.2 -27l0 -6l2 -2M1.4 -27l1.6 -5l-0.6 -3M3.8 -25l2.4 -3l-1 -3")
+    nails_o = "M-7.2 -36l0.2 -1.4M-1.4 -40l0.2 -1.4M3.8 -39l0.6 -1.2M8.4 -33l1 -0.8"
+    nails_s = "M-3 -33l0.8 -0.8M0.8 -35l0.9 -0.6M2.4 -37l0 -1M5.4 -33l0 -1"
+    blood, clot = "#8a0e14", "#5a060a"
+    hand = (f'<path d="M-4.6 2L-4.2 -15Q-6 -20 -5.4 -25.4Q0 -29 5.6 -25.4Q6.4 -20 4.4 -15L4.6 2Z" fill="{skin}"/>'   # forearm and palm
+            f'<path d="M3 0L3 -15Q4.8 -20 4.4 -24.6" stroke="{shade}" stroke-width="1.6" fill="none"/>'
+            f'<path d="M-5.2 -22l-3.6 -1l-2.6 -4.4" stroke="{skin}" stroke-width="2.4" stroke-linecap="round" fill="none"/>'  # thumb
+            f'<path d="M-11.4 -27.4l-0.8 -1" stroke="{clot}" stroke-width="1.3" stroke-linecap="round"/>'
+            f'<path d="{open_f}" stroke="{skin}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">'
+            f'<animate attributeName="d" values="{open_f};{shut_f};{open_f}" dur="2.6s" repeatCount="indefinite"/></path>'
+            f'<path d="{nails_o}" stroke="{clot}" stroke-width="1.3" stroke-linecap="round">'
+            f'<animate attributeName="d" values="{nails_o};{nails_s};{nails_o}" dur="2.6s" repeatCount="indefinite"/></path>'
+            # knuckles, wrinkles, veins and rot spots
+            f'<path d="M-3.4 -26.4q.4 -.6 .8 0M-1 -27.4q.4 -.6 .8 0M1.6 -27.2q.4 -.6 .8 0M4 -25.8q.4 -.6 .8 0'
+            f'M-2.6 -20.6q2.2 1.2 4.4 0M-2 -18.6q1.6 .8 3.2 0M-1.6 -13l1.4 2l-1 2.4l1.2 2M1.8 -21l-.6 3l.8 3" stroke="{shade}" stroke-width=".8" stroke-linecap="round" fill="none"/>'
+            f'<circle cx="-2.6" cy="-16" r="1.1" fill="{shade}" opacity=".7"/><circle cx="2.6" cy="-9" r=".8" fill="{shade}" opacity=".7"/>'
+            # blood: a gash on the forearm with drips, smears on the palm and the bone
+            f'<path d="M-3.8 -12.4q2.6 -1.6 5.6 -.4l-.6 1.4q-1.4 -.6 -2.2 .2l-.2 3.6q-.3 .8 -.6 0l-.2 -3.2q-1 .4 -1.8 -1.6z" fill="{blood}"/>'
+            f'<path d="M-3.2 -12.2q2.4 -1.2 4.6 -.4" stroke="{clot}" stroke-width=".7" fill="none"/>'
+            f'<path d="M2.2 -25q1.6 .4 2.2 2.6q-1 -.6 -1.4 .4q-.2 -1.8 -.8 -3zM-4.6 -24.4l1 1.6l-.2 2.6l-.5 -2.2z" fill="{blood}" opacity=".85"/>'
+            f'<path d="M-0.8 -6.6l2.8 -3.4l0.8 4.4z" fill="#ece4d0"/><path d="M-0.4 -6.4l2.6 -.4l-.6 1.2q-1 -.2 -2 -.8z" fill="{blood}"/>'  # bone through the rotten skin
+            f'<path d="M-5.4 -5.6L-5 2H5L5.4 -5.6L3.8 -3.6L2.4 -6.6L0.4 -4L-1.6 -7L-3.2 -3.8Z" fill="#3a3448"/>'  # torn sleeve
+            f'<path d="M-5.2 -4.2L-3.2 -2.6M2.4 -5.4l.8 2.4M-1.6 -5.6l.4 2" stroke="#24202e" stroke-width=".7"/>'
+            f'<path d="M-1.6 -7l.4 2.6l.6 -2zM3.8 -3.6l.3 2.4l.6 -2.4z" fill="{blood}"/>')
+    lip = f'<path d="M-15 1q3 -4 7 -2q3 -3 7 -1q4 -3 8 0q4 -1 8 2v4h-30z" fill="{dirt}"/><circle cx="-9" cy="-1" r="1.4" fill="{dirt}"/><circle cx="10" cy="0" r="1.1" fill="{dirt}"/>'
     return (f'<ellipse cx="{x}" cy="{y + 1}" rx="{f(14 * s)}" ry="{f(4 * s)}" fill="{dirt}"/>'
-            f'<g transform="translate({x} {y}) rotate({rot}) scale({s})"><path d="M-4 0V-16L-10 -24L-8 -26L-3 -21V-34H-1V-22L0 -37H2V-22L4 -35H6V-21L8 -29H10L8 -16V0Z" fill="{skin}"/>'
-            f'<path d="M-4 -12h10" stroke="#000" stroke-opacity="0.25" stroke-width="1.2"/></g>')
+            + motion(f'<g transform="translate({x} {y}) scale({s})"><g><animateTransform attributeName="transform" type="translate" '
+                     f'values="0 0;0 -3;0 0" dur="3.4s" repeatCount="indefinite"/><g transform="rotate({rot})"><animateTransform attributeName="transform" '
+                     f'type="rotate" values="{rot - 7};{rot + 7};{rot - 7}" dur="2.2s" repeatCount="indefinite"/>{hand}</g></g>{lip}</g>'))
 
 
-def witch(up: bool) -> str:
-    """A witch on her broom, flying left; `up` lifts her cape."""
-    cape = "M4 -14L18 -6L10 -10Z" if up else "M4 -14L20 -14L10 -10Z"
-    return ("M-26 0L22 -4L22 -2L-26 2ZM22 -6L34 -10L34 4L22 -1Z"  # broomstick and bristles
-            "M-2 -2L6 -2L4 -18L-4 -18ZM-6 -18L0 -34L2 -18Z"         # body, hat
-            "M-9 -18H7V-16H-9ZM-2 -24a3 3 0 1 0 0.1 0Z" + cape)
+def witch() -> str:
+    """A green-faced witch on her broom, flying left with her black cat; her cape, its lining and her
+    hair flap in the wind (one `d` morph each)."""
+    def flap(up: str, down: str, attrs: str) -> str:
+        return f'<path d="{up}" {attrs}><animate attributeName="d" values="{up};{down};{up}" dur="1.2s" repeatCount="indefinite"/></path>'
+
+    return "".join([
+        # broom: stick with its grain, straw bristles, rope tie
+        '<path d="M-30 -1Q0 -3 26 -4L26 -2Q0 -1 -30 1Z" fill="#5a3418"/>',
+        '<path d="M-28 -0.6Q0 -2.4 24 -3.4" stroke="#8a5a2e" stroke-width="0.5" fill="none"/>',
+        '<path d="M25 -6L46 -13L43 -7L48 -3L42 0L45 6L25 0Z" fill="#d8a84e"/>',
+        '<path d="M27 -3L45 -10M27 -2L46 -3M27 -1L44 4M28 -4L40 -6M28 0L40 2" stroke="#a87a30" stroke-width="0.6"/>',
+        '<path d="M22.5 -7.5h5v9h-5z" fill="#7a4a22"/><path d="M22.5 -5h5M22.5 -2.5h5" stroke="#4a2a12" stroke-width="0.6"/>',
+        # cape and its red lining, behind her
+        flap("M2 -18C12 -21 20 -28 31 -27C25 -20 17 -13 6 -12Z", "M2 -18C12 -16 20 -15 31 -11C24 -8 15 -8 6 -12Z", 'fill="#3a1258"'),
+        flap("M4 -17C12 -19 18 -24 27 -25C22 -20 15 -15 7 -13Z", "M4 -17C12 -15 18 -14 27 -11C21 -10 14 -10 7 -13Z", 'fill="#a0202a" opacity="0.85"'),
+        # striped stocking, curled boot with a buckle
+        '<path d="M-2 -3L-9 2L-7.5 4L0 -0.5Z" fill="#f2eee6"/><path d="M-3.6 -2L-1.8 0.6M-6 -0.4L-4.3 2.2" stroke="#2a1040" stroke-width="1.4"/>',
+        '<path d="M-9 2L-15 2.5Q-18 2 -18 4.5L-17 6.2L-8 6L-7.5 4Z" fill="#1a1218"/><path d="M-18 4.5q-2 -1 -1 -3" stroke="#1a1218" stroke-width="1.2" fill="none"/>',
+        # dress with folds and a ragged hem, belt
+        '<path d="M-4 -16C-7 -8 -5 -3 -2 -2L1 -3.5L3 -1.5L6 -3.2L8 -1.6L10 -3L12 -2C10 -7 8 -12 5 -16Z" fill="#6a2a9a"/>',
+        '<path d="M1 -14C0 -9 1 -6 2 -3M5 -13C5 -9 6 -6 8 -3" stroke="#4a1a72" stroke-width="0.9" fill="none"/>',
+        '<path d="M-3.6 -15.5C-5 -10 -4.5 -6 -3 -3" stroke="#8a4ac0" stroke-width="0.8" fill="none"/>',
+        '<path d="M-4.5 -12.5L6.5 -12.3L6.8 -10.6L-4.8 -10.8Z" fill="#1a1218"/>',
+        '<path d="M-12.5 2.6h2.4v2h-2.4zM0.2 -12.6h2.4v2.2h-2.4zM-1.3 -28.9h2.6v2.6h-2.6z" fill="none" stroke="#e0bc4a" stroke-width="0.6"/>',  # buckles
+        # arm, green hand on the broom
+        '<path d="M-1 -14L-13 -5L-11 -3L1 -10Z" fill="#5a2088"/>',
+        # streaming red hair
+        flap("M2 -24C9 -25 13 -22 19 -25C15 -18 9 -18 3 -18Z", "M2 -24C9 -23 13 -19 19 -18C14 -15 9 -16 3 -18Z", 'fill="#e0702e"'),
+        flap("M4 -22C9 -22 12 -21 16 -23M4 -20C8 -20 11 -19 14 -20", "M4 -22C9 -21 12 -19 16 -18.5M4 -20C8 -19 11 -18 14 -17.5",
+             'stroke="#a84a18" stroke-width="0.6" fill="none"'),
+        # face: shaded side, hooked nose with a wart, pointy chin, eye under a frown, grin
+        '<path d="M-14.5 -5.2a2.3 2.3 0 1 0 4 1.8l-1 -2.2ZM-5 -21a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z'
+        'M-4 -22.5L-11 -19.2Q-10.5 -18.3 -4 -18ZM-4 -18L-6.5 -14.5Q-4 -15.5 -2 -17Z" fill="#8ab860"/>',
+        '<path d="M1 -25a4.5 4.5 0 0 1 0 8.6a5 5 0 0 0 0 -8.6Z" fill="#6a9846"/><circle cx="-8.2" cy="-19.6" r="0.7" fill="#5a8036"/>',
+        '<ellipse cx="-2.2" cy="-22.6" rx="1.2" ry="1" fill="#fff8d8"/><circle cx="-2.6" cy="-22.6" r="0.55" fill="#1a1218"/>',
+        '<path d="M-3.4 -23.8l2.6 -0.8M-4.6 -17.6Q-3 -16.6 -1.4 -17.8" stroke="#2a1410" stroke-width="0.55" fill="none"/>',
+        # hat: crooked cone with a patch, lit brim edge, purple band
+        '<path d="M-12 -24Q0 -29 12 -26Q0 -23 -12 -24ZM-5 -25L-1 -40Q5 -47 12 -45Q5 -42 3 -38L5 -25Z" fill="#1e1626"/>',
+        '<path d="M-10 -24.6Q0 -27.8 10 -26.2M-3.5 -27L-0.4 -38.5" stroke="#3e3250" stroke-width="0.7" fill="none"/>',
+        '<path d="M0.5 -34l2.5 -0.4l0.3 2.4l-2.5 0.4z" fill="#3a2a4a"/>',
+        '<path d="M-4.6 -26.6L4.8 -26.4L4.6 -28.6L-4.1 -28.8Z" fill="#8a3ac8"/>',
+        '<path d="M-1.3 -28.9h2.6v2.6h-2.6z" fill="none" stroke="#e0bc4a" stroke-width="0.6"/>',
+        # black cat riding behind her: slit-pupil stare, pink ear and nose
+        '<path d="M13 -3C13 -9 15 -12 18 -12C21 -12 22 -8 22 -3ZM15 -14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z'
+        'M15.4 -15.5L15.8 -19.5L17.8 -16.6ZM18.2 -16.6L20.2 -19.5L20.6 -15.5ZM22 -4C27 -5 28 -10 25 -14L26 -14.5C30 -10 28 -4 22 -3Z" fill="#141018"/>',
+        '<path d="M16 -16.2L16.2 -18.2L17.1 -16.8ZM18 -12.6l-0.4 0.5h0.8z" fill="#a04a6a"/>',
+        '<ellipse cx="16.8" cy="-14.3" rx="0.9" ry="0.8" fill="#d8f040"/><ellipse cx="19.2" cy="-14.3" rx="0.9" ry="0.8" fill="#d8f040"/>',
+        '<path d="M16.8 -14.9v1.2M19.2 -14.9v1.2" stroke="#141018" stroke-width="0.35"/>',
+    ])
 
 
 def halloween(dark: bool) -> str:
@@ -1302,13 +1375,20 @@ def halloween(dark: bool) -> str:
     defs, p = [], []
     if dark:
         p.append(stars(46, 201, "#fff2e0", 220, twinkles=lambda x, y: x < 380))
-        p.append(moon(480, 165, 62, "#f1dfb2", "#ff8a4a"))
+        # the moon in a soft halo (a gradient, not stacked discs)
+        defs.append(rad("mglow" + k, [(0, "#ffb07a", .32), (.42, "#ff8a4a", .14), (1, "#ff8a4a", 0)]))
+        p.append(f'<circle cx="480" cy="165" r="170" fill="url(#mglow{k})"/>'
+                 f'<circle cx="480" cy="165" r="62" fill="{big("#f1dfb2")}"/>'
+                 '<circle cx="461" cy="153" r="11" fill="#000" opacity="0.05"/><circle cx="502" cy="184" r="7" fill="#000" opacity="0.05"/>')
         far, mid, hill, ground, edge = "#24162e", "#1a1024", "#0c0812", "#120c1a", "#20142c"
         house, roof, win, bark, stone, stone_hi = "#07040b", "#050308", "#ff7a2a", "#07040b", "#3e3a48", "#524c5e"
         fog, sil, skin, dirt, web = "#b8a8d0", "#050308", "#7a8a6a", "#1a1020", "#9a92a8"
     else:
-        defs.append(rad("dusk" + k, [(0, "#ffd08a", .95), (.35, "#e8502a", .7), (1, "#8a1a2a", 0)]))
-        p.append(f'<circle cx="480" cy="250" r="230" fill="url(#dusk{k})"/><circle cx="480" cy="250" r="52" fill="{big("#ff9a4a")}"/>')
+        # a setting sun melting into the dusk: gradients only, no hard-edged disc
+        defs.append(rad("dusk" + k, [(0, "#ffb86a", .9), (.35, "#e8502a", .6), (1, "#8a1a2a", 0)]))
+        defs.append(rad("sun" + k, [(0, "#fff2c8", 1), (.72, "#ffc878", 1), (.86, "#ffb060", .55), (1, "#ffb060", 0)]))
+        p.append(f'<circle cx="480" cy="250" r="230" fill="url(#dusk{k})"/><circle cx="480" cy="250" r="60" fill="url(#sun{k})"/>')
+        big("#ffc878")
         far, mid, hill, ground, edge = "#6a3a5c", "#4a2444", "#1c0f20", "#24142a", "#341f3a"
         house, roof, win, bark, stone, stone_hi = "#140a18", "#0e0612", "#ff8a2a", "#140a18", "#6a6274", "#847c8e"
         fog, sil, skin, dirt, web = "#e8d8e8", "#140a18", "#8a9a76", "#2a1830", "#d8d0e0"
@@ -1322,23 +1402,54 @@ def halloween(dark: bool) -> str:
     # haunted house on its hill, broken shutters and a glowing attic
     p.append(f'<path d="M300 480C380 400 470 338 556 332H720V480Z" fill="{big(hill)}"/>')
     hb = 334
-    p.append(f'<g fill="{house}"><rect x="592" y="{hb - 66}" width="92" height="66"/>'
-             f'<rect x="562" y="{hb - 100}" width="34" height="100"/><path d="M654 {hb - 78}v-30l4 -4l3 4l5 -6v36z"/></g>'
-             f'<g fill="{roof}"><path d="M584 {hb - 64}L620 {hb - 104}L634 {hb - 98}L640 {hb - 110}L692 {hb - 64}Z"/><path d="M556 {hb - 98}L579 {hb - 162}L602 {hb - 98}Z"/></g>'
-             f'<path d="M579 {hb - 162}v-10M574 {hb - 168}h10M600 {hb}v-8h76v8M596 {hb - 64}h88" stroke="{roof}" stroke-width="2.5" fill="none"/>')
-    windows = [(570, hb - 84, 14, 18, -6), (570, hb - 50, 14, 18, 4), (604, hb - 54, 16, 20, 3), (656, hb - 54, 16, 20, -5), (632, hb - 92, 12, 14, 0)]
-    for i, (x, y, w, h, rot) in enumerate(windows):
-        c = win if (dark or i in (2, 4)) else "#3a2030"
-        p.append(f'<g transform="rotate({rot} {x + w / 2} {y + h / 2})"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>'
-                 f'<path d="M{x + w / 2} {y}v{h}M{x} {y + h / 2}h{w}M{x + 2} {y + 2}l{w - 5} {h - 6}" stroke="{house}" stroke-width="1.6"/>'
-                 f'<path d="M{x - 6} {y}h5v{h}h-5zM{x + w + 2} {y + 3}l5 -2v{h}l-5 1z" fill="{house}"/></g>')
-    p.append(f'<path d="M609 {hb - 40}a3 4 0 1 1 6 0v8h-6z" fill="{house}"/>')  # a figure watching at the window
-    p.append(f'<path d="M626 {hb}v-26a12 12 0 0 1 24 0v26z" fill="{roof}"/>')
-    defs.append(rad("haunt" + k, [(0, win, .16 if dark else .1), (1, win, 0)]))
-    p.append(f'<circle cx="630" cy="{hb - 50}" r="80" fill="url(#haunt{k})"/>')
-    p.append(motion("".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" transform="rotate({rot} {x + w / 2} {y + h / 2})" fill="#ff3a1a" opacity="0">'
-                            f'<animate attributeName="opacity" values="0;0;0.7;0;0.5;0" keyTimes="0;0.55;0.6;0.66;0.72;1" dur="{3 + i * 1.3}s" repeatCount="indefinite"/></rect>'
-                            for i, (x, y, w, h, rot) in enumerate(windows))))
+    trim = "#22162c" if dark else "#2e1c36"
+
+    def arch(x: float, y: float, w: float, h: float) -> str:
+        return f"M{x} {y + h}v{-(h - w / 2)}a{w / 2} {w / 2} 0 0 1 {w} 0v{h - w / 2}z"
+
+    # chimney, crooked, with broken bricks
+    p.append(f'<path d="M662 {hb - 78}l1 -34h11l-1 34zM661 {hb - 114}h14v4h-14zM664 {hb - 118}h3v4h-3zM670 {hb - 116}h3v2h-3z" fill="{roof}"/>')
+    # tower: tall body, witch-hat roof with a finial and a bent weathervane
+    p.append(f'<path d="M560 {hb}V{hb - 104}H598V{hb}Z" fill="{house}"/>'
+             f'<path d="M552 {hb - 100}Q570 {hb - 112} 575 {hb - 150}L579 {hb - 176}L583 {hb - 150}Q588 {hb - 112} 606 {hb - 100}Z" fill="{roof}"/>'
+             f'<path d="M579 {hb - 176}v-12M579 {hb - 184}l-7 -2M574 {hb - 188}l-2 2l2 2" stroke="{roof}" stroke-width="1.6" fill="none"/>'
+             f'<circle cx="579" cy="{hb - 177}" r="2.2" fill="{roof}"/>')
+    # main body, sagging gable roof
+    p.append(f'<path d="M590 {hb}V{hb - 68}H686V{hb}Z" fill="{house}"/>'
+             f'<path d="M580 {hb - 64}L628 {hb - 114}L638 {hb - 106}L645 {hb - 110}L696 {hb - 64}Z" fill="{roof}"/>')
+    # clapboard siding, shingle rows on the roofs, corner trims and a cornice
+    sid = "".join(f"M592 {y}h92" for y in range(hb - 60, hb, 5)) + "".join(f"M562 {y}h34" for y in range(hb - 98, hb, 5))
+    sh = "".join(f"M{f(579 - (k * 9) * .48)} {hb - 150 + k * 9}" + "q2 2 4 0" * max(1, round((k * 9) * .96 / 4)) for k in range(1, 6))
+    sh += "".join(f"M{f(628 - (k * 9) * .96)} {hb - 104 + k * 9}" + "q2.5 2 5 0" * max(1, round((k * 9) * 2.3 / 5)) for k in range(1, 5))
+    p.append(f'<path d="{sid}" stroke="{trim}" stroke-width="0.8"/>'
+             f'<path d="{sh}" stroke="{trim}" stroke-width="0.8" fill="none"/>'
+             f'<path d="M591 {hb}V{hb - 67}M685 {hb}V{hb - 67}M561 {hb}V{hb - 103}M597 {hb - 70}V{hb - 103}M588 {hb - 68}h100M558 {hb - 104}h42" stroke="{trim}" stroke-width="1.6"/>')
+    # windows: arched, lit from inside with a soft glow, one boarded up, broken shutters
+    defs.append(rad("wglow" + k, [(0, win, .3 if dark else .18), (1, win, 0)]))
+    windows = [(570, hb - 92, 14, 20, True), (570, hb - 54, 14, 20, True), (600, hb - 60, 14, 20, True),
+               (662, hb - 60, 14, 20, False), (596, hb - 26, 12, 18, dark), (672, hb - 26, 11, 18, True)]
+    for (x, y, w, h, lit) in windows:
+        if lit:
+            p.append(f'<ellipse cx="{x + w / 2}" cy="{y + h / 2}" rx="{w}" ry="{h * .8}" fill="url(#wglow{k})"/>')
+        p.append(f'<path d="{arch(x, y, w, h)}" fill="{win if lit else "#2a1424"}"/>'
+                 f'<path d="M{x + w / 2} {y}v{h}M{x} {y + h * .55}h{w}" stroke="{house}" stroke-width="1.4"/>'
+                 f'<path d="M{x - 1.5} {y + h}h{w + 3}" stroke="{trim}" stroke-width="1.6"/>')
+    p.append(f'<path d="M659 {hb - 52}l20 -4l.5 2.6l-20 4zM660 {hb - 46}l19 3l-.5 2.6l-19 -3z" fill="{trim}"/>'  # boarded window
+             f'<path d="M566 {hb - 90}l-4 1v19l4 -1zM585 {hb - 52}l6 3l-2 18l-5 -2zM597 {hb - 58}l-5 2l2 17l4 -1z" fill="{house}"/>')
+    p.append(f'<path d="M609 {hb - 46}a3 4 0 1 1 6 0v8h-6z" fill="{house}"/>')  # a figure watching at the window
+    # round attic window in the gable
+    p.append(f'<ellipse cx="634" cy="{hb - 84}" rx="10" ry="9" fill="url(#wglow{k})"/><circle cx="634" cy="{hb - 84}" r="6" fill="{win}"/>'
+             f'<path d="M628 {hb - 84}h12M634 {hb - 90}v12" stroke="{house}" stroke-width="1.2"/><circle cx="634" cy="{hb - 84}" r="6.6" stroke="{trim}" stroke-width="1.4" fill="none"/>')
+    # porch: sagging roof on two posts, steps, the door left ajar on a lit hall
+    p.append(f'<path d="M614 {hb - 34}L666 {hb - 32}L670 {hb - 26}L610 {hb - 27}Z" fill="{roof}"/>'
+             f'<path d="M617 {hb - 27}V{hb - 4}M662 {hb - 26}V{hb - 4}M615 {hb - 20}h4M660 {hb - 20}h4" stroke="{trim}" stroke-width="2"/>'
+             f'<ellipse cx="639" cy="{hb - 12}" rx="14" ry="12" fill="url(#wglow{k})"/>'
+             f'<path d="{arch(631, hb - 26, 16, 22)}" fill="{win}"/><path d="M631 {hb - 4}V{hb - 18}l7 -3v20z" fill="{roof}"/>'
+             f'<path d="M626 {hb - 4}h26v2h-26zM623 {hb - 2}h32v2h-32z" fill="{trim}"/>')
+    lit_windows = [(x, y, w, h) for (x, y, w, h, lit) in windows if lit] + [(628, hb - 90, 12, 12)]
+    p.append(motion("".join(f'<path d="{arch(x, y, w, h)}" fill="#ff3a1a" opacity="0">'
+                            f'<animate attributeName="opacity" values="0;0;0.6;0;0.45;0" keyTimes="0;0.55;0.6;0.66;0.72;1" dur="{3 + i * 1.3}s" repeatCount="indefinite"/></path>'
+                            for i, (x, y, w, h) in enumerate(lit_windows))))
     # iron fence, crooked
     pickets = "".join(f"M{x} {hb + 10}l{(x % 3) - 1} -20l2 -5l2 5l{1 - (x % 3)} 20" for x in range(548, 722, 9))
     p.append(f'<path d="{pickets}" fill="{sil}"/><path d="M546 {hb + 2}L720 {hb}M546 {hb - 6}L720 {hb - 9}" stroke="{sil}" stroke-width="2"/>')
@@ -1425,10 +1536,9 @@ def halloween(dark: bool) -> str:
                     f'<ellipse cx="{x + 3}" cy="{y}" rx="2.4" ry="2.2" fill="{c}" transform="rotate(-12 {x + 3} {y})">{blink}</ellipse>')
     p.append(motion("".join(eyes)))
     # jack-o'-lanterns
-    defs.append(rad("jack" + k, [(0, "#ffb04a", .45 if dark else .3), (.6, "#ff8a2a", .15 if dark else .1), (1, "#ff8a2a", 0)]))
     for (x, y, s) in [(500, 440, 1), (540, 452, .75), (330, 456, .85), (-250, 450, .8), (606, 350, .55), (650, 352, .5), (700, 348, .6),
                       (582, 448, .9), (626, 458, .7), (680, 444, 1.05), (220, 470, .7), (20, 466, .8), (-320, 470, .9), (-130, 472, .65)]:
-        p.append(jack(x, y, s, dark, True, "jack" + k))
+        p.append(jack(x, y, s, dark, True))
     # trick-or-treaters on their way to the house, each with a pumpkin bucket
     def bucket(x: float, y: float) -> str:
         return (f'<path d="M{x - 6} {y - 9}q6 -8 12 0" stroke="#1a1a1a" stroke-width="1" fill="none"/>'
@@ -1437,22 +1547,78 @@ def halloween(dark: bool) -> str:
                 f'<circle cx="{x - 2}" cy="{y - 9}" r="1.6" fill="#ff4a8a"/><circle cx="{x + 2}" cy="{y - 10}" r="1.6" fill="#ffd23a"/>')
     kid_skin = "#f2c8a0" if not dark else "#c8a080"
     kids = [
-        # little ghost in a sheet
-        f'<g transform="translate(380 476) scale(1.3)"><path d="M-6 0h4v-3h-4zM2 0h4v-3h-4z" fill="#1a1a1a"/>'
-        f'<path d="M-11 -2Q-12 -30 0 -32Q12 -30 11 -2L7 -5L3 -1L0 -5L-3 -1L-7 -5Z" fill="#f8f6fb"/>'
-        f'<ellipse cx="-4" cy="-22" rx="2" ry="2.8" fill="#1a1a1a"/><ellipse cx="4" cy="-22" rx="2" ry="2.8" fill="#1a1a1a"/>{bucket(14, -6)}</g>',
-        # witch with a pointed hat and a broom
-        f'<g transform="translate(418 478) scale(1.3)"><path d="M14 0L4 -40" stroke="#7a5030" stroke-width="2"/><path d="M14 0l-5 -12l8 10z" fill="#c8a050"/>'
-        f'<path d="M-5 0v-6h3v6zM2 0v-6h3v6z" fill="#1a1a1a"/><path d="M-10 -6L-6 -26H6L10 -6Z" fill="#6a2a9a"/>'
-        f'<path d="M-6 -26l-4 10l4 -2zM6 -26l4 10l-4 -2z" fill="#6a2a9a"/>'
-        f'<circle cx="0" cy="-31" r="6" fill="{kid_skin}"/><path d="M-6 -33q-2 8 -5 10M6 -33q2 8 5 10" stroke="#e0702e" stroke-width="2.4" fill="none"/>'
-        f'<circle cx="-2" cy="-31" r="0.9" fill="#1a1a1a"/><circle cx="2" cy="-31" r="0.9" fill="#1a1a1a"/>'
-        f'<ellipse cx="0" cy="-36" rx="11" ry="2.4" fill="#1a1a1a"/><path d="M-6 -36L2 -56L6 -36Z" fill="#1a1a1a"/><path d="M-5.4 -38h11" stroke="#9a4ad8" stroke-width="2"/>{bucket(-12, -12)}</g>',
-        # skeleton
-        f'<g transform="translate(456 476) scale(1.3)"><path d="M-6 0v-14h4v14zM2 0v-14h4v14z" fill="#141018"/>'
-        f'<path d="M-8 -14v-16h16v16z" fill="#141018"/><path d="M-4 0v-12M4 0v-12M-5 -26h10M-5 -22h10M-5 -18h10M0 -29v15" stroke="#f2eee6" stroke-width="1.6"/>'
-        f'<circle cx="0" cy="-36" r="7" fill="#f2eee6"/><path d="M-4 -31h8v3h-8z" fill="#f2eee6"/>'
-        f'<circle cx="-2.6" cy="-37" r="2" fill="#141018"/><circle cx="2.6" cy="-37" r="2" fill="#141018"/><path d="M-3 -30.5h6M-1 -31.5v2M1 -31.5v2" stroke="#141018" stroke-width="0.7"/>{bucket(13, -10)}</g>',
+        # little ghost: a sheet with folds and a soft shade, sneakers peeking out, a round "oh" face
+        f'<g transform="translate(380 476) scale(1.3)">'
+        f'<path d="M-6.5 0h5q1 0 1 -1.5v-2h-5.5q-1.5 0 -1.5 2zM1.5 0h5q1.5 0 1.5 -2l-0.5 -1.5h-6z" fill="#2a2a40"/>'
+        f'<path d="M-6.5 -0.6h5.6M1.6 -0.6h5.6" stroke="#f2eee6" stroke-width="0.6"/>'
+        f'<path d="M-11 -3Q-13 -18 -10 -26Q-6 -33 0 -33Q6 -33 10 -26Q13 -18 11.5 -3Q9.5 -6 7.5 -3.5Q5.5 -6.5 3.5 -3Q1.5 -6.5 -0.5 -3.2Q-2.5 -6.5 -4.5 -3.2Q-6.5 -6 -8.5 -3.6Q-9.8 -5 -11 -3Z" fill="#f8f6fb"/>'
+        f'<path d="M4 -32Q11 -28 11 -14Q11.6 -7 11.5 -3Q9.5 -6 7.5 -3.5Q8.5 -16 4 -32Z" fill="#d8d2e6"/>'
+        f'<path d="M-6 -12Q-4 -8 -4.5 -3.4M2 -13Q3 -8 3.5 -3.2M6 -18Q7.5 -12 7.5 -4" stroke="#cec6e0" stroke-width="0.9" fill="none"/>'
+        f'<path d="M-10.5 -14Q-15 -12 -15.5 -8Q-12.5 -9.5 -10.8 -10Z" fill="#f8f6fb"/>'  # arm under the sheet holding the bucket
+        f'<ellipse cx="-4" cy="-22" rx="2.2" ry="3" fill="#1a1a2a"/><ellipse cx="4" cy="-22" rx="2.2" ry="3" fill="#1a1a2a"/>'
+        f'<circle cx="-3.3" cy="-23.2" r="0.7" fill="#fff"/><circle cx="4.7" cy="-23.2" r="0.7" fill="#fff"/>'
+        f'<ellipse cx="0" cy="-16.5" rx="1.6" ry="2" fill="#1a1a2a"/>'
+        f'<circle cx="-6.5" cy="-18.5" r="1.4" fill="#ff9ab0" opacity="0.5"/><circle cx="6.5" cy="-18.5" r="1.4" fill="#ff9ab0" opacity="0.5"/>'
+        f'<path d="M-6 -29Q-2 -31.5 2 -31" stroke="#fff" stroke-width="1" opacity="0.8" fill="none" stroke-linecap="round"/>{bucket(-15, -6)}</g>',
+        # little witch: braids, starry dress, cape, striped stockings, a straw broom
+        f'<g transform="translate(418 478) scale(1.3)">'
+        f'<path d="M15 1L5 -40" stroke="#7a5030" stroke-width="1.8" stroke-linecap="round"/>'
+        f'<path d="M15 1l-6 -13l3 -1l2 1l2 0l1 1l5 10z" fill="#d8a84e"/><path d="M11 -11l3 11M13 -11l4 10" stroke="#a87a30" stroke-width="0.5"/>'
+        f'<path d="M8 -12l5 -2" stroke="#7a4a22" stroke-width="1.6"/>'
+        f'<path d="M5 -26C10 -22 12 -12 11 -5L6 -8Z" fill="#3a1258"/>'  # cape
+        f'<path d="M-4 -7v-6h3v6zM1 -7v-6h3v6z" fill="#f2eee6"/><path d="M-4 -11h3M-4 -9h3M1 -11h3M1 -9h3" stroke="#6a2a9a" stroke-width="0.9"/>'
+        f'<path d="M-5 -7h4v3h-6q-2 0 -1 -2zM1 -7h4v3h1q2 0 1 -2l-2 -1z" fill="#1a1218"/>'
+        f'<path d="M-10 -10L-5 -26H5L10 -10L7 -12L4 -9.5L1 -12L-2 -9.5L-5 -12L-8 -9.5Z" fill="#6a2a9a"/>'
+        f'<path d="M-1 -25C-2 -19 -2 -14 -1 -11M3 -25C4 -19 5 -15 6 -12" stroke="#4a1a72" stroke-width="0.8" fill="none"/>'
+        f'<path d="M-5 -20l.6 1.3l1.4 .1l-1.1 .9l.4 1.4l-1.3 -.8l-1.2 .8l.4 -1.4l-1.1 -.9l1.4 -.1zM3.5 -16l.5 1l1 .1l-.8 .6l.3 1l-1 -.6l-.9 .6l.3 -1l-.8 -.6l1 -.1z" fill="#ffd23a"/>'
+        f'<path d="M-4 -24L-11 -14L-9 -13L-2 -21Z" fill="#6a2a9a"/><path d="M4 -24L9 -15L7 -14L2 -21Z" fill="#6a2a9a"/>'  # sleeves
+        f'<circle cx="-10.5" cy="-13" r="1.6" fill="{kid_skin}"/><circle cx="8.3" cy="-14.2" r="1.6" fill="{kid_skin}"/>'
+        f'<path d="M-6.5 -33C-9 -28 -8 -24 -10 -20M6.5 -33C9 -28 8 -24 10 -20" stroke="#e0702e" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+        f'<path d="M-8.6 -26.5l-1.6 .8M8.6 -26.5l1.6 .8" stroke="#a84a18" stroke-width="0.6"/>'
+        f'<path d="M-11.5 -21l2 1.6l-.4 -2.4zM11.5 -21l-2 1.6l.4 -2.4z" fill="#3aa04a"/>'
+        f'<circle cx="0" cy="-31" r="6" fill="{kid_skin}"/><path d="M-6 -33q6 -5 12 0q-3 -1 -6 1q-3 -2 -6 -1z" fill="#e0702e"/>'
+        f'<circle cx="-2.2" cy="-31" r="1" fill="#1a1a1a"/><circle cx="2.2" cy="-31" r="1" fill="#1a1a1a"/>'
+        f'<circle cx="-1.9" cy="-31.4" r="0.35" fill="#fff"/><circle cx="2.5" cy="-31.4" r="0.35" fill="#fff"/>'
+        f'<circle cx="-3.8" cy="-28.8" r="1.1" fill="#ff7a8a" opacity="0.55"/><circle cx="3.8" cy="-28.8" r="1.1" fill="#ff7a8a" opacity="0.55"/>'
+        f'<path d="M-1.6 -28.2q1.6 1.4 3.2 0" stroke="#7a2a1a" stroke-width="0.6" fill="none"/>'
+        f'<ellipse cx="0" cy="-36" rx="11" ry="2.4" fill="#1e1626"/><path d="M-6 -36.5L0 -52Q3 -57 8 -55Q3 -53 2 -50L6 -36.5Z" fill="#1e1626"/>'
+        f'<path d="M-5.6 -37.6L5.7 -37.6L5.3 -39.6L-5.1 -39.6Z" fill="#9a4ad8"/><path d="M-1.2 -39.8h2.4v2.4h-2.4z" fill="none" stroke="#e0bc4a" stroke-width="0.5"/>'
+        f'<path d="M1 -46l.5 1.2l1.3 .1l-1 .8l.3 1.3l-1.1 -.7l-1.1 .7l.3 -1.3l-1 -.8l1.3 -.1z" fill="#ffd23a"/>{bucket(-12, -11)}</g>',
+        # skeleton costume: hooded black suit, ribs, spine, pelvis, arm and leg bones, a big grinning skull
+        f'<g transform="translate(456 476) scale(1.3)">'
+        f'<path d="M-6 0v-15h4.5v15zM1.5 0v-15h4.5v15z" fill="#141018"/><path d="M-7 0h6v-2h-6zM1 0h6v-2h-6z" fill="#0a080c"/>'
+        f'<path d="M-8 -14v-15q8 -4 16 0v15z" fill="#141018"/>'
+        f'<path d="M-8 -27L-12 -16L-11 -11L-9 -11L-8.5 -15L-6 -22ZM8 -27L12 -18L13 -12L11 -11.5L9.5 -16L6 -22Z" fill="#141018"/>'
+        f'<path d="M-3.8 -1v-5.5M-3.8 -8v-5.5M3.8 -1v-5.5M3.8 -8v-5.5M-10.5 -16l-1.8 4M-7.5 -24l-2.6 7M10.8 -17l1.4 4.5M7.5 -24l2.6 6.5" stroke="#f2eee6" stroke-width="1.3" stroke-linecap="round"/>'
+        f'<circle cx="-3.8" cy="-7.2" r="1.1" fill="#f2eee6"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f2eee6"/>'
+        f'<circle cx="-10.3" cy="-16.6" r="0.9" fill="#f2eee6"/><circle cx="10.4" cy="-17.6" r="0.9" fill="#f2eee6"/>'
+        f'<path d="M0 -28v12" stroke="#f2eee6" stroke-width="1.2" stroke-dasharray="1.4 0.6"/>'
+        f'<path d="M-1 -26q-5 0 -6 2.5M1 -26q5 0 6 2.5M-1 -23.5q-5 0 -6 2.5M1 -23.5q5 0 6 2.5M-1 -21q-4.5 0 -5.5 2.5M1 -21q4.5 0 5.5 2.5" stroke="#f2eee6" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+        f'<path d="M0 -16q-2 -1.5 -5.5 -0.5q-1 2.5 1 3.5q3 0 4.5 -1.5q1.5 1.5 4.5 1.5q2 -1 1 -3.5q-3.5 -1 -5.5 0.5z" fill="#f2eee6"/>'
+        f'<path d="M-9 -30q0 -13 9 -13q9 0 9 13q-4 2 -9 2q-5 0 -9 -2z" fill="#141018"/>'  # hood
+        f'<path d="M-6.5 -36q0 -7.5 6.5 -7.5q6.5 0 6.5 7.5q0 3 -2 4.2v2.3h-9v-2.3q-2 -1.2 -2 -4.2z" fill="#f2eee6"/>'
+        f'<path d="M-5.5 -37.3q1 -2.4 3.4 -1.6q.6 2.4 -1.6 3.3q-1.6 .2 -1.8 -1.7zM5.5 -37.3q-1 -2.4 -3.4 -1.6q-.6 2.4 1.6 3.3q1.6 .2 1.8 -1.7z" fill="#141018"/>'
+        f'<circle cx="-3.4" cy="-36.9" r="0.5" fill="#ff8a2a"/><circle cx="3.4" cy="-36.9" r="0.5" fill="#ff8a2a"/>'
+        f'<path d="M0 -34.6l-1 2h2z" fill="#141018"/>'
+        f'<path d="M-4 -31.2h8M-2.7 -32.3v2.2M-1.3 -32.3v2.2M0 -32.3v2.2M1.3 -32.3v2.2M2.7 -32.3v2.2" stroke="#141018" stroke-width="0.5"/>'
+        f'<path d="M-4 -41q2 -1.5 4 -1" stroke="#fff" stroke-width="0.6" opacity="0.6" fill="none"/>{bucket(13, -9)}</g>',
+        # little vampire: slicked hair, fangs, high-collared cape lined in red, medallion
+        f'<g transform="translate(330 478) scale(1.3)">'
+        f'<path d="M-11 -27C-14 -18 -13 -8 -11 -2L-6 -4L-4 -26ZM11 -27C14 -18 13 -8 11 -2L6 -4L4 -26Z" fill="#a0202a"/>'
+        f'<path d="M-11 -27C-15 -18 -14 -8 -12 -1L-10 -2C-12 -9 -12 -18 -9 -26ZM11 -27C15 -18 14 -8 12 -1L10 -2C12 -9 12 -18 9 -26Z" fill="#141018"/>'
+        f'<path d="M-4.5 0v-12h3.8v12zM0.7 0v-12h3.8v12z" fill="#1a1a24"/><path d="M-5.5 0h5v-1.8h-5zM0.5 0h5v-1.8h-5z" fill="#0a080c"/>'
+        f'<path d="M-6 -12L-5 -26H5L6 -12Z" fill="#f2eee6"/><path d="M-4 -12L-3.4 -24L0 -22L3.4 -24L4 -12Z" fill="#8a1a2a"/>'
+        f'<path d="M-0.8 -22v9" stroke="#d8b24a" stroke-width="0.5" stroke-dasharray="0.6 1.6"/>'
+        f'<path d="M-5 -26L-10 -15L-8 -14L-3 -22ZM5 -26L9 -16L7 -15L3 -22Z" fill="#141018"/>'
+        f'<circle cx="-9" cy="-14" r="1.5" fill="#e8e0d8"/><circle cx="8" cy="-15" r="1.5" fill="#e8e0d8"/>'
+        f'<path d="M-2.2 -25.6l2.2 1.6l2.2 -1.6l0.4 1.8l-2.6 0.6l-2.6 -0.6z" fill="#8a1a2a"/><circle cx="0" cy="-20" r="1.3" fill="#e0bc4a"/><circle cx="0" cy="-20" r="0.5" fill="#a0202a"/>'
+        f'<path d="M-6 -26L-11 -34L-5 -29ZM6 -26L11 -34L5 -29Z" fill="#141018"/><path d="M-6.2 -27.5L-9.4 -32.4L-5.6 -29.2ZM6.2 -27.5L9.4 -32.4L5.6 -29.2Z" fill="#a0202a"/>'
+        f'<circle cx="0" cy="-31" r="6" fill="#e8e0d8"/>'
+        f'<path d="M-6.2 -31.5q-0.5 -6.5 6.2 -7q6.7 .5 6.2 7q-1 -3 -3 -3.6l-3.2 2.8l-3.2 -2.8q-2 .6 -3 3.6z" fill="#141018"/>'
+        f'<path d="M-3.4 -32.6l1.8 .6M3.4 -32.6l-1.8 .6" stroke="#141018" stroke-width="0.6"/>'
+        f'<circle cx="-2.2" cy="-31" r="0.95" fill="#a0202a"/><circle cx="2.2" cy="-31" r="0.95" fill="#a0202a"/>'
+        f'<path d="M-2 -28.2q2 1.2 4 0" stroke="#5a1a1a" stroke-width="0.6" fill="none"/><path d="M-1.4 -27.8l.4 1.2l.4 -1.1zM0.6 -27.8l.4 1.2l.4 -1.1z" fill="#fff"/>'
+        f'{bucket(-10, -9)}</g>',
         # pumpkin costume
         f'<g transform="translate(-196 478) scale(1.3)"><path d="M-5 0v-6h3v6zM2 0v-6h3v6z" fill="#1a3a10"/>'
         f'<ellipse cx="0" cy="-15" rx="12" ry="11" fill="#f07a22"/><path d="M-6 -24q-3 9 0 18M6 -24q3 9 0 18" stroke="#c85a10" stroke-width="1.4" fill="none"/>'
@@ -1463,7 +1629,8 @@ def halloween(dark: bool) -> str:
     p.append("".join(kids))
     # thick fog crawling over the graveyard
     r = random.Random(206)
-    p.append(motion("".join(f'<ellipse cx="{_n(x)}" cy="{_n(y)}" rx="{_n(r.uniform(90, 160))}" ry="{_n(r.uniform(9, 16))}" fill="{fog}" opacity="{0.14 if dark else 0.22}">'
+    defs.append(rad("fog" + k, [(0, fog, .26 if dark else .4), (.6, fog, .12 if dark else .18), (1, fog, 0)]))  # soft-edged banks
+    p.append(motion("".join(f'<ellipse cx="{_n(x)}" cy="{_n(y)}" rx="{_n(r.uniform(110, 190))}" ry="{_n(r.uniform(12, 20))}" fill="url(#fog{k})">'
                             f'<animate attributeName="cx" values="{_n(x)};{_n(x + 70)};{_n(x)}" dur="{f(r.uniform(14, 22))}s" repeatCount="indefinite"/></ellipse>'
                             for x, y in [(r.uniform(X0, 600), r.uniform(426, 474)) for _ in range(9)])))
     # wailing ghosts drifting among the graves
@@ -1473,10 +1640,9 @@ def halloween(dark: bool) -> str:
                         f'values="{gx} {gy};{gx + dx / 2} {gy - 16};{gx + dx} {gy};{gx + dx / 2} {gy + 8};{gx} {gy}" dur="{dur}s" repeatCount="indefinite"/>'
                         f'<g transform="scale({s})" fill="{ghost}" opacity="0.72"><animate attributeName="opacity" values="0.72;0.35;0.72" dur="{f(dur / 3)}s" repeatCount="indefinite"/>{ghost_shape(hollow)}</g></g>'))
     # a witch crossing the moon, low enough to stay clear of the dashboard header, and bats
-    up, down = witch(True), witch(False)
     p.append(motion('<g transform="translate(470 160)"><animateTransform attributeName="transform" type="translate" '
                     'values="760 196;470 160;-380 104" dur="36s" begin="-12s" repeatCount="indefinite"/>'
-                    f'<path transform="scale(2)" d="{up}" fill="{sil}"><animate attributeName="d" values="{up};{down};{up}" dur="1.2s" repeatCount="indefinite"/></path></g>'))
+                    f'<g transform="scale(2)">{witch()}</g></g>'))
     r = random.Random(207)
     p.append("".join(flapping(r.uniform(380, 660), r.uniform(110, 250), r.uniform(.7, 1.3), sil, bat, r.uniform(-280, -120), r.uniform(9, 15), r.uniform(0, 15), .22)
                      for _ in range(10)))

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 - 2026-12-12
+
+### Features
+- **Seasons Halloween**: a little vampire joins the trick-or-treaters.
+- **Seasons Halloween**: the flying witch is redrawn in colour, with a green face, a crooked hat, red hair, a lined cape and her black cat on the broom.
+- **Seasons Halloween**: the trick-or-treaters are redrawn with more detail: the ghost's sheet has folds and a face, the little witch has braids, a starry dress and a straw broom, and the skeleton wears a hooded suit with real bones.
+- **Seasons Halloween**: the haunted house gets a pointed tower with a weathervane, siding, shingles, a chimney, arched windows, a boarded-up window, a round attic window and a porch with the door left ajar.
+- **Seasons Halloween**: the zombie hands look more real (knuckles, broken nails, a bone, blood) and they now move: they rise, sway and clutch at the air.
+
+### Fixes
+- **Seasons Halloween**: the lighting no longer shows hard-edged discs: the moon, the setting sun, the windows and the fog fade out softly, and the lanterns lose their ground glow.
+
 ## 1.2.3 - 2026-12-12
 
 ### Fixes
