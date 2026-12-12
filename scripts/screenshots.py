@@ -42,6 +42,9 @@ THEMES = {
 }
 
 FPS, SECONDS, GIF_WIDTH = 8, 6, 560
+# Longer GIFs where the main animation needs it, at a lower frame rate to stay light: Santa's
+# sleigh crosses the sky in 30 s. slug: (seconds, fps)
+GIF_TIMING = {"christmas": (30, 6)}
 LAYER = re.compile(r' no-repeat fixed url\("(?P<uri>data:image/svg\+xml,[^"]*)"\)')
 
 ICONS = {
@@ -174,21 +177,22 @@ def main() -> None:
                 tab.wait_for_timeout(300)
                 tab.screenshot(path=str(out / f"{slug}-{mode}.png"))
                 print(f"screenshots/{slug}-{mode}.png")
-                gif(tab, page(variables(name, mode, lite=False)), out / f"{slug}-{mode}.gif")
+                gif(tab, page(variables(name, mode, lite=False)), out / f"{slug}-{mode}.gif",
+                    *GIF_TIMING.get(slug, (SECONDS, FPS)))
                 print(f"screenshots/{slug}-{mode}.gif")
         browser.close()
 
 
-def gif(tab, html: str, path: Path) -> None:
+def gif(tab, html: str, path: Path, seconds: int = SECONDS, fps: int = FPS) -> None:
     """Step the scenery's SMIL clock frame by frame and encode the frames as a looping GIF."""
     tab.set_content(html)
     tab.evaluate("document.querySelectorAll('svg.layer').forEach(s => s.pauseAnimations())")
     with tempfile.TemporaryDirectory() as tmp:
-        for i in range(FPS * SECONDS):
-            tab.evaluate("t => document.querySelectorAll('svg.layer').forEach(s => s.setCurrentTime(t))", i / FPS)
+        for i in range(fps * seconds):
+            tab.evaluate("t => document.querySelectorAll('svg.layer').forEach(s => s.setCurrentTime(t))", i / fps)
             tab.screenshot(path=f"{tmp}/{i:03d}.png")
-        scale = f"fps={FPS},scale={GIF_WIDTH}:-1:flags=lanczos"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{tmp}/%03d.png", "-vf",
+        scale = f"fps={fps},scale={GIF_WIDTH}:-1:flags=lanczos"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", f"{tmp}/%03d.png", "-vf",
                         f"{scale},split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];"
                         "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", str(path)], check=True)
 
