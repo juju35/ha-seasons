@@ -2070,12 +2070,17 @@ def witch() -> str:
         return f'<path d="{up}" {attrs}><animate attributeName="d" values="{up};{down};{up}" dur="1.2s" repeatCount="indefinite"/></path>'
 
     return "".join([
-        # broom: stick with its grain, straw bristles, rope tie
-        '<path d="M-30 -1Q0 -3 26 -4L26 -2Q0 -1 -30 1Z" fill="#5a3418"/>',
-        '<path d="M-28 -0.6Q0 -2.4 24 -3.4" stroke="#8a5a2e" stroke-width="0.5" fill="none"/>',
-        '<path d="M25 -6L46 -13L43 -7L48 -3L42 0L45 6L25 0Z" fill="#d8a84e"/>',
-        '<path d="M27 -3L45 -10M27 -2L46 -3M27 -1L44 4M28 -4L40 -6M28 0L40 2" stroke="#a87a30" stroke-width="0.6"/>',
-        '<path d="M22.5 -7.5h5v9h-5z" fill="#7a4a22"/><path d="M22.5 -5h5M22.5 -2.5h5" stroke="#4a2a12" stroke-width="0.6"/>',
+        # broom: a knotty ash handle, a bundle of birch twigs bound twice with cord, splaying at the tip
+        '<path d="M-30 -1.2Q-8 -3 26 -4.6L26 -1.8Q-8 -.6 -30 1.2Z" fill="#5a3418"/>',
+        '<path d="M-29 -.6Q-6 -2.4 24 -4M-20 .2q6 -.6 10 -.6M2 -1.2q5 -.4 9 -.6" stroke="#8a5a2e" stroke-width=".5" fill="none"/>',
+        '<ellipse cx="-14" cy="-.6" rx="1.2" ry=".8" fill="#3e2210"/><ellipse cx="8" cy="-1.8" rx="1" ry=".7" fill="#3e2210"/>',
+        '<path d="M-30 -1.2q-1.2 1.2 0 2.4" stroke="#3e2210" stroke-width=".8" fill="none"/>',
+        '<path d="M24 -6.4L44 -14L47 -9L50 -4L47 1L44 6L24 .6Z" fill="#b8843e"/>',
+        '<path d="M26 -5L45 -13M26 -4L48 -9.6M26 -3L50 -5.6M26 -2L49.6 -2.2M26 -1L48.6 1.4M26 0L46 4.6M27 -4.6L39 -9M27 -.4L40 2.4" stroke="#d8a84e" stroke-width=".7"/>',
+        '<path d="M26 -4.4L42 -10.6M26 -2.6L45 -5M26 -.6L44 1.8M28 -3.4L36 -4.6" stroke="#7a5424" stroke-width=".6"/>',
+        '<path d="M45 -13l3 -1.6M48 -9.6l3 -.4M50 -5.6l2.6 .4M49.6 -2.2l2.4 1.4M48.6 1.4l2 2M46 4.6l1.4 2.6" stroke="#9a6a2e" stroke-width=".5"/>',
+        '<path d="M22.6 -7.4h3.6v9h-3.6zM30.4 -8.6h2.4v10.4h-2.4z" fill="#6e4422"/>',
+        '<path d="M22.6 -5.4h3.6M22.6 -3.4h3.6M22.6 -1.4h3.6M30.4 -6.4h2.4M30.4 -4h2.4M30.4 -1.6h2.4" stroke="#3e2210" stroke-width=".5"/>',
         # cape and its red lining, behind her
         flap("M2 -18C12 -21 20 -28 31 -27C25 -20 17 -13 6 -12Z", "M2 -18C12 -16 20 -15 31 -11C24 -8 15 -8 6 -12Z", 'fill="#3a1258"'),
         flap("M4 -17C12 -19 18 -24 27 -25C22 -20 15 -15 7 -13Z", "M4 -17C12 -15 18 -14 27 -11C21 -10 14 -10 7 -13Z", 'fill="#a0202a" opacity="0.85"'),
@@ -2094,24 +2099,42 @@ def witch() -> str:
         flap("M2 -24C9 -25 13 -22 19 -25C15 -18 9 -18 3 -18Z", "M2 -24C9 -23 13 -19 19 -18C14 -15 9 -16 3 -18Z", 'fill="#e0702e"'),
         flap("M4 -22C9 -22 12 -21 16 -23M4 -20C8 -20 11 -19 14 -20", "M4 -22C9 -21 12 -19 16 -18.5M4 -20C8 -19 11 -18 14 -17.5",
              'stroke="#a84a18" stroke-width="0.6" fill="none"'),
-        # face: shaded side, hooked nose with a wart, pointy chin, eye under a frown, grin
-        '<path d="M-14.5 -5.2a2.3 2.3 0 1 0 4 1.8l-1 -2.2ZM-5 -21a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z'
-        'M-4 -22.5L-11 -19.2Q-10.5 -18.3 -4 -18ZM-4 -18L-6.5 -14.5Q-4 -15.5 -2 -17Z" fill="#8ab860"/>',
-        '<path d="M1 -25a4.5 4.5 0 0 1 0 8.6a5 5 0 0 0 0 -8.6Z" fill="#6a9846"/><circle cx="-8.2" cy="-19.6" r="0.7" fill="#5a8036"/>',
-        '<ellipse cx="-2.2" cy="-22.6" rx="1.2" ry="1" fill="#fff8d8"/><circle cx="-2.6" cy="-22.6" r="0.55" fill="#1a1218"/>',
-        '<path d="M-3.4 -23.8l2.6 -0.8M-4.6 -17.6Q-3 -16.6 -1.4 -17.8" stroke="#2a1410" stroke-width="0.55" fill="none"/>',
+        # face in profile: high forehead, a long hooked nose with a hairy wart, a jutting chin, a sunken
+        # cheek in shade, an ear; a yellow eye under a bushy frown, crow's feet, a crooked grin with one tooth
+        '<path d="M-14.5 -5.2a2.3 2.3 0 1 0 4 1.8l-1 -2.2Z" fill="#8ab860"/>',
+        '<path d="M-.6 -26.2C-3 -26 -4.4 -24.8 -4.6 -23.4L-5.2 -22.4C-7.6 -21.6 -10 -20.6 -11.4 -19.2C-11.6 -18.4 -10.6 -18.2 -9.4 -18.6'
+        'L-6 -18.4L-5.6 -17.6L-5.8 -16.8C-7 -16.2 -7.8 -15.2 -7.2 -14.4C-5.6 -14.2 -3.6 -14.8 -2 -15.8C.6 -15.6 3 -16.6 4.2 -18.6'
+        'C5.4 -21.4 4.6 -24.6 2.4 -25.8C1.6 -26.2 .4 -26.3 -.6 -26.2Z" fill="#8ab860"/>',
+        '<path d="M-3.4 -18.2C-2.6 -16.6 -1.8 -16 -.6 -15.8C1.6 -15.8 3.4 -16.8 4.2 -18.6C5.4 -21.4 4.6 -24.6 2.4 -25.8C3.4 -23.6 3.2 -20.6 1.6 -19C.4 -17.8 -1.4 -17.6 -3.4 -18.2Z" fill="#6a9846"/>',
+        '<path d="M-10.8 -19.4C-9.6 -20.6 -7.4 -21.6 -5.4 -22" stroke="#a8d080" stroke-width=".5" fill="none" stroke-linecap="round"/>',  # light on the nose
+        '<path d="M1.6 -22.4c1.2 -.4 2 .4 1.8 1.6c-.2 1 -1.2 1.4 -1.8 .8z" fill="#7aa850"/><path d="M2.2 -21.6q.6 0 .6 .6" stroke="#5a8036" stroke-width=".4" fill="none"/>',  # ear
+        '<circle cx="-8.4" cy="-19.8" r=".75" fill="#5a8036"/><path d="M-8.4 -20.5l-.2 -.9M-8 -20.4l.3 -.8" stroke="#2a1a10" stroke-width=".25"/>',  # wart and its hairs
+        '<path d="M-3.6 -22.6q1.2 -.9 2.6 -.1q-1.2 .9 -2.6 .1z" fill="#fff6c8"/><circle cx="-2.6" cy="-22.6" r=".55" fill="#d8b018"/><path d="M-2.6 -23v.8" stroke="#1a1218" stroke-width=".3"/>',
+        '<path d="M-4.2 -23.6l1.2 -.9l1.4 .1l1 .6" stroke="#3a2a20" stroke-width=".9" fill="none" stroke-linecap="round"/>',  # bushy brow
+        '<path d="M-3.8 -23.4l-.5 -.7M-3 -23.9l-.3 -.7M-2.2 -24.1l-.1 -.7" stroke="#3a2a20" stroke-width=".35"/>',
+        '<path d="M-.6 -22.4l.8 -.3M-.6 -21.8l.9 .1M-.8 -21.3l.7 .4" stroke="#5a8036" stroke-width=".3"/>',  # crow's feet
+        '<path d="M-5.6 -20.2q.8 1.4 .4 2.4" stroke="#5a8036" stroke-width=".35" fill="none"/>',  # nose-to-mouth line
+        '<path d="M-5.6 -17.2q1.4 .8 3 -.2q.4 -.4 .8 -.2" stroke="#3a1a10" stroke-width=".5" fill="none" stroke-linecap="round"/>',
+        '<path d="M-4.4 -17l.4 .9l.4 -.9z" fill="#f2ecd0"/>',  # crooked tooth
         # hat: crooked cone with a patch, lit brim edge, purple band
         '<path d="M-12 -24Q0 -29 12 -26Q0 -23 -12 -24ZM-5 -25L-1 -40Q5 -47 12 -45Q5 -42 3 -38L5 -25Z" fill="#1e1626"/>',
         '<path d="M-10 -24.6Q0 -27.8 10 -26.2M-3.5 -27L-0.4 -38.5" stroke="#3e3250" stroke-width="0.7" fill="none"/>',
         '<path d="M0.5 -34l2.5 -0.4l0.3 2.4l-2.5 0.4z" fill="#3a2a4a"/>',
         '<path d="M-4.6 -26.6L4.8 -26.4L4.6 -28.6L-4.1 -28.8Z" fill="#8a3ac8"/>',
         '<path d="M-1.3 -28.9h2.6v2.6h-2.6z" fill="none" stroke="#e0bc4a" stroke-width="0.6"/>',
-        # black cat riding behind her: slit-pupil stare, pink ear and nose
-        '<path d="M13 -3C13 -9 15 -12 18 -12C21 -12 22 -8 22 -3ZM15 -14a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z'
-        'M15.4 -15.5L15.8 -19.5L17.8 -16.6ZM18.2 -16.6L20.2 -19.5L20.6 -15.5ZM22 -4C27 -5 28 -10 25 -14L26 -14.5C30 -10 28 -4 22 -3Z" fill="#141018"/>',
-        '<path d="M16 -16.2L16.2 -18.2L17.1 -16.8ZM18 -12.6l-0.4 0.5h0.8z" fill="#a04a6a"/>',
-        '<ellipse cx="16.8" cy="-14.3" rx="0.9" ry="0.8" fill="#d8f040"/><ellipse cx="19.2" cy="-14.3" rx="0.9" ry="0.8" fill="#d8f040"/>',
-        '<path d="M16.8 -14.9v1.2M19.2 -14.9v1.2" stroke="#141018" stroke-width="0.35"/>',
+        # black cat riding behind her: arched back lit by the moon, pricked ears, paws on the handle,
+        # a curling tail, a green-gold slit-pupil stare and white whiskers
+        '<path d="M22 -4C26 -5 29 -9 27 -13C26.4 -15 27.6 -17 29.4 -16.6C30.4 -16.4 30.4 -15.4 29.6 -15.2C28.6 -15 28.4 -13.4 29 -12C30.6 -8 27 -3.4 22 -2.6Z" fill="#141018"/>',
+        '<path d="M12.6 -3.6C12 -8 13.4 -11.4 16.6 -12.4C19.6 -13 22.4 -11 22.8 -7.4C23 -5.6 22.6 -4.2 22 -3.4Z" fill="#141018"/>',
+        '<path d="M13.6 -4.4h2.6l.4 1.4h-3.2zM18.6 -4.4h2.6l.4 1.4h-3.2z" fill="#141018"/>',  # paws on the handle
+        '<path d="M14.4 -13.8a3.6 3.4 0 1 0 7.2 0a3.6 3.4 0 1 0 -7.2 0Z" fill="#141018"/>',
+        '<path d="M14.8 -15.2L15 -19.8L17.6 -16.8ZM18.4 -16.8L21 -19.8L21.2 -15.2Z" fill="#141018"/>',
+        '<path d="M15.5 -16.2L15.6 -18.4L16.8 -16.9ZM19.2 -16.9L20.4 -18.4L20.5 -16.2Z" fill="#b05a7a"/>',
+        '<path d="M16.4 -12.2Q20 -14 22.6 -10.4M22.6 -7.4Q24 -5.6 22 -3.4M27 -13C26.4 -15 27.6 -17 29.4 -16.6" stroke="#5a4a7a" stroke-width=".5" fill="none" opacity="0.8"/>',  # moon rim light
+        '<ellipse cx="17.1" cy="-14.4" rx="1" ry=".8" fill="#d8f040"/><ellipse cx="19.1" cy="-14.4" rx="1" ry=".8" fill="#d8f040"/>',
+        '<path d="M17.1 -15v1.2M19.1 -15v1.2" stroke="#141018" stroke-width=".35"/><circle cx="17.4" cy="-14.7" r=".2" fill="#fff"/><circle cx="19.4" cy="-14.7" r=".2" fill="#fff"/>',
+        '<path d="M18.1 -12.8l-.4 .5h.8z" fill="#b05a7a"/>',
+        '<path d="M17.4 -12.4l-3.6 -.6M17.4 -12.2l-3.4 .6M18.8 -12.4l3.6 -.6M18.8 -12.2l3.4 .6" stroke="#e8e8f0" stroke-width=".2" opacity="0.8"/>',
     ])
 
 
@@ -2137,9 +2160,21 @@ def halloween(dark: bool) -> str:
         far, mid, hill, ground, edge = "#6a3a5c", "#4a2444", "#1c0f20", "#24142a", "#341f3a"
         house, roof, win, bark, stone, stone_hi = "#140a18", "#0e0612", "#ff8a2a", "#140a18", "#6a6274", "#847c8e"
         fog, sil, skin, dirt, web = "#e8d8e8", "#140a18", "#8a9a76", "#2a1830", "#d8d0e0"
-    # clouds sliding over the moon
-    for (x, y, s, dur) in [(560, 150, 1.1, 46), (380, 196, .8, 60)]:
-        p.append(cloud(x, y, s, "#3a2a44" if dark else "#7a3a4a", .55, -90, dur))
+    # long wisps of cloud trailing across the moon: stretched, ragged streaks fading out at both
+    # ends, their upper edges silvered by the moonlight
+    body_c, rim_c = ("#2a1e36", "#c8b8a0") if dark else ("#6a2a3e", "#ffd0a0")
+    for i, (x, y, w, h, op, dur) in enumerate([(520, 146, 210, 16, .75, 52), (430, 186, 170, 12, .6, 64), (600, 124, 120, 8, .5, 44)]):
+        g = f"wisp{k}{i}"
+        r = random.Random(210 + i)
+        top = "".join(f"Q{f(-w / 2 + w * (j + .5) / 8)} {f(-h * r.uniform(.5, 1.1))} {f(-w / 2 + w * (j + 1) / 8)} {f(-h * r.uniform(.15, .45))}" for j in range(8))
+        bot = "".join(f"Q{f(w / 2 - w * (j + .5) / 6)} {f(h * r.uniform(.2, .5))} {f(w / 2 - w * (j + 1) / 6)} {f(h * r.uniform(0, .2))}" for j in range(6))
+        p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x - 120} {y};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
+                        f'<linearGradient id="{g}"><stop offset="0" stop-color="{body_c}" stop-opacity="0"/><stop offset="0.3" stop-color="{body_c}" stop-opacity="{op}"/>'
+                        f'<stop offset="0.7" stop-color="{body_c}" stop-opacity="{op}"/><stop offset="1" stop-color="{body_c}" stop-opacity="0"/></linearGradient>'
+                        f'<linearGradient id="{g}r"><stop offset="0" stop-color="{rim_c}" stop-opacity="0"/><stop offset="0.5" stop-color="{rim_c}" stop-opacity="0.5"/>'
+                        f'<stop offset="1" stop-color="{rim_c}" stop-opacity="0"/></linearGradient>'
+                        f'<path d="M{f(-w / 2)} 0{top}{bot}Z" fill="url(#{g})"/>'
+                        f'<path d="M{f(-w / 2)} 0{top}" stroke="url(#{g}r)" stroke-width="1.2" fill="none"/></g>'))
     p.append(f'<path d="{ridge(306, 18, 6, 202)}" fill="{big(far)}"/>')
     # a dead forest on the far hill
     p.append(f'<path d="{"".join(f"M{x} {_n(ridge_y(342, 14, 5, 203, x) + 4)}l2 -{h}l1 6l4 -8l-3 10l2 {h - 8}z" for x, h in [(x, 20 + (x * 7) % 18) for x in range(X0, 720, 23)])}" fill="{mid}"/>')
