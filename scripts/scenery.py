@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from decimal import Decimal
 
 W, H = 720, 480
 X0 = -360  # left edge: the scene is drawn from X0 to W
@@ -89,16 +90,164 @@ def soften(body: str) -> str:
     return f"<defs>{grads}</defs>" + body
 
 
+_CIRCLES = re.compile(r'<path d="((?:M-?[\d.]+ -?[\d.]+a([\d.]+) \2 0 1 0 [\d.]+ 0a\2 \2 0 1 0 -[\d.]+ 0)+)" fill="(#[0-9a-fA-F]{3,6})"( opacity="[\d.]+")?/>')
+_CIRCLE = re.compile(r'M(-?[\d.]+) (-?[\d.]+)a([\d.]+) \3 0 1 0 ([\d.]+) 0a\3 \3 0 1 0 -\4 0')
+
+
+def _num(v: float) -> str:
+    return f"{v:.1f}".rstrip("0").rstrip(".") if v != int(v) else str(int(v))
+
+
+_CIRCLE_EL = r'<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="([\d.]+)" fill="(#[0-9a-fA-F]{3,6})"(?: opacity="([\d.]+)")?/>'
+_CIRCLE_RUN = re.compile(f"(?:{_CIRCLE_EL}){{2,}}")
+
+
+def _merge_circles(run: str) -> str:
+    """A run of loose circles that do not touch each other paints the same in any order: one dot
+    path per colour, opacity and radius instead of one element per circle."""
+    items = re.findall(_CIRCLE_EL, run)
+    pts = [(float(x), float(y), float(r)) for x, y, r, _c, _o in items]
+    for i, (x1, y1, r1) in enumerate(pts):
+        for x2, y2, r2 in pts[i + 1:]:
+            if (x1 - x2) ** 2 + (y1 - y2) ** 2 < (r1 + r2) ** 2:
+                return run
+    groups: dict[tuple[str, str, str], list[str]] = {}
+    for x, y, r, c, o in items:
+        groups.setdefault((c, o, r), []).append(f"M{x} {y}h0")
+    return "".join(f'<path d="{"".join(d)}" stroke="{c}" stroke-width="{_num(2 * float(r))}" stroke-linecap="round"{f" opacity={chr(34)}{o}{chr(34)}" if o else ""}/>'
+                   for (c, o, r), d in groups.items())
+
+
+def dots(body: str) -> str:
+    """Lossless compaction: a path made only of full circles (leaf clumps, blossoms, crowns,
+    puffs) becomes zero-length strokes with round caps, one path per radius — `M495 171h0` draws
+    the same disc as `M487 171a8 8 0 1 0 16 0a8 8 0 1 0 -16 0`, in a quarter of the bytes."""
+    def swap(m: re.Match) -> str:
+        d, col, op = m.group(1), m.group(3), m.group(4) or ""
+        by_r: dict[str, list[str]] = {}
+        for x, y, rr, w in _CIRCLE.findall(d):
+            if float(w) != 2 * float(rr):
+                return m.group(0)  # a rounded-off circle (chord ≠ diameter) is not exactly a disc: keep it
+            by_r.setdefault(rr, []).append(f"M{_num(float(x) + float(rr))} {y}h0")
+        return "".join(f'<path d="{"".join(pts)}" stroke="{col}" stroke-width="{_num(2 * float(rr))}" stroke-linecap="round"{op}/>'
+                       for rr, pts in by_r.items())
+    return _CIRCLE_RUN.sub(lambda m: _merge_circles(m.group(0)), _CIRCLES.sub(swap, body))
+
+
+_PATH_TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.?\d*|\.\d+)")
+_ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+
+
+def _dec(v: Decimal) -> str:
+    """Shortest exact text of a number: no trailing zeros, no leading zero (`.5`, `-.5`)."""
+    t = format(v, "f")
+    if "." in t:
+        t = t.rstrip("0").rstrip(".")
+    if t in ("-0", ""):
+        t = "0"
+    if t.startswith("0."):
+        t = t[1:]
+    elif t.startswith("-0."):
+        t = "-" + t[2:]
+    return t
+
+
+def _emit(nums: list[str], last: str) -> tuple[str, str]:
+    """Numbers with the fewest separators after `last` (the previous number, "" after a letter):
+    none before a minus sign, none before a dot when the previous number already has one."""
+    out = ""
+    for n in nums:
+        if last and not (n[0] == "-" or (n[0] == "." and "." in last)):
+            out += " "
+        out += n
+        last = n
+    return out, last
+
+
+def minify_path(d: str) -> str:
+    """Rewrite a path with the same geometry in fewer bytes: each segment in absolute or relative
+    form, whichever is shorter, repeated command letters dropped, minimal separators. Exact
+    (decimal arithmetic): the shape does not move by a hair."""
+    toks = _PATH_TOKEN.findall(d)
+    if not toks or toks[0] not in "Mm" or "".join(toks).replace(" ", "") == "":
+        return d
+    cx = cy = sx = sy = Decimal(0)
+    segs: list[tuple[str, list[str]]] = []
+    i, cmd = 0, ""
+    while i < len(toks):
+        if toks[i].isalpha():
+            cmd = toks[i]
+            i += 1
+        elif cmd in "Mm":
+            cmd = "L" if cmd == "M" else "l"  # coordinates repeated after a move are line-tos
+        elif not cmd:
+            return d
+        up, rel = cmd.upper(), cmd.islower()
+        n = _ARGS[up]
+        if up == "Z":
+            segs.append(("z", []))
+            cx, cy = sx, sy
+            continue
+        if i + n > len(toks) or any(t.isalpha() for t in toks[i:i + n]):
+            return d  # unexpected shape: keep the original
+        a = [Decimal(t) for t in toks[i:i + n]]
+        i += n
+        if up == "H":
+            ab = [a[0] + cx if rel else a[0]]
+            ra, nx, ny = [ab[0] - cx], ab[0], cy
+        elif up == "V":
+            ab = [a[0] + cy if rel else a[0]]
+            ra, nx, ny = [ab[0] - cy], cx, ab[0]
+        elif up == "A":
+            ab = a[:5] + [a[5] + cx if rel else a[5], a[6] + cy if rel else a[6]]
+            ra, nx, ny = ab[:5] + [ab[5] - cx, ab[6] - cy], ab[5], ab[6]
+        else:
+            ab = [v + (cx if k % 2 == 0 else cy) if rel else v for k, v in enumerate(a)]
+            ra, nx, ny = [v - (cx if k % 2 == 0 else cy) for k, v in enumerate(ab)], ab[-2], ab[-1]
+        sa, sr = [_dec(v) for v in ab], [_dec(v) for v in ra]
+        first = not segs
+        if not first and len(_emit(sr, "")[0]) < len(_emit(sa, "")[0]):
+            segs.append((up.lower(), sr))
+        else:
+            segs.append((up, sa))
+        cx, cy = nx, ny
+        if up == "M":
+            sx, sy = nx, ny
+    text, implied, last = "", "", ""
+    for c, nums in segs:
+        if c == implied and nums:
+            body, last = _emit(nums, last)
+        else:
+            body, last = _emit(nums, "")
+            body = c + body
+            if c == "z":
+                last = ""
+        text += body
+        implied = {"M": "L", "m": "l"}.get(c, c)
+    return text
+
+
+_D_ATTR = re.compile(r' d="([^"]*)"')
+_LONG_HEX = re.compile(r"#([0-9a-fA-F])\1([0-9a-fA-F])\2([0-9a-fA-F])\3\b")
+
+
+def compact(body: str) -> str:
+    """Lossless byte savings over a whole scene: minified path data, #rrggbb written #rgb when
+    the digits pair up."""
+    body = _D_ATTR.sub(lambda m: f' d="{minify_path(m.group(1))}"', body)
+    return _LONG_HEX.sub(lambda m: "#" + m.group(1) + m.group(2) + m.group(3), body)
+
+
 def svg(inner: str, defs: str = "") -> str:
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{X0} 0 {W - X0} {H}" preserveAspectRatio="xMaxYMax slice">'
             + (f"<defs>{defs}</defs>" if defs else ""))
     moving = re.compile(r"<!--m-->(.*?)<!--/m-->", re.DOTALL)
     if LAYER == "motion":
         parts = moving.findall(inner)
-        return head + soften("".join(parts)) + "</svg>" if parts else ""
+        return head + compact(dots(soften("".join(parts)))) + "</svg>" if parts else ""
     body = moving.sub("" if LAYER == "base" else r"\1", inner)
     body = re.sub(r"<animate(Transform)?\b[^>]*/>", "", body)
-    return head + soften(body) + "</svg>"
+    return head + compact(dots(soften(body))) + "</svg>"
 
 
 def _pts(y: float, amp: float, n: int, seed: int) -> list[tuple[float, float]]:
@@ -155,6 +304,13 @@ def moon(x: float, y: float, r: float, color: str, glow: str) -> str:
             f'<circle cx="{f(x + r * .35)}" cy="{f(y + r * .3)}" r="{f(r * .12)}" fill="#000" opacity="0.05"/>')
 
 
+def disc(cx: float, cy: float, r: float) -> str:
+    """Path data of a disc, its radius rounded to a whole unit: an exact circle (two half-turn
+    arcs across the diameter), which the build then writes as a round dot."""
+    rr = max(1, round(r))
+    return f"M{_n(cx - rr)} {_n(cy)}a{rr} {rr} 0 1 0 {2 * rr} 0a{rr} {rr} 0 1 0 {-2 * rr} 0"
+
+
 def cloud(x: float, y: float, s: float, fill: str, op: float = 1, drift: float = 30, dur: float = 60) -> str:
     """A cumulus: rounded puffs heaped over a flat base, sunlit on top and greyer underneath (a
     vertical gradient), a few brighter puffs on the lit side. Kept below the dashboard header."""
@@ -164,10 +320,9 @@ def cloud(x: float, y: float, s: float, fill: str, op: float = 1, drift: float =
     w = 100
     puffs = [(-w * .42, -4, 16), (-w * .22, -14, 22), (0, -22, 28), (w * .22, -14, 23), (w * .4, -5, 17)]
     puffs += [(r.uniform(-w * .3, w * .3), r.uniform(-26, -8), r.uniform(12, 20)) for _ in range(3)]
-    body = "".join(f"M{f((px - pr) * s)} {f(py * s)}a{f(pr * s)} {f(pr * s)} 0 1 0 {f(2 * pr * s)} 0a{f(pr * s)} {f(pr * s)} 0 1 0 {f(-2 * pr * s)} 0" for px, py, pr in puffs)
+    body = "".join(disc(px * s, py * s, pr * s) for px, py, pr in puffs)
     body += f"M{f(-w * .55 * s)} {f(-2 * s)}h{f(w * 1.1 * s)}q{f(8 * s)} {f(8 * s)} 0 {f(10 * s)}h{f(-w * 1.1 * s)}q{f(-8 * s)} {f(-2 * s)} 0 {f(-10 * s)}z"
-    lit = "".join(f"M{f((px - pr * .55 - pr * .2) * s)} {f((py - pr * .25) * s)}a{f(pr * .55 * s)} {f(pr * .55 * s)} 0 1 0 {f(pr * 1.1 * s)} 0"
-                  f"a{f(pr * .55 * s)} {f(pr * .55 * s)} 0 1 0 {f(-pr * 1.1 * s)} 0" for px, py, pr in puffs[:4])
+    lit = "".join(disc((px - pr * .2) * s, (py - pr * .25) * s, pr * .55 * s) for px, py, pr in puffs[:4])
     g = f"cl{_n(x)}x{_n(y)}"
     under = _blend(fill, "#8a9ab0", .32)
     return motion(f'<g opacity="{op}" transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
@@ -374,10 +529,10 @@ def treeline(yfn, x0, x1, cols, seed, hmin=10, hmax=22, kind="broad", conifer_sh
         base = r.choice(accent if (accent and r.random() < accent_share) else cols)
         w = h * r.uniform(.7, 1.0)
         blobs = [(x + r.uniform(-w * .45, w * .45), y - h * r.uniform(.35, .75), w * r.uniform(.25, .38)) for _ in range(r.randint(4, 6))]
-        crowns.setdefault(base, []).extend(f"M{_n(bx - br)} {_n(by)}a{_n(br)} {_n(br)} 0 1 0 {_n(2 * br)} 0a{_n(br)} {_n(br)} 0 1 0 {_n(-2 * br)} 0" for bx, by, br in blobs)
+        crowns.setdefault(base, []).extend(disc(bx, by, br) for bx, by, br in blobs)
         bx, by, br = min(blobs, key=lambda b: b[1])
         hr = br * .55
-        lights.setdefault(_blend(base, "#ffffff", hi_t), []).append(f"M{_n(bx - br * .3 - hr)} {_n(by - br * .25)}a{_n(hr)} {_n(hr)} 0 1 0 {_n(2 * hr)} 0a{_n(hr)} {_n(hr)} 0 1 0 {_n(-2 * hr)} 0")
+        lights.setdefault(_blend(base, "#ffffff", hi_t), []).append(disc(bx - br * .3, by - br * .25, hr))
         shades.setdefault(_blend(base, "#000000", .25), []).append(
             f"M{_n(x - w * .45)} {_n(y - h * .25)}Q{_n(x)} {_n(y - h * .05)} {_n(x + w * .5)} {_n(y - h * .35)}L{_n(x + w * .5)} {_n(y)}L{_n(x - w * .45)} {_n(y)}Z")
         x += w * r.uniform(.45, .7)
@@ -411,7 +566,7 @@ def grove(yfn, x0, x1, dark: bool, sky: str, seed: int, palette: dict | None = N
     trunks, shadows = [], []
 
     def blob(c: str, cx: float, cy: float, rr: float) -> None:
-        paths.setdefault(c, []).append(f"M{f(cx - rr)} {f(cy)}a{f(rr)} {f(rr)} 0 1 0 {f(2 * rr)} 0a{f(rr)} {f(rr)} 0 1 0 {f(-2 * rr)} 0")
+        paths.setdefault(c, []).append(disc(cx, cy, rr))
 
     x = x0
     while x <= x1:
@@ -511,7 +666,7 @@ def crown_tree(x: float, base: float, h: float, bark: str, tones: list[tuple[str
     groups: dict[str, list[str]] = {}
 
     def blob(c: str, cx: float, cy: float, rr: float) -> None:
-        groups.setdefault(c, []).append(f"M{_n(cx - rr)} {_n(cy)}a{_n(rr)} {_n(rr)} 0 1 0 {_n(2 * rr)} 0a{_n(rr)} {_n(rr)} 0 1 0 {_n(-2 * rr)} 0")
+        groups.setdefault(c, []).append(disc(cx, cy, rr))
 
     flowers = []
     layers: list[list[tuple[str, float, float, float]]] = [[], [], []]
@@ -2126,7 +2281,7 @@ def halloween(dark: bool) -> str:
                     f'<ellipse cx="{x + 3}" cy="{y}" rx="2.4" ry="2.2" fill="{c}" transform="rotate(-12 {x + 3} {y})">{blink}</ellipse>')
     p.append(motion("".join(eyes)))
     # jack-o'-lanterns
-    for (x, y, s) in [(500, 440, 1), (540, 452, .75), (330, 456, .85), (-250, 450, .8), (606, 350, .55), (650, 352, .5), (700, 348, .6),
+    for (x, y, s) in [(500, 440, 1), (540, 452, .75), (-30, 474, .75), (-250, 450, .8), (606, 350, .55), (650, 352, .5), (700, 348, .6),
                       (582, 448, .9), (626, 458, .7), (680, 444, 1.05), (220, 470, .7), (20, 466, .8), (-320, 470, .9), (-130, 472, .65)]:
         p.append(jack(x, y, s, dark, True))
     # trick-or-treaters on their way to the house, each with a pumpkin bucket

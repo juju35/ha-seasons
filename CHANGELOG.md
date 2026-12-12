@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1 - 2026-12-13
+
+### Fixes
+- **Seasons Halloween**: the lit jack-o'-lantern no longer flickers over the little vampire.
+
+### Performance
+- The theme file is about 19 % lighter (3.4 MB → 2.8 MB) with the same drawings: path data written in its shortest exact form (relative or absolute per segment, minimal separators), discs drawn as round dots, short colour codes.
+
 ## 1.4.0 - 2026-12-12
 
 ### Features
