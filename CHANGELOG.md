@@ -11,6 +11,12 @@
 - **Seasons Summer**: a sailboat with a curved hull, a cabin, a boom and a reflection, and the distant boats rigged the same way; a palm tree with hanging leaflets and rings following its curved trunk; a lighthouse with a gallery, a lantern room and a keeper's house; gliding gulls; a long swell, broken foam near the shore and a lace of foam washing on the wet sand; a striped, fringed towel with flip-flops. Sea glints no longer cross the boats.
 - **Seasons New Year**: fireworks burst into dotted trails that droop and fade (peonies, rings, golden willows) with a soft flash; the skyline gets setback towers, pointed roofs, domes, water tanks and cool-lit windows.
 
+- **All themes**: clouds are heaped cumulus, sunlit on top and greyer underneath, and sit below the dashboard header.
+- **All themes**: every glow, halo and ground shadow fades out softly at its rim instead of ending in a hard disc.
+- **Seasons Autumn**: a broad tree in clouds of red, orange and gold leaves, distinct trees on the far hill, fallen leaves shaped like leaves.
+- **Seasons Winter**: shaded mountain slopes, snowy spruces with drooping tiers, soft chimney smoke, a snowman made of lit snowballs with a knitted scarf.
+- **Seasons Birthday**: a garden party: hills, trees and a lawn, the cake on a draped table, glossy balloons and wrapped boxes in perspective.
+
 ### Fixes
 - Moon halos and lamp glows fade out softly instead of showing stacked discs.
 

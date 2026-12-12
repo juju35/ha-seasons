@@ -151,7 +151,10 @@ def sky_svg(s: dict, animated: bool = True) -> str:
             parts.append(f'<g fill="#ffffff" opacity="0.8">{dots}{twinkle(k * 0.9, 2.8, animated)}</g>')
     if s.get("moon"):
         parts.append(f'<circle cx="1280" cy="170" r="64" fill="{s["moon"]}" opacity="{s["moon_opacity"]}"/>')
-        parts.append(f'<circle cx="1280" cy="170" r="96" fill="{s["moon"]}" opacity="{s["moon_opacity"] * 0.07:.2f}"/>')
+        # a soft halo fading out (ha-seasons: a gradient instead of ha-christmas's flat disc)
+        parts.append(f'<radialGradient id="moonhalo"><stop offset="0.5" stop-color="{s["moon"]}" stop-opacity="{s["moon_opacity"] * 0.3:.2f}"/>'
+                     f'<stop offset="1" stop-color="{s["moon"]}" stop-opacity="0"/></radialGradient>'
+                     f'<circle cx="1280" cy="170" r="150" fill="url(#moonhalo)"/>')
     # Falling snow: the same field drawn twice, 900 units apart, slid down in a loop.
     field = "".join(
         f'<circle cx="{rnd.randint(0, 1600)}" cy="{y}" r="{rnd.choice((1.5, 2, 2.5, 3))}"/>'
