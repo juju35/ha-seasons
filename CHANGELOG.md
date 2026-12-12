@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 - 2026-12-12
+
+### Features
+- **Seasons Christmas**: wrapped presents under the tree (crossed ribbons, bows), in place of the wooden tub.
+- **Seasons Christmas**: a faceted golden star with a soft glow tops the tree, instead of the flat star on a round disk.
+
 ## 1.1.1 - 2026-12-12
 
 ### Fixes

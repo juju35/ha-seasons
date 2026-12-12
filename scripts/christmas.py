@@ -18,7 +18,7 @@ STARRY_NIGHT = {
         "tree": {"needles": "#1f7a3e", "shade": "#17602f", "trunk": "#6b3f1f",
                  "garland": "#e9b949", "lights": ["#ffc61a", "#e8344a", "#2b8ae6"],
                  "balls": ["#c8102e", "#e0a526"], "star": "#f2b51d", "snow": False,
-                 "gifts": False},
+                 "gifts": True},
         "ground": {"back": "#f1f5fc", "front": "#ffffff", "fence": False},
     },
     "dark": {
@@ -27,7 +27,7 @@ STARRY_NIGHT = {
         "tree": {"needles": "#1f7a3e", "shade": "#17602f", "trunk": "#6b3f1f",
                  "garland": "#f6d36b", "lights": ["#ffd34d", "#ff5a5a", "#7dd3fc"],
                  "balls": ["#d62839", "#e9b949"], "star": "#ffd34d", "snow": False,
-                 "gifts": False},
+                 "gifts": True},
         "ground": {"back": "#aebbd8", "front": "#d4dcee", "fence": False},
     },
 }
@@ -187,6 +187,29 @@ def _tier(cx: float, top: float, bottom: float, w: float, scallops: int) -> tupl
     return left + edge + right, f"M{cx - w:.1f} {bottom:.1f}" + edge
 
 
+# Presents under the tree: (x, y, width, height, box, ribbon), back row first.
+GIFTS = [(26, 262, 38, 34, "#2f8f5b", "#f2c14e"), (136, 258, 40, 38, "#c8102e", "#f2c14e"),
+         (60, 272, 30, 24, "#2b6fd6", "#ffffff"), (110, 270, 32, 26, "#e9b949", "#c8102e"),
+         (88, 280, 26, 16, "#8e3fbf", "#f2c14e"), (6, 280, 22, 16, "#c8102e", "#ffffff")]
+
+
+def _gifts() -> str:
+    """Wrapped presents: shaded side, lid, crossed ribbon and a bow on top."""
+    out = ""
+    for x, y, w, h, box, rib in GIFTS:
+        cx, lid = x + w / 2, min(7, h * 0.28)
+        out += (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{box}"/>'
+                f'<rect x="{x + w * 0.72:.1f}" y="{y}" width="{w * 0.28:.1f}" height="{h}" fill="#000000" opacity="0.15"/>'
+                f'<rect x="{x - 2}" y="{y}" width="{w + 4}" height="{lid:.1f}" rx="1.5" fill="{box}"/>'
+                f'<rect x="{x - 2}" y="{y + lid - 1.5:.1f}" width="{w + 4}" height="1.5" fill="#000000" opacity="0.2"/>'
+                f'<rect x="{cx - 2.5:.1f}" y="{y}" width="5" height="{h}" fill="{rib}"/>'
+                f'<rect x="{x}" y="{y + h * 0.58:.1f}" width="{w}" height="4" fill="{rib}"/>'
+                f'<path d="M{cx:.1f} {y}C{cx - 11:.1f} {y - 12} {cx - 13:.1f} {y - 1} {cx:.1f} {y}C{cx + 13:.1f} {y - 1} {cx + 11:.1f} {y - 12} {cx:.1f} {y}Z" fill="{rib}"/>'
+                f'<path d="M{cx:.1f} {y}L{cx - 5:.1f} {y + 7}M{cx:.1f} {y}L{cx + 5:.1f} {y + 7}" stroke="{rib}" stroke-width="2.4" stroke-linecap="round"/>'
+                f'<circle cx="{cx:.1f}" cy="{y - 0.5}" r="2.4" fill="{rib}"/>')
+    return out
+
+
 def tree_svg(t: dict, animated: bool = True) -> str:
     """Decorated Christmas tree, 200 x 300 units: four soft tiers, tinsel garlands with glowing
     bulbs, shiny baubles, a glowing star, and a wooden tub (or presents)."""
@@ -230,15 +253,20 @@ def tree_svg(t: dict, animated: bool = True) -> str:
         p.append(f'<rect x="{x - 2}" y="{y - r - 3}" width="4" height="3" fill="{t["garland"]}"/>'
                  f'<circle cx="{x}" cy="{y}" r="{r}" fill="{balls[i % len(balls)]}"/>'
                  f'<circle cx="{x - r * 0.35:.1f}" cy="{y - r * 0.35:.1f}" r="{r * 0.28:.1f}" fill="#ffffff" opacity="0.75"/>')
-    # star with a glow
-    star = "M100 0L105.3 11.7 118 13 108.5 21.6 111.2 34 100 27.6 88.8 34 91.5 21.6 82 13 94.7 11.7Z"
-    p.append(f'<circle cx="100" cy="19" r="20" fill="{t["star"]}" opacity="0.25">{twinkle(0, 2.4, animated)}</circle>'
-             f'<path d="{star}" fill="{t["star"]}"/>')
+    # faceted star with a soft glow: light and dark facets, thin golden rim
+    pts = [(100, 0), (105.3, 11.7), (118, 13), (108.5, 21.6), (111.2, 34),
+           (100, 27.6), (88.8, 34), (91.5, 21.6), (82, 13), (94.7, 11.7)]
+    star = "M" + "L".join(f"{x} {y}" for x, y in pts) + "Z"
+    light = "".join(f"M100 18L{pts[k][0]} {pts[k][1]}L{pts[k + 1][0]} {pts[k + 1][1]}Z" for k in range(0, 10, 2))
+    dark = "".join(f"M100 18L{pts[k][0]} {pts[k][1]}L{pts[(k + 1) % 10][0]} {pts[(k + 1) % 10][1]}Z" for k in range(1, 10, 2))
+    p.append(f'<defs><radialGradient id="glow"><stop offset="0" stop-color="{t["star"]}" stop-opacity="0.55"/>'
+             f'<stop offset="1" stop-color="{t["star"]}" stop-opacity="0"/></radialGradient></defs>'
+             f'<circle cx="100" cy="17" r="22" fill="url(#glow)">{twinkle(0, 2.4, animated)}</circle>'
+             f'<path d="{star}" fill="{t["star"]}"/><path d="{light}" fill="#ffffff" opacity="0.35"/>'
+             f'<path d="{dark}" fill="#b07a00" opacity="0.3"/>'
+             f'<path d="{star}" fill="none" stroke="#a86f00" stroke-width="0.8" stroke-linejoin="round"/>')
     if t.get("gifts"):
-        p.append('<rect x="40" y="262" width="40" height="32" rx="3" fill="#c8102e"/><rect x="57" y="262" width="6" height="32" fill="#e0a526"/>'
-                 '<path d="M60 262Q50 250 54 248Q60 248 60 262Q60 248 66 248Q70 250 60 262Z" fill="#e0a526"/>'
-                 '<rect x="118" y="268" width="46" height="26" rx="3" fill="#2f8f5b"/><rect x="138" y="268" width="6" height="26" fill="#ffffff"/>'
-                 '<rect x="88" y="274" width="26" height="20" rx="2" fill="#2b6fd6"/><rect x="99" y="274" width="4" height="20" fill="#f2c14e"/>')
+        p.append(_gifts())
     p.append("</svg>")
     return "".join(p)
 
