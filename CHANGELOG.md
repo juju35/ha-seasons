@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 - 2026-12-13
+
+### Features
+- **Seasons Halloween**: the witch's face in profile — high forehead, long hooked nose with a hairy wart, jutting chin, shaded cheek, an ear, a yellow eye under a bushy brow, crow's feet and a crooked grin with one tooth.
+- **Seasons Halloween**: a birch broom — knotty handle, a bundle of twigs bound twice with cord, splaying at the tip.
+- **Seasons Halloween**: the black cat sits with its paws on the handle, an arched back rim-lit by the moon, a curling tail, green-gold eyes and whiskers.
+- **Seasons Halloween**: long ragged wisps of cloud trail across the moon, fading at both ends, their upper edges silvered.
+
 ## 1.4.1 - 2026-12-13
 
 ### Fixes
