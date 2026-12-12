@@ -686,8 +686,11 @@ def easter_layer(dark: bool) -> str:
              + egg(bx - 20, by - 14, 11, 14, eggs[0], "#ffffff", "zigzag", -12) + egg(bx + 2, by - 18, 11, 14, eggs[1], "#ffffff", "dots")
              + egg(bx + 22, by - 13, 11, 14, eggs[2], "#ffffff", "band", 12)
              + f'<path d="M{bx - 44} {by - 6}h88l-8 34h-72z" fill="{wick}"/>'
-             + "".join(f'<path d="M{bx - 42 + i * 2} {by - 4 + i * 9}h{84 - i * 4}" stroke="{wick2}" stroke-width="1.4"/>' for i in range(3))
-             + "".join(f'<path d="M{bx - 36 + i * 12} {by - 6}l2 34" stroke="{wick2}" stroke-width="1.2"/>' for i in range(7)))
+             + "".join(f'<path d="M{f(bx - 43 + row * 2 + col * 11)} {by - 1 + row * 6}q{2.75} {-2 if (row + col) % 2 else 2} 5.5 0" stroke="{wick2}" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+                       for row in range(5) for col in range(8 - (row > 3)))
+             + "".join(f'<path d="M{bx - 38 + i * 11} {by - 4}l{f(1 + i * .1)} 31" stroke="{wick2}" stroke-width="1" opacity="0.6"/>' for i in range(8))
+             + f'<path d="M{bx - 46} {by - 8}h92v5h-92z" fill="{wick2}"/><path d="M{bx - 46} {by - 7}h92" stroke="#ffffff" stroke-width=".8" opacity="0.25"/>'
+             + f'<path d="M{bx - 34} {by - 24}c-10 -8 -14 2 -4 4zM{bx - 34} {by - 24}c4 -12 12 -6 4 2z" fill="#e85d8a"/><path d="M{bx - 34} {by - 24}l-4 10M{bx - 34} {by - 24}l2 11" stroke="#e85d8a" stroke-width="2"/>')
     # eggs hidden in the grass, rocking
     for (x, y, c, k, rot, dl) in [(150, 446, 3, "dots", -10, 0), (240, 462, 4, "zigzag", 8, 1), (680, 440, 0, "band", -6, 2),
                                   (530, 458, 1, "zigzag", 10, .6), (60, 430, 2, "band", 4, 1.4), (-160, 452, 1, "dots", 6, .3)]:
@@ -990,11 +993,17 @@ def autumn(dark: bool) -> str:
                  f'<ellipse cx="{x}" cy="{y + 14}" rx="22" ry="3" fill="#000" opacity="0.15"/>'
                  f'<ellipse cx="{x - 9}" cy="{y}" rx="10" ry="14" fill="{pk2}"/><ellipse cx="{x + 9}" cy="{y}" rx="10" ry="14" fill="{pk2}"/>'
                  f'<ellipse cx="{x}" cy="{y}" rx="11" ry="15" fill="{pk}"/>'
-                 f'<path d="M{x} {y - 14}q2 -8 6 -9" stroke="#4e6b2a" stroke-width="3" fill="none" stroke-linecap="round"/>'
-                 f'<ellipse cx="{x - 4}" cy="{y - 6}" rx="3" ry="5" fill="#fff" opacity="0.2"/>{face}</g>')
+                 f'<path d="M{x - 13} {y - 9}q-5 9 0 18M{x - 4} {y - 14}q-3 14 0 28M{x + 4} {y - 14}q3 14 0 28M{x + 13} {y - 9}q5 9 0 18" stroke="{pk2}" stroke-width="1.2" fill="none" opacity="0.8"/>'
+                 f'<path d="M{x + 2} {y - 4}q8 0 12 8q-2 6 -6 8q4 -8 -6 -16z" fill="#000" opacity="0.12"/>'
+                 f'<path d="M{x - 1} {y - 13}l1 -6q2 -3 5 -3l-1 2q-2 0 -2 2l-.4 5z" fill="#5a6a2a"/>'
+                 f'<path d="M{x + 3} {y - 18}q6 -4 9 1q-5 2 -9 -1z" fill="#6a8a2a"/><path d="M{x + 4} {y - 18}q4 -6 8 -4" stroke="#6a8a2a" stroke-width=".8" fill="none"/>'
+                 f'<ellipse cx="{x - 4}" cy="{y - 6}" rx="2.4" ry="5" fill="#fff" opacity="0.2"/>{face}</g>')
     wood = "#8a5a33" if not dark else "#5a3a22"
-    p.append(f'<g fill="{wood}">' + "".join(f'<path d="M{20 + i * 34} 470v-46l5 -6l5 6v46z"/>' for i in range(7))
-             + '<rect x="14" y="432" width="230" height="5" rx="2"/><rect x="14" y="452" width="230" height="5" rx="2"/></g>')
+    grain, nail = _blend(wood, "#000000", .3), _blend(wood, "#ffffff", .3)
+    p.append(f'<g fill="{wood}">' + "".join(f'<path d="M{20 + i * 34} 470v-46l5 -6l5 6v46z" transform="rotate({(-2, 1, 0, 3, -1, 2, -3)[i]} {25 + i * 34} 470)"/>' for i in range(7))
+             + '<path d="M14 432l230 2v5l-230 -2zM14 452l230 -1v5l-230 1z"/></g>'
+             + f'<path d="{"".join(f"M{22 + i * 34} 466v-36M{27 + i * 34} 462v-28" for i in range(7))}M20 434.6h60M110 435.4h80M30 454h70M140 453h60" stroke="{grain}" stroke-width=".6" opacity="0.7"/>'
+             + f'<g fill="{nail}">' + "".join(f'<circle cx="{25 + i * 34}" cy="{y}" r=".8"/>' for i in range(7) for y in (434.5, 454)) + '</g>')
     # falling leaves
     r = random.Random(91)
 
@@ -1335,6 +1344,12 @@ def newyear(dark: bool) -> str:
     p.append(skyline(400, 30, 90, 18, 34, b2, .2, 125))
     p.append(f'<rect x="{X0}" y="420" width="{W - X0}" height="60" fill="{big(river)}"/>')
     p.append(skyline(424, 16, 60, 24, 46, big(b3), .3, 126, front=True))
+    # the city lights mirrored in the river: broken vertical streaks fading with depth
+    rr = random.Random(128)
+    streaks = "".join(f"M{_n(x)} {_n(428 + rr.uniform(0, 4))}v{_n(rr.uniform(6, 18))}m0 {_n(rr.uniform(2, 5))}v{_n(rr.uniform(3, 8))}"
+                      for x in [rr.uniform(X0, W) for _ in range(90)])
+    p.append(f'<path d="{streaks}" stroke="{win}" stroke-width="2" opacity="0.28" stroke-linecap="round"/>'
+             f'<path d="M{X0} 426H{W}" stroke="{win}" stroke-width="1" opacity="0.15"/>')
     rr = random.Random(127)
     p.append(motion("".join(f'<path d="M{_n(x)} {_n(y)}h{_n(rr.uniform(8, 24))}" stroke="{rr.choice(cols + [win, win])}" stroke-width="1.6" stroke-linecap="round" opacity="0.6">'
                             f'{twinkle(rr.uniform(1.5, 3), rr.uniform(0, 3), .1)}</path>'
@@ -1646,13 +1661,24 @@ def stpatrick(dark: bool) -> str:
         clover, stem = ["#2f9a46", "#1f7f38", "#46b05a"], "#2a6e30"
     p.append(f'<path d="{ridge(302, 20, 6, 182)}" fill="{big(hills[0])}"/>')
     # rainbow, ending in the pot of gold on the right
-    cx, cy, rr = 400, 420, 230
-    bands = ["#e8453c", "#f39a2a", "#f5d33a", "#4fb85a", "#3a86d8", "#7a5ac8"]
-    p.append(f'<g fill="none" stroke-width="9" opacity="{bow}">' + "".join(
-        f'<path d="M{cx - rr + i * 9} {cy}A{rr - i * 9} {rr - i * 9} 0 0 1 {cx + rr - i * 9} {cy}" stroke="{c}"/>' for i, c in enumerate(bands)) + "</g>")
+    # a real rainbow is light, not paint: colours melting into each other across one translucent
+    # band, fading out where it reaches the ground (a radial gradient, and a mask on the ends)
+    cx, cy, rr = 400, 420, 236
+    k = "d" if dark else "l"
+    bands = [(.78, "#7a5ac8", 0), (.81, "#7a5ac8", .8), (.85, "#3a86d8", 1), (.89, "#4fb85a", 1), (.93, "#f5d33a", 1), (.96, "#f39a2a", 1),
+             (.985, "#e8453c", .9), (1, "#e8453c", 0)]
+    stops = "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in bands)
+    ri = rr * .78
+    p.append(f'<defs><radialGradient id="bow{k}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{rr}">{stops}</radialGradient>'
+             f'<linearGradient id="bowfade{k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
+             f'<mask id="bowmask{k}"><rect x="{cx - rr}" y="{cy - rr}" width="{2 * rr}" height="{rr}" fill="url(#bowfade{k})"/></mask></defs>'
+             f'<path d="M{cx - rr} {cy}A{rr} {rr} 0 0 1 {cx + rr} {cy}H{f(cx + ri)}A{f(ri)} {f(ri)} 0 0 0 {f(cx - ri)} {cy}Z" '
+             f'fill="url(#bow{k})" opacity="{bow}" mask="url(#bowmask{k})"/>')
     line = (336, 14, 5, 183)
     p.append(f'<path d="{ridge(*line)}" fill="{big(hills[1])}"/>')
-    p.append(treeline(lambda x: ridge_y(*line, x), X0 - 10, 300, greens, 184, 12, 22, haze=sky, haze_t=.35, hi_t=.22 if not dark else .06))
+    p.append(grove(lambda x: ridge_y(*line, x), X0 - 10, 300, dark, sky, 184,
+                   {"green": greens, "lit": _blend(greens[-1], "#ffffff", .3 if not dark else .1), "shade": _blend(greens[0], "#000000", .25),
+                    "trunk": "#5a4232" if not dark else "#2a2420", "bloom": [(greens[1], _blend(greens[1], "#ffffff", .3 if not dark else .1))]}))
     # dry-stone walls across the fields
     walls = []
     for y0, seed in ((352, 185), (376, 186)):
@@ -1807,7 +1833,7 @@ def stpatrick(dark: bool) -> str:
              + lep(150, 468, .58, *crew[0][::-1][::-1], "laugh", -7, 2.4, stout))
     # the lucky four-leaf clover in the foreground, veined and sparkling
     cx4, cy4 = 664, 452
-    p.append(f'<g transform="translate({cx4} {cy4})"><circle r="32" fill="#fff6b0" opacity="{0.35 if not dark else 0.1}"/>'
+    p.append(f'<g transform="translate({cx4} {cy4})"><circle r="34" fill="#fff6b0" opacity="{0.28 if not dark else 0.1}"/>'
              f'<g stroke="{stem}" stroke-width="2.4">{shamrock(17, stem, stem, 4)}</g>{shamrock(17, clover[0], stem, 4)}'
              + "".join(f'<path d="M0 0L{f(math.cos(math.radians(a - 90)) * 14)} {f(math.sin(math.radians(a - 90)) * 14)}" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1"/>' for a in (45, 135, 225, 315))
              + '<circle r="2.4" fill="#ffffff" opacity="0.5"/></g>')

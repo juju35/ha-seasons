@@ -17,6 +17,11 @@
 - **Seasons Winter**: jagged mountain ranges with shaded faces and snowfields down the gullies, a hazy far range; snowy spruces with drooping tiers, soft chimney smoke, a snowman made of lit snowballs with a knitted scarf; skiers carving down a slope and children sledging.
 - **Seasons Birthday**: a party indoors: papered wall, a curtained window on the sky, a wooden floor, the cake on a draped table, glossy balloons and wrapped boxes in perspective.
 
+- **Seasons St Patrick**: the rainbow is light rather than paint, its colours melting into each other and fading where it meets the ground; distinct trees on the far hill; a soft glow behind the four-leaf clover.
+- **Seasons Autumn**: ribbed pumpkins with a curled stem and a leaf; a weathered fence with grain, nails and leaning boards.
+- **Seasons Easter**: a woven basket with a rim and a ribbon on its handle.
+- **Seasons New Year**: the city lights mirrored in the river.
+
 ### Fixes
 - Moon halos and lamp glows fade out softly instead of showing stacked discs.
 
