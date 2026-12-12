@@ -1128,10 +1128,10 @@ def stpatrick(dark: bool) -> str:
                  + "".join(f'<circle cx="{wx + 1 + i * 3.5}" cy="{hy - 18}" r="2" fill="{c}"/>' for i, c in enumerate(["#e8384a", "#f2557a", "#e8384a", "#ffd23a", "#e8384a", "#f2557a"])))
     if dark:
         p.append(f'<circle cx="{hx}" cy="{hy - 22}" r="70" fill="#ffd98a" opacity="0.09"/>')
-    # the pub sign on its bracket, swinging gently
+    # the pub sign on its bracket, swinging gently around its hook (rotation in the translated frame)
     sx, sy = hx + 62, hy - 44
     p.append(f'<path d="M{sx} {sy}h26M{sx} {sy + 10}l14 -10" stroke="#1d1a1a" stroke-width="2" fill="none"/>')
-    p.append(motion(f'<g transform="translate({sx + 18} {sy})"><animateTransform attributeName="transform" type="rotate" values="-4 {sx + 18} {sy};4 {sx + 18} {sy};-4 {sx + 18} {sy}" dur="3.5s" repeatCount="indefinite" additive="sum"/>'
+    p.append(motion(f'<g transform="translate({sx + 18} {sy})"><animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur="3.5s" repeatCount="indefinite" additive="sum"/>'
                     '<path d="M-6 0v4M6 0v4" stroke="#1d1a1a" stroke-width="1.2"/><rect x="-11" y="4" width="22" height="26" rx="2" fill="#2a4a2e" stroke="#d9a92c" stroke-width="1.6"/>'
                     '<path d="M-4 26L-5 14Q-6 11 -5.5 9H5.5Q6 11 5 14L4 26Z" fill="#1c100a"/><path d="M-5.6 9q0 -3 5.6 -3q5.6 0 5.6 3z" fill="#f6ecd2"/></g>'))
     smoke = "#ffffff" if not dark else "#7a8a84"

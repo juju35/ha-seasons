@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 - 2026-12-12
+
+### Fixes
+- **Seasons St Patrick**: the pub sign now swings on its bracket; it swung around a wrong pivot, far from the hook, and floated away from the wall.
+
 ## 1.2.1 - 2026-12-12
 
 ### Fixes
