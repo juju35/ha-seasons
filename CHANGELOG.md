@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 - 2026-12-13
+
+### Features
+- **Seasons Christmas**: Santa gets a shaded coat with fur down the front, rosy cheeks, bushy brows, a curled moustache, a beard in the wind and one soft hat bending back to its bobbing pompom; his sack now sits inside the sleigh, tied with cord, presents peeking out.
+- **Seasons Christmas**: the sleigh has a scrolled front, gold filigree and a brass lantern; the reindeer are real reindeer — a heavy body with a shoulder hump, a creamy shaggy mane, a long head, sweeping antlers with a palmate brow tine, long legs with knees, hocks and big hooves, galloping.
+- **Seasons Christmas**: a realistic fir: six tiers of sagging boughs with drooping tips and ragged needle tufts, the side away from the light in shade, soft glowing bulbs and glossy baubles.
+
 ## 1.5.0 - 2026-12-13
 
 ### Features
