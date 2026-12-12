@@ -106,7 +106,7 @@ theme and mode, so captures are reproducible), plus one GIF per theme and mode o
 (scenery drawn as inline SVGs whose SMIL clock is paused and stepped frame by frame, so GIFs are
 reproducible too; needs ffmpeg). Keep the GIFs light — 560 px wide, 8 fps, 6 s, 96 colors (a theme whose main
 animation needs another window sets it in `GIF_TIMING`: Christmas shows Santa's ride over the free sky,
-11–27 s; the presentation video of homeassistant-projects plays its 8th second) — and
+11–27 s; the presentation video of homeassistant-projects plays its 7th second) — and
 shown with `loading="lazy"` in the README. Re-run it after any visual change and commit the PNGs and
 GIFs; there is no Screenshots workflow in this repo.
 

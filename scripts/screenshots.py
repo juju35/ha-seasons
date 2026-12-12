@@ -44,7 +44,7 @@ THEMES = {
 FPS, SECONDS, GIF_WIDTH = 8, 6, 560
 # GIFs whose main animation needs another window — slug: (start, seconds, fps). Christmas: the part of
 # Santa's 30 s ride where he flies over the free sky right of the cards, at full rate (the
-# presentation video shows its 8th second, with the sleigh fully in view).
+# presentation video shows its 7th second, with the sleigh fully in view).
 GIF_TIMING = {"christmas": (11, 16, 8)}
 LAYER = re.compile(r' no-repeat fixed url\("(?P<uri>data:image/svg\+xml,[^"]*)"\)')
 
