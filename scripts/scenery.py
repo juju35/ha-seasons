@@ -183,12 +183,13 @@ def _blend(c1, c2, t):
 
 # ----------------------------------------------------------------------------- trees
 def tree(cx, base, height, bark, bark_hi, leaf_cols, seed, depth=6, leaves_per=12,
-         leaf_rx=(3, 5), spread=0.9, trunk=.3, clump=19, leafless=False, hang=None):
+         leaf_rx=(3, 5), spread=0.9, trunk=.3, clump=19, leafless=False, hang=None, limbs_out=None):
     """Recursive tree: tapered limbs, leaf clumps lit from the top-left. Still: a swaying crown
     would make the browser redraw thousands of leaves at every frame.
 
     leaf_cols: [shadow, dark, mid, light, highlight]. `leafless` draws bare limbs only; `hang`, a
-    list, receives the twig tips (to hang ornaments on).
+    list, receives the twig tips (to hang ornaments on); `limbs_out`, a list, receives every limb as
+    (depth, x, y, x2, y2) (to anchor a cobweb in a fork).
     """
     r = random.Random(seed)
     limbs, tips, mids = [], [], []
@@ -243,6 +244,8 @@ def tree(cx, base, height, bark, bark_hi, leaf_cols, seed, depth=6, leaves_per=1
         out.append(f'<path d="{"".join(hi)}" stroke="{bark_hi}" stroke-width="2" stroke-linecap="round" opacity="0.5"/>')
     if hang is not None:
         hang.extend(tips)
+    if limbs_out is not None:
+        limbs_out.extend((d, x, y, x2, y2) for d, _s, (x, y, x2, y2, *_r) in limbs)
     if leafless:
         return "".join(out)
     # inner mass, pulled inside the leaves so it never shows as an outline
@@ -1255,19 +1258,22 @@ def stpatrick(dark: bool) -> str:
 
 
 # ----------------------------------------------------------------------------- Halloween
-def jack(x: float, y: float, s: float, dark: bool, lit: bool) -> str:
-    """A carved pumpkin with slanted eyes and jagged teeth; a lit one flickers."""
+def jack(x: float, y: float, s: float, dark: bool, lit: bool, glow: str = "") -> str:
+    """A carved pumpkin with slanted eyes and jagged teeth; a lit one flickers from inside and casts
+    a soft pool of light on the ground (`glow`: id of a radial gradient)."""
     pk, pk2 = ("#d9661f", "#a84a14") if not dark else ("#c25a1e", "#8a3a12")
     face_c = "#ffd25a" if lit else "#2a1208"
     face = (f'<path d="M{x - 11} {y - 7}l8 3l-2 5zM{x + 11} {y - 7}l-8 3l2 5zM{x - 2} {y}l2 -4l2 4z'
             f'M{x - 12} {y + 3}q12 6 24 0l-2 8l-3 -4l-3 5l-3 -5l-3 5l-3 -5l-3 4z" fill="{face_c}"/>')
-    out = (f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})">'
+    pool = f'<ellipse cx="{x}" cy="{y + 13}" rx="38" ry="9" fill="url(#{glow})"/>' if lit and glow else ""
+    out = (f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})">{pool}'
            f'<ellipse cx="{x}" cy="{y + 14}" rx="24" ry="3" fill="#000" opacity="0.25"/>'
            f'<ellipse cx="{x - 10}" cy="{y}" rx="11" ry="15" fill="{pk2}"/><ellipse cx="{x + 10}" cy="{y}" rx="11" ry="15" fill="{pk2}"/>'
            f'<ellipse cx="{x}" cy="{y}" rx="12" ry="16" fill="{pk}"/>'
            f'<path d="M{x} {y - 15}q-1 -8 -7 -10" stroke="#3a4a1e" stroke-width="3" fill="none" stroke-linecap="round"/>{face}</g>')
-    if lit:
-        out += motion(f'<circle cx="{x}" cy="{y}" r="{f(22 * s)}" fill="#ff9a2a" opacity="0.1">{twinkle(.5 + s * .3, x % 1.3, .3)}</circle>')
+    if lit:  # the candle flickers: a brighter face fades in and out over the carved one
+        out += motion(f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})" opacity="0.6">'
+                      f'{twinkle(.5 + s * .3, x % 1.3, 0)}{face.replace(face_c, "#fff4b0")}</g>')
     return out
 
 
@@ -1296,7 +1302,7 @@ def halloween(dark: bool) -> str:
     defs, p = [], []
     if dark:
         p.append(stars(46, 201, "#fff2e0", 220, twinkles=lambda x, y: x < 380))
-        p.append(moon(480, 110, 62, "#f1dfb2", "#ff8a4a"))
+        p.append(moon(480, 165, 62, "#f1dfb2", "#ff8a4a"))
         far, mid, hill, ground, edge = "#24162e", "#1a1024", "#0c0812", "#120c1a", "#20142c"
         house, roof, win, bark, stone, stone_hi = "#07040b", "#050308", "#ff7a2a", "#07040b", "#3e3a48", "#524c5e"
         fog, sil, skin, dirt, web = "#b8a8d0", "#050308", "#7a8a6a", "#1a1020", "#9a92a8"
@@ -1307,7 +1313,7 @@ def halloween(dark: bool) -> str:
         house, roof, win, bark, stone, stone_hi = "#140a18", "#0e0612", "#ff8a2a", "#140a18", "#6a6274", "#847c8e"
         fog, sil, skin, dirt, web = "#e8d8e8", "#140a18", "#8a9a76", "#2a1830", "#d8d0e0"
     # clouds sliding over the moon
-    for (x, y, s, dur) in [(560, 96, 1.1, 46), (380, 140, .8, 60)]:
+    for (x, y, s, dur) in [(560, 150, 1.1, 46), (380, 196, .8, 60)]:
         p.append(cloud(x, y, s, "#3a2a44" if dark else "#7a3a4a", .55, -90, dur))
     p.append(f'<path d="{ridge(306, 18, 6, 202)}" fill="{big(far)}"/>')
     # a dead forest on the far hill
@@ -1328,21 +1334,59 @@ def halloween(dark: bool) -> str:
                  f'<path d="M{x - 6} {y}h5v{h}h-5zM{x + w + 2} {y + 3}l5 -2v{h}l-5 1z" fill="{house}"/></g>')
     p.append(f'<path d="M609 {hb - 40}a3 4 0 1 1 6 0v8h-6z" fill="{house}"/>')  # a figure watching at the window
     p.append(f'<path d="M626 {hb}v-26a12 12 0 0 1 24 0v26z" fill="{roof}"/>')
-    p.append(f'<circle cx="630" cy="{hb - 50}" r="80" fill="{win}" opacity="{0.10 if dark else 0.06}"/>')
+    defs.append(rad("haunt" + k, [(0, win, .16 if dark else .1), (1, win, 0)]))
+    p.append(f'<circle cx="630" cy="{hb - 50}" r="80" fill="url(#haunt{k})"/>')
     p.append(motion("".join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" transform="rotate({rot} {x + w / 2} {y + h / 2})" fill="#ff3a1a" opacity="0">'
                             f'<animate attributeName="opacity" values="0;0;0.7;0;0.5;0" keyTimes="0;0.55;0.6;0.66;0.72;1" dur="{3 + i * 1.3}s" repeatCount="indefinite"/></rect>'
                             for i, (x, y, w, h, rot) in enumerate(windows))))
     # iron fence, crooked
     pickets = "".join(f"M{x} {hb + 10}l{(x % 3) - 1} -20l2 -5l2 5l{1 - (x % 3)} 20" for x in range(548, 722, 9))
     p.append(f'<path d="{pickets}" fill="{sil}"/><path d="M546 {hb + 2}L720 {hb}M546 {hb - 6}L720 {hb - 9}" stroke="{sil}" stroke-width="2"/>')
-    # twisted dead tree, a cobweb in its fork and spiders dangling from it
+    # twisted dead tree, a cobweb stretched across its main fork (behind the limbs) and spiders
+    # dangling from its outer twigs
     tips: list[tuple[float, float]] = []
-    p.append(tree(430, 414, 250, bark, bark, [bark] * 5, 204, depth=6, spread=1.2, trunk=.28, leafless=True, hang=tips))
-    wx, wy, wr = 452, 318, 30
-    spokes = "".join(f"M{wx} {wy}l{f(math.cos(a) * wr)} {f(math.sin(a) * wr)}" for a in [i * math.pi / 5 - math.pi for i in range(6)])
-    rings = "".join("M" + "L".join(f"{f(wx + math.cos(a) * rr)} {f(wy + math.sin(a) * rr)}" for a in [i * math.pi / 5 - math.pi for i in range(6)]) for rr in (8, 15, 22, 29))
-    p.append(f'<path d="{spokes}{rings}" stroke="{web}" stroke-width="0.8" fill="none" opacity="0.7"/>')
-    for i, (x, y) in enumerate(sorted(tips, key=lambda t: -t[1])[:4]):
+    limbs: list[tuple[int, float, float, float, float]] = []
+    crown = tree(430, 414, 250, bark, bark, [bark] * 5, 204, depth=6, spread=1.2, trunk=.28, leafless=True, hang=tips, limbs_out=limbs)
+    top = max(d for d, *_ in limbs)
+
+    def side(pick) -> list[tuple[float, float]]:
+        """Fork -> outer limb -> its outer child: the edge of the V the web hangs from."""
+        pts = [next((x2, y2) for d, _x, _y, x2, y2 in limbs if d == top)]
+        for d in (top - 1, top - 2):
+            x2, y2 = pick([(lx2, ly2) for dd, lx, ly, lx2, ly2 in limbs if dd == d and (lx, ly) == pts[-1]], key=lambda q: q[0])
+            pts.append((x2, y2))
+        return pts
+
+    def along(pts: list[tuple[float, float]], t: float) -> tuple[float, float]:
+        seg = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+        rest = t * sum(seg)
+        for i, sl in enumerate(seg):
+            if rest <= sl or i == len(seg) - 1:
+                k = rest / sl
+                return pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k
+            rest -= sl
+        return pts[-1]
+
+    left, right = side(min), side(max)
+    lt, rt = along(left, .95), along(right, .95)
+    anchors = [along(left, t) for t in (.3, .55, .78, .95)]
+    anchors += [(lt[0] + (rt[0] - lt[0]) * t, lt[1] + (rt[1] - lt[1]) * t) for t in (.33, .67)]
+    anchors += [along(right, t) for t in (.95, .78, .55, .3)]
+    hx = sum(x for x, _ in anchors) / len(anchors)
+    hy = sum(y for _, y in anchors) / len(anchors) + 6
+    spokes = "".join(f"M{f(hx)} {f(hy)}L{f(ax)} {f(ay)}" for ax, ay in anchors)
+    spokes += f"M{f(lt[0])} {f(lt[1])}L{f(rt[0])} {f(rt[1])}"
+    rings = "".join("M" + "L".join(f"{f(hx + (ax - hx) * t)} {f(hy + (ay - hy) * t)}" for ax, ay in anchors) for t in (.2, .38, .56, .74, .9))
+    p.append(f'<path d="{spokes}{rings}" stroke="{web}" stroke-width="0.7" fill="none" opacity="0.75"/>')
+    p.append(crown)
+    # spiders from the lowest twigs, kept apart and off the dark trunk (they would vanish on it)
+    hangers: list[tuple[float, float]] = []
+    for x, y in sorted(tips, key=lambda t: -t[1]):
+        if abs(x - 430) > 30 and all(abs(x - hx) > 40 for hx, _ in hangers):
+            hangers.append((x, y))
+        if len(hangers) == 4:
+            break
+    for i, (x, y) in enumerate(hangers):
         drop, dur = 26 + i * 9, 3 + i * .7
         x, y, low = _n(x), _n(y), _n(y + drop)
         threads = f"M{x} {y}v{drop};M{x} {y}v{drop + 14};M{x} {y}v{drop}"
@@ -1381,9 +1425,10 @@ def halloween(dark: bool) -> str:
                     f'<ellipse cx="{x + 3}" cy="{y}" rx="2.4" ry="2.2" fill="{c}" transform="rotate(-12 {x + 3} {y})">{blink}</ellipse>')
     p.append(motion("".join(eyes)))
     # jack-o'-lanterns
+    defs.append(rad("jack" + k, [(0, "#ffb04a", .45 if dark else .3), (.6, "#ff8a2a", .15 if dark else .1), (1, "#ff8a2a", 0)]))
     for (x, y, s) in [(500, 440, 1), (540, 452, .75), (330, 456, .85), (-250, 450, .8), (606, 350, .55), (650, 352, .5), (700, 348, .6),
                       (582, 448, .9), (626, 458, .7), (680, 444, 1.05), (220, 470, .7), (20, 466, .8), (-320, 470, .9), (-130, 472, .65)]:
-        p.append(jack(x, y, s, dark, True))
+        p.append(jack(x, y, s, dark, True, "jack" + k))
     # trick-or-treaters on their way to the house, each with a pumpkin bucket
     def bucket(x: float, y: float) -> str:
         return (f'<path d="M{x - 6} {y - 9}q6 -8 12 0" stroke="#1a1a1a" stroke-width="1" fill="none"/>'
@@ -1427,13 +1472,13 @@ def halloween(dark: bool) -> str:
         p.append(motion(f'<g transform="translate({gx} {gy})"><animateTransform attributeName="transform" type="translate" '
                         f'values="{gx} {gy};{gx + dx / 2} {gy - 16};{gx + dx} {gy};{gx + dx / 2} {gy + 8};{gx} {gy}" dur="{dur}s" repeatCount="indefinite"/>'
                         f'<g transform="scale({s})" fill="{ghost}" opacity="0.72"><animate attributeName="opacity" values="0.72;0.35;0.72" dur="{f(dur / 3)}s" repeatCount="indefinite"/>{ghost_shape(hollow)}</g></g>'))
-    # a witch crossing the moon, and bats
+    # a witch crossing the moon, low enough to stay clear of the dashboard header, and bats
     up, down = witch(True), witch(False)
-    p.append(motion('<g transform="translate(470 92)"><animateTransform attributeName="transform" type="translate" '
-                    'values="760 120;470 92;-380 60" dur="36s" begin="-12s" repeatCount="indefinite"/>'
-                    f'<path transform="scale(1.4)" d="{up}" fill="{sil}"><animate attributeName="d" values="{up};{down};{up}" dur="1.2s" repeatCount="indefinite"/></path></g>'))
+    p.append(motion('<g transform="translate(470 160)"><animateTransform attributeName="transform" type="translate" '
+                    'values="760 196;470 160;-380 104" dur="36s" begin="-12s" repeatCount="indefinite"/>'
+                    f'<path transform="scale(2)" d="{up}" fill="{sil}"><animate attributeName="d" values="{up};{down};{up}" dur="1.2s" repeatCount="indefinite"/></path></g>'))
     r = random.Random(207)
-    p.append("".join(flapping(r.uniform(380, 660), r.uniform(50, 210), r.uniform(.7, 1.3), sil, bat, r.uniform(-280, -120), r.uniform(9, 15), r.uniform(0, 15), .22)
+    p.append("".join(flapping(r.uniform(380, 660), r.uniform(110, 250), r.uniform(.7, 1.3), sil, bat, r.uniform(-280, -120), r.uniform(9, 15), r.uniform(0, 15), .22)
                      for _ in range(10)))
     return svg("".join(p), "".join(defs))
 

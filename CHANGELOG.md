@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3 - 2026-12-12
+
+### Fixes
+- **Seasons Halloween**: the cobweb is now stretched across the fork of the dead tree, behind its limbs, instead of floating in the air, and the spiders hang from twigs spread across the crown instead of bunching up on one branch.
+- **Seasons Halloween**: the jack-o'-lanterns lose their flat halo disc; each one casts a soft pool of light on the ground and its carved face flickers. The haunted house glow fades out softly too.
+- **Seasons Halloween**: the witch, the moon, the clouds and the bats come down the sky so the witch is no longer hidden behind the dashboard header, and she is drawn larger.
+
 ## 1.2.2 - 2026-12-12
 
 ### Fixes
