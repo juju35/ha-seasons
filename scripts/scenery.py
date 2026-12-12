@@ -784,7 +784,22 @@ def summer(dark: bool) -> str:
     trunk, ring = ("#9a7650", "#6b5134") if not dark else ("#5b4632", "#463624")
     p.append(f'<path d="M640 474C636 420 640 362 662 316L670 319C652 362 650 420 658 474Z" fill="{trunk}"/>'
              f'<path d="M648 474C645 420 649 364 666 318L670 319C652 362 650 420 658 474Z" fill="#000" opacity="0.12"/>')
-    rings = "".join(f"M{f(641 + (1 - t) * 0 + t * 22 - 1)} {f(474 - t * 156)}q{f(5)} {f(-3)} {f(9 - t * 1)} {f(-1)}" for t in [i / 17 for i in range(1, 17)])
+    def trunk_at(t: float) -> tuple[float, float, float, float, float]:
+        """Point, unit normal and width along the trunk's centre line (the mean of its two edges)."""
+        P = [(649, 474), (643, 420), (646, 362), (666, 317.5)]
+        u = 1 - t
+        x = u ** 3 * P[0][0] + 3 * u * u * t * P[1][0] + 3 * u * t * t * P[2][0] + t ** 3 * P[3][0]
+        y = u ** 3 * P[0][1] + 3 * u * u * t * P[1][1] + 3 * u * t * t * P[2][1] + t ** 3 * P[3][1]
+        dx = 3 * u * u * (P[1][0] - P[0][0]) + 6 * u * t * (P[2][0] - P[1][0]) + 3 * t * t * (P[3][0] - P[2][0])
+        dy = 3 * u * u * (P[1][1] - P[0][1]) + 6 * u * t * (P[2][1] - P[1][1]) + 3 * t * t * (P[3][1] - P[2][1])
+        n = math.hypot(dx, dy) or 1
+        return x, y, -dy / n, dx / n, 18 * u + 8 * t
+
+    rings = ""
+    for i in range(1, 18):  # a chevron across the trunk every few units, following its curve
+        x, y, nx, ny, w = trunk_at(i / 18)
+        hw = w / 2 - .6
+        rings += (f"M{f(x - nx * hw)} {f(y - ny * hw)}Q{f(x)} {f(y + 2.4)} {f(x + nx * hw)} {f(y + ny * hw)}")
     p.append(f'<path d="{rings}" stroke="{ring}" stroke-width="1.4" fill="none" stroke-linecap="round"/>')
     leaf, leaf2 = ("#3f9a52", "#2f7d41") if not dark else ("#2b5f3a", "#214a2d")
     ribs, back, front = [], [], []
