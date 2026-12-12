@@ -8,11 +8,20 @@ Captures: spring, summer, autumn, winter, valentine, st-patrick, easter, hallowe
 new-year and birthday, each -light and
 -dark (screenshots/*.png). They render the still « Lite » version of each theme (same scenery, no
 animation), so a capture only changes when the theme does.
+
+Animations: the same dashboard on the animated version of each theme (screenshots/*-light.gif and
+*-dark.gif). The scenery layers of `ha-panel-background` are drawn as inline SVGs placed like the
+background, their SMIL clock paused and stepped frame by frame (`setCurrentTime`), so a GIF is
+reproducible and only changes when the theme does. Needs ffmpeg.
 """
 
 from __future__ import annotations
 
+import re
+import subprocess
+import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 from playwright.sync_api import sync_playwright
@@ -31,6 +40,9 @@ THEMES = {
     "new-year": "Seasons New Year",
     "birthday": "Seasons Birthday",
 }
+
+FPS, SECONDS, GIF_WIDTH = 8, 6, 560
+LAYER = re.compile(r' no-repeat fixed url\("(?P<uri>data:image/svg\+xml,[^"]*)"\)')
 
 ICONS = {
     "thermo": '<path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z"/>',
@@ -51,14 +63,58 @@ TILES = [
 SCENES = ["Evening", "Morning", "Away", "All off"]
 
 
-def variables(name: str, mode: str) -> dict:
-    data = yaml.safe_load((ROOT / "themes" / "seasons.yaml").read_text())[f"{name} Lite"]
+def variables(name: str, mode: str, lite: bool = True) -> dict:
+    data = yaml.safe_load((ROOT / "themes" / "seasons.yaml").read_text())[name + (" Lite" if lite else "")]
     merged = {k: v for k, v in data.items() if k != "modes"}
     merged.update(data["modes"][mode])
     return merged
 
 
+def _tokens(text: str) -> list[str]:
+    """Split a CSS value on top-level spaces (not inside calc(), min()…)."""
+    out, depth, cur = [], 0, ""
+    for ch in text:
+        depth += (ch == "(") - (ch == ")")
+        if ch == " " and depth == 0:
+            if cur:
+                out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return out + ([cur] if cur else [])
+
+
+def _inline(place: str, uri: str) -> str:
+    """One background layer (`position / size`) as a fixed inline SVG placed the same way."""
+    position, size = (part.strip() for part in place.split(" / "))
+    svg = unquote(uri.split(",", 1)[1])
+    vb = [float(n) for n in re.search(r"viewBox='([^']+)'", svg).group(1).split()]
+    width, height = _tokens(size)
+    if width == "auto":
+        width = f"calc({height} * {vb[2] / vb[3]:.5f})"
+    if height == "auto":
+        height = f"calc({width} * {vb[3] / vb[2]:.5f})"
+    style, tokens, k = [f"width:{width}", f"height:{height}"], _tokens(position), 0
+    while k < len(tokens):
+        side, offset = tokens[k], "0"
+        if k + 1 < len(tokens) and tokens[k + 1] not in ("left", "right", "top", "bottom", "center"):
+            offset, k = tokens[k + 1], k + 1
+        style.append("left:50%;transform:translateX(-50%)" if side == "center" else f"{side}:{offset}")
+        k += 1
+    return svg.replace("<svg ", f'<svg class="layer" style="position:fixed;{";".join(style)}" ', 1)
+
+
 def page(v: dict) -> str:
+    """Mock dashboard; an animated theme's scenery is drawn as inline SVGs (see the module doc)."""
+    v, layers = dict(v), ""
+    if "data:image/svg" in v["ha-panel-background"] and "<animate" in unquote(v["ha-panel-background"]):
+        bg, start, parts = v["ha-panel-background"], 0, []
+        found = list(LAYER.finditer(bg))
+        for m in found:
+            parts.append(_inline(bg[start:m.start()].lstrip(", "), m["uri"]))
+            start = m.end()
+        layers = "".join(reversed(parts))
+        v["ha-panel-background"] = v["ha-panel-background"][found[-1].end():].lstrip(", ")
     css = ";".join(f"--{k}:{val}" for k, val in v.items())
     tiles = "".join(
         f'<div class="card tile"><span class="pastille" style="background:rgba(var(--rgb-{c}-color),.2);color:var(--{c}-color)">'
@@ -71,6 +127,7 @@ def page(v: dict) -> str:
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{{margin:0;height:100%}}
 body{{{css};background:var(--ha-panel-background);font-family:Inter,Roboto,system-ui,sans-serif;color:var(--primary-text-color)}}
+svg.layer{{z-index:0}} header,main{{position:relative;z-index:1}}
 header{{height:56px;display:flex;align-items:center;padding:0 24px;font-size:20px;font-weight:500;
 background:var(--app-header-background-color);color:var(--app-header-text-color);border-bottom:var(--app-header-border-bottom)}}
 main{{padding:24px;max-width:780px;display:flex;flex-direction:column;gap:12px}}
@@ -92,7 +149,7 @@ border-radius:var(--ha-card-border-radius);box-shadow:var(--ha-card-box-shadow);
 .chip{{padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;background:var(--ha-card-background);
 border:1px solid var(--ha-card-border-color);backdrop-filter:var(--ha-card-backdrop-filter, none)}}
 .chip.on{{color:var(--primary-color);border-color:var(--primary-color)}}
-</style></head><body><header>Home</header><main>
+</style></head><body>{layers}<header>Home</header><main>
 <div class="grid">{tiles}</div>
 <h2>Lighting</h2>
 <div class="card list">
@@ -117,7 +174,23 @@ def main() -> None:
                 tab.wait_for_timeout(300)
                 tab.screenshot(path=str(out / f"{slug}-{mode}.png"))
                 print(f"screenshots/{slug}-{mode}.png")
+                gif(tab, page(variables(name, mode, lite=False)), out / f"{slug}-{mode}.gif")
+                print(f"screenshots/{slug}-{mode}.gif")
         browser.close()
+
+
+def gif(tab, html: str, path: Path) -> None:
+    """Step the scenery's SMIL clock frame by frame and encode the frames as a looping GIF."""
+    tab.set_content(html)
+    tab.evaluate("document.querySelectorAll('svg.layer').forEach(s => s.pauseAnimations())")
+    with tempfile.TemporaryDirectory() as tmp:
+        for i in range(FPS * SECONDS):
+            tab.evaluate("t => document.querySelectorAll('svg.layer').forEach(s => s.setCurrentTime(t))", i / FPS)
+            tab.screenshot(path=f"{tmp}/{i:03d}.png")
+        scale = f"fps={FPS},scale={GIF_WIDTH}:-1:flags=lanczos"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{tmp}/%03d.png", "-vf",
+                        f"{scale},split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];"
+                        "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", str(path)], check=True)
 
 
 if __name__ == "__main__":

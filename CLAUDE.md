@@ -102,8 +102,11 @@ are in English.
 
 ## Screenshots
 Rendered by `scripts/screenshots.py` (Playwright, mock dashboard on the still `Lite` version of each
-theme and mode, so captures are reproducible). Re-run it after any visual change and commit the PNGs;
-there is no Screenshots workflow in this repo.
+theme and mode, so captures are reproducible), plus one GIF per theme and mode of the animated version
+(scenery drawn as inline SVGs whose SMIL clock is paused and stepped frame by frame, so GIFs are
+reproducible too; needs ffmpeg). Keep the GIFs light — 560 px wide, 8 fps, 6 s, 96 colors — and
+shown with `loading="lazy"` in the README. Re-run it after any visual change and commit the PNGs and
+GIFs; there is no Screenshots workflow in this repo.
 
 No capture that serves no purpose: every file in `screenshots/` is shown in the README, and the README shows only captures the scripts render — `scripts/check_screenshots.py` (pre-commit hook `screenshots-used`, run in CI) fails otherwise. A capture no longer shown is removed from the screenshot list and deleted; a new one is added to the README with its twin. Tests on `screenshots/` flag only orphan files, never a capture just listed and not rendered yet.
 
