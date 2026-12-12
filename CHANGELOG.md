@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 - 2026-12-12
+
+### Features
+- **Seasons Easter**: the winged bells fly lower, below the dashboard header, swinging and ringing; the clouds come down too.
+- **Seasons Spring and Easter**: distinct trees on the far hill (round crowns, poplars, trees in blossom) replace the blurry tree line; the meadow has nodding daffodils, tulip cups and primroses.
+- **Seasons Spring**: a new cherry tree in bloom, its gnarled limbs carrying separate clouds of blossom.
+- **Seasons Easter**: the bunny has fur tufts, toes, a blush and a twitching nose.
+- **Seasons Valentine**: a Victorian park lamp and a cast-iron park bench with wooden slats.
+- **Seasons Summer**: a sailboat with a curved hull, a cabin, a boom and a reflection; a palm tree with feathered fronds; a lighthouse with a gallery, a lantern room and a keeper's house.
+- **Seasons New Year**: fireworks burst into dotted trails that droop and fade (peonies, rings, golden willows) with a soft flash; the skyline gets setback towers, pointed roofs, domes, water tanks and cool-lit windows.
+
+### Fixes
+- Moon halos and lamp glows fade out softly instead of showing stacked discs.
+
 ## 1.3.0 - 2026-12-12
 
 ### Features
