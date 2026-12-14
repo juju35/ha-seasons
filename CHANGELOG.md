@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.4 - 2026-12-15
+
+### Fixes
+- Holi: the child holds a brass pichkari aimed at a friend's shirt; its jet of pink water arcs to the cloth and bursts there, instead of a dashed line floating in the air.
+
 ## 1.8.3 - 2026-12-15
 
 ### Fixes
