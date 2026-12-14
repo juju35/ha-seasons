@@ -2114,18 +2114,6 @@ def framed_picture(x, y, w, h, dark, sky="#a8c8e0", land="#7a9a5a"):
             f'<path d="M{x} {y}l4 4M{x + w} {y}l-4 4" stroke="#000" stroke-width=".6" opacity=".2"/>')
 
 
-def holly_vase(x, base, dark):
-    o = (f'<path d="M{x - 6} {base}q-3-10 2-18h8q5 8 2 18z" fill="{nightc("#4a7ab0", dark)}"/><path d="M{x - 4} {base - 16}q1 8-1 15" stroke="#fff" stroke-width="1" opacity=".4" fill="none"/>')
-    r = random.Random(x)
-    for k in range(7):
-        a = -math.pi / 2 + (k - 3) * .35
-        lx, ly = x + math.cos(a) * 16, base - 18 + math.sin(a) * 14
-        o += (f'<path d="M{x} {base - 18}L{F(lx)} {F(ly)}" stroke="#3a5a2a" stroke-width=".8"/><path d="M{F(lx)} {F(ly)}l-4 2 1-3-3-1 4-2-1-3 3 2z" fill="{nightc("#1e5a2a", dark)}"/>')
-        if r.random() < .6:
-            o += f'<circle cx="{F(lx + 1)}" cy="{F(ly + 2)}" r="1.6" fill="#c8202a"/>'
-    return o
-
-
 def dog(x, base, s, coat, dark, facing=1):
     """A sitting dog seen from the side: haunches, chest, a head with a muzzle and a floppy ear."""
     c = nightc(coat, dark)
