@@ -11,7 +11,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/images/icon.svg" alt="Seasons" width="120"></p>
 
-A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, New Year and birthdays** — and, when you switch them on, **wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day and Pride** — each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
+A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, New Year and birthdays** — and, when you switch them on, **wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day and Pride**, and **fifteen calendar holidays** from Saint Nicholas to Holi — each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-seasons&category=theme)
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-seasons%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjuju35%2Fha-seasons.yaml)
@@ -178,13 +178,148 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-light.gif" alt="Seasons Pride light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-dark.gif" alt="Seasons Pride dark, animated" width="400" loading="lazy"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-light.png" alt="Seasons Pride light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-dark.png" alt="Seasons Pride dark" width="400"> |
 
+### Seasons Saint Nicholas
+
+*Optional · 6 December* — Saint Nicholas in his red chasuble and gold mitre, blessing, with his crozier; his donkey laden with gifts, mandarins and gingerbread; Père Fouettard a step behind; children with a lantern, a gingerbread heart and a carrot for the donkey; a Lorraine basilica and a snowy town; fireworks at night.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-nicholas-light.gif" alt="Seasons Saint Nicholas light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-nicholas-dark.gif" alt="Seasons Saint Nicholas dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-nicholas-light.png" alt="Seasons Saint Nicholas light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-nicholas-dark.png" alt="Seasons Saint Nicholas dark" width="400"> |
+
+### Seasons Saint Lucy
+
+*Optional · 13 December* — A procession in white gowns at dawn: Lucia with her crown of candles and red sash carrying saffron buns, her attendants with candles, a star boy, red Swedish cottages with candle arches in the windows, falling snow.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-lucy-light.gif" alt="Seasons Saint Lucy light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-lucy-dark.gif" alt="Seasons Saint Lucy dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-lucy-light.png" alt="Seasons Saint Lucy light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/saint-lucy-dark.png" alt="Seasons Saint Lucy dark" width="400"> |
+
+### Seasons Epiphany
+
+*Optional · 6 January* — A galette des rois on the table, a slice cut, a paper crown; the child crowned king holds up the fève; the three kings on the wall shelf, a garland of gold stars, a snowy garden at the window (the star in the night sky).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/epiphany-light.gif" alt="Seasons Epiphany light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/epiphany-dark.gif" alt="Seasons Epiphany dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/epiphany-light.png" alt="Seasons Epiphany light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/epiphany-dark.png" alt="Seasons Epiphany dark" width="400"> |
+
+### Seasons Candlemas
+
+*Optional · 2 February* — A kitchen: a crêpe flipped high from the pan, a gold coin held in the other hand for luck, a stack of crêpes, batter and jam, copper pans, candles on the window sill.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/candlemas-light.gif" alt="Seasons Candlemas light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/candlemas-dark.gif" alt="Seasons Candlemas dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/candlemas-light.png" alt="Seasons Candlemas light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/candlemas-dark.png" alt="Seasons Candlemas dark" width="400"> |
+
+### Seasons Carnival
+
+*Optional · Mardi Gras* — A parade in an old town with shuttered pastel houses: the carnival king's giant head on a flowered float, children in costume and masks, bunting, streamers and falling confetti.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/carnival-light.gif" alt="Seasons Carnival light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/carnival-dark.gif" alt="Seasons Carnival dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/carnival-light.png" alt="Seasons Carnival light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/carnival-dark.png" alt="Seasons Carnival dark" width="400"> |
+
+### Seasons May Day
+
+*Optional · 1 May* — Lily of the valley everywhere: clumps in the meadow, pots on a little stall, a girl in a flower crown offering a bunch; a tree in fresh leaf, blossoming groves and butterflies.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/may-day-light.gif" alt="Seasons May Day light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/may-day-dark.gif" alt="Seasons May Day dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/may-day-light.png" alt="Seasons May Day light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/may-day-dark.png" alt="Seasons May Day dark" width="400"> |
+
+### Seasons Mothers Day
+
+*Optional · your country's Mother's Day* — A garden with rose bushes and a picket fence: a child gives a bouquet and a heart card to their mother, a garland of hearts between the tree and the house.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/mothers-day-light.gif" alt="Seasons Mothers Day light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/mothers-day-dark.gif" alt="Seasons Mothers Day dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/mothers-day-light.png" alt="Seasons Mothers Day light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/mothers-day-dark.png" alt="Seasons Mothers Day dark" width="400"> |
+
+### Seasons Fathers Day
+
+*Optional · your country's Father's Day* — A lake at golden hour: father and child fishing from a wooden jetty, a fish jumping, reeds, a rowing boat and the forest mirrored in the water (moonlight and a lantern at night).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/fathers-day-light.gif" alt="Seasons Fathers Day light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/fathers-day-dark.gif" alt="Seasons Fathers Day dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/fathers-day-light.png" alt="Seasons Fathers Day light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/fathers-day-dark.png" alt="Seasons Fathers Day dark" width="400"> |
+
+### Seasons Music Day
+
+*Optional · 21 June* — The Fête de la Musique on a town square: a band on a little stage — guitar, singer, drums and accordion — string lights, the crowd, music notes rising.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/music-day-light.gif" alt="Seasons Music Day light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/music-day-dark.gif" alt="Seasons Music Day dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/music-day-light.png" alt="Seasons Music Day light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/music-day-dark.png" alt="Seasons Music Day dark" width="400"> |
+
+### Seasons Bastille Day
+
+*Optional · 14 July* — Paris: the Eiffel Tower over Haussmann façades, tricolour bunting, the crowd waving flags; jets trailing blue, white and red smoke by day, fireworks and the sparkling tower at night.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/bastille-day-light.gif" alt="Seasons Bastille Day light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/bastille-day-dark.gif" alt="Seasons Bastille Day dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/bastille-day-light.png" alt="Seasons Bastille Day light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/bastille-day-dark.png" alt="Seasons Bastille Day dark" width="400"> |
+
+### Seasons Back To School
+
+*Optional · your first day of school* — A school with its clock and flag, plane trees, hopscotch on the playground; a parent walks a child in, pupils with their satchels.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/back-to-school-light.gif" alt="Seasons Back To School light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/back-to-school-dark.gif" alt="Seasons Back To School dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/back-to-school-light.png" alt="Seasons Back To School light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/back-to-school-dark.png" alt="Seasons Back To School dark" width="400"> |
+
+### Seasons Oktoberfest
+
+*Optional · the Munich dates* — A festival tent with its blue and white striped roof, a Ferris wheel, Bavarian flags; a waitress in a dirndl carrying steins, a man in lederhosen raising his, a pretzel on the bench.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/oktoberfest-light.gif" alt="Seasons Oktoberfest light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/oktoberfest-dark.gif" alt="Seasons Oktoberfest dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/oktoberfest-light.png" alt="Seasons Oktoberfest light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/oktoberfest-dark.png" alt="Seasons Oktoberfest dark" width="400"> |
+
+### Seasons Thanksgiving
+
+*Optional · fourth Thursday of November* — The family table: a roast turkey carved by the grandfather, a pumpkin pie brought in, candles and gourds, autumn trees at the window.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/thanksgiving-light.gif" alt="Seasons Thanksgiving light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/thanksgiving-dark.gif" alt="Seasons Thanksgiving dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/thanksgiving-light.png" alt="Seasons Thanksgiving light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/thanksgiving-dark.png" alt="Seasons Thanksgiving dark" width="400"> |
+
+### Seasons Day Of The Dead
+
+*Optional · 1 – 2 November* — An ofrenda in a colourful courtyard: tiers draped with cloth, an arch of marigolds, candles, sugar skulls, pan de muerto and photographs; papel picado overhead, monarch butterflies.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/day-of-the-dead-light.gif" alt="Seasons Day Of The Dead light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/day-of-the-dead-dark.gif" alt="Seasons Day Of The Dead dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/day-of-the-dead-light.png" alt="Seasons Day Of The Dead light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/day-of-the-dead-dark.png" alt="Seasons Day Of The Dead dark" width="400"> |
+
+### Seasons Holi
+
+*Optional · the festival of colours* — Friends in white thrown with coloured powder before a haveli, clouds of gulal in the air, a child with a water gun, plates of powder (the Holika Dahan bonfire at night).
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/holi-light.gif" alt="Seasons Holi light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/holi-dark.gif" alt="Seasons Holi dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/holi-light.png" alt="Seasons Holi light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/holi-dark.png" alt="Seasons Holi dark" width="400"> |
+
 ## Features
 
-- **Eighteen themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Valentine, St Patrick, Easter, Halloween, Christmas, New Year, Birthday, Wedding, Lunar New Year, Diwali, Ramadan, Hanukkah, Kings Day and Pride.
+- **Thirty-three themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Valentine, St Patrick, Easter, Halloween, Christmas, New Year, Birthday, Wedding, Lunar New Year, Diwali, Ramadan, Hanukkah, Kings Day, Pride, Saint Nicholas, Saint Lucy, Epiphany, Candlemas, Carnival, May Day, Mothers Day, Fathers Day, Music Day, Bastille Day, Back To School, Oktoberfest, Thanksgiving, Day Of The Dead and Holi.
 - **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages. It fills the window: anchored bottom-right so its subject stays in view on a phone, and wider than tall so a wide or ultra-wide screen shows more landscape instead of cropping the top.
 - **Light on the device**: what moves (falling leaves, snow, fireworks, balloons…) lives in its own small layer above the still landscape, so the browser only redraws that layer while it animates.
 - **Lite versions** (`Seasons Spring Lite`, …): the same scenery, still. Pick them on wall panels, old tablets or any device where the animation costs too much.
-- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Valentine's Day, St Patrick's Day, Halloween, Christmas, New Year, and birthdays from a list of dates and/or a calendar; optionally wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month (moving dates from astronomical tables, 2027 – 2045).
+- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Valentine's Day, St Patrick's Day, Halloween, Christmas, New Year, and birthdays from a list of dates and/or a calendar; optionally wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month (moving dates from astronomical tables, 2027 – 2045), and the calendar holidays — Saint Nicholas, Saint Lucy, Epiphany, Candlemas, Carnival, May Day, Mother's Day and Father's Day (with the rule of your country), the Fête de la Musique, Bastille Day, your back-to-school day, Oktoberfest, Thanksgiving, the Day of the Dead and Holi.
 - **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
 - **Headers untouched**: the app header and side panel keep the calm look of ha-neutral, and ha-dashboard-header banners keep their own scenes.
 - **Status palette** shared with the ha-* cards, readable on every theme's cards and inner tiles — over the page and over the scenery:
@@ -199,7 +334,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
   | Alert | red |
   | Idle | gray |
 
-- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, Valentine red, shamrock green, lilac, pumpkin orange, fir green, gold, birthday pink, dusty rose (wedding), jade (Lunar New Year), saffron (Diwali), teal (Ramadan), blue (Hanukkah), orange (King's Day), violet (Pride).
+- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, Valentine red, shamrock green, lilac, pumpkin orange, fir green, gold, birthday pink, dusty rose (wedding), jade (Lunar New Year), saffron (Diwali), teal (Ramadan), blue (Hanukkah), orange (King's Day), violet (Pride), and for the calendar holidays gold (Saint Nicholas, Saint Lucy, Epiphany, Candlemas), violet (Carnival, Fête de la Musique), lily green (May Day), rose (Mother's Day, Holi), lake blue (Father's Day, Bastille Day, back to school, Oktoberfest) and terracotta (Thanksgiving, Day of the Dead).
 
 ## Prerequisites
 
@@ -273,6 +408,21 @@ automation:
         hanukkah: false
         kings_day: false
         pride: false
+        saint_nicholas: false    # calendar holidays, off by default
+        saint_lucy: false
+        epiphany: false
+        candlemas: false
+        carnival: false
+        may_day: false
+        mothers_day: "off"       # france, second_sunday_may or mothering_sunday
+        fathers_day: "off"       # third_sunday_june or saint_joseph
+        music_day: false
+        bastille_day: false
+        back_to_school: ""       # the first day of school, as MM-DD
+        oktoberfest: false
+        thanksgiving: false
+        day_of_the_dead: false
+        holi: false
         lite: false
 ```
 
@@ -281,15 +431,30 @@ automation:
 | Birthday | a listed date, or a calendar event of the day whose title contains a keyword | Seasons Birthday |
 | Wedding anniversary | a listed date | Seasons Wedding |
 | New Year | 31 December – 1 January | Seasons New Year |
+| Saint Nicholas *(optional)* | 6 December | Seasons Saint Nicholas |
+| Saint Lucy *(optional)* | 13 December | Seasons Saint Lucy |
 | Hanukkah *(optional)* | the eight nights, from the evening of the first candle | Seasons Hanukkah |
 | Christmas | 1 – 30 December | Seasons Christmas |
 | Easter | Holy Saturday – Easter Monday (computed every year) | Seasons Easter |
+| Carnival *(optional)* | Mardi Gras, 47 days before Easter | Seasons Carnival |
+| Mother's Day *(optional)* | France: last Sunday of May (first Sunday of June on Whit Sunday); or the second Sunday of May; or Mothering Sunday | Seasons Mothers Day |
+| Father's Day *(optional)* | third Sunday of June, or Saint Joseph (19 March) | Seasons Fathers Day |
+| Fête de la Musique *(optional)* | 21 June | Seasons Music Day |
+| Bastille Day *(optional)* | 14 July | Seasons Bastille Day |
+| Epiphany *(optional)* | 6 January | Seasons Epiphany |
+| Candlemas *(optional)* | 2 February | Seasons Candlemas |
+| May Day *(optional)* | 1 May | Seasons May Day |
+| Thanksgiving *(optional)* | fourth Thursday of November | Seasons Thanksgiving |
+| Day of the Dead *(optional)* | 1 – 2 November | Seasons Day Of The Dead |
+| Holi *(optional)* | Holika Dahan and the festival of colours | Seasons Holi |
 | Lunar New Year *(optional)* | New Year's Eve – the third day | Seasons Lunar New Year |
 | Diwali *(optional)* | Dhanteras – Bhai Dooj (five days) | Seasons Diwali |
 | Halloween | 24 – 31 October | Seasons Halloween |
 | St Patrick's Day | 17 March | Seasons St Patrick |
 | Valentine's Day | 14 February | Seasons Valentine |
 | King's Day *(optional)* | 27 April, or 26 April when the 27th is a Sunday | Seasons Kings Day |
+| Back to school *(optional)* | the date you give | Seasons Back To School |
+| Oktoberfest *(optional)* | the Munich dates: the Saturday 15 days before the first Sunday of October, to that Sunday (3 October if later) | Seasons Oktoberfest |
 | Ramadan and Eid *(optional)* | 1 Ramadan – the third day of Eid al-Fitr | Seasons Ramadan |
 | Pride *(optional)* | June | Seasons Pride |
 | Spring | 20 March – 20 June | Seasons Spring |
@@ -297,7 +462,7 @@ automation:
 | Autumn | 23 September – 20 December | Seasons Autumn |
 | Winter | 21 December – 19 March | Seasons Winter |
 
-The first matching row wins. A special period switched off falls back to the season. The dates of Hanukkah, Lunar New Year, Diwali and Ramadan come from astronomical tables for 2027 – 2045 (Umm al-Qura for Ramadan): where the observance follows a local moon sighting, it can differ by a day.
+The first matching row wins. A special period switched off falls back to the season. The dates of Hanukkah, Lunar New Year, Diwali, Ramadan and Holi come from astronomical tables for 2027 – 2045 (Umm al-Qura for Ramadan): where the observance follows a local moon sighting, it can differ by a day.
 
 The season dates are fixed approximations of the equinoxes and solstices: depending on the year, the astronomical date can fall a day earlier or later.
 
@@ -309,14 +474,14 @@ Open your **Profile** (bottom left) and choose a **Seasons** theme under **Theme
 
 ## How it works
 
-The theme ships a single file, `themes/seasons.yaml`, defining eighteen themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
+The theme ships a single file, `themes/seasons.yaml`, defining thirty-three themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
 
 - `ha-panel-background`: the background Home Assistant paints behind every page — the period's scenery over a gradient. The scenery is SVG embedded as data URIs: the still landscape, and above it a small layer with what moves, animated with SMIL (the Lite versions use a single still image). `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
 - surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the translucent cards of the dark modes;
 - shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
 - the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.
 
-`themes/seasons.yaml` is generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery (`scripts/scenery.py`, `scripts/festivals.py` for the optional holidays, and `scripts/christmas.py` for the Starry Night of ha-christmas) and checks that every status color stays readable. `scripts/check_blueprint.py` checks the period the blueprint picks on known dates.
+`themes/seasons.yaml` is generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery (`scripts/scenery.py`, `scripts/festivals.py` and `scripts/holidays.py` for the optional holidays, and `scripts/christmas.py` for the Starry Night of ha-christmas) and checks that every status color stays readable. `scripts/check_blueprint.py` checks the period the blueprint picks on known dates.
 
 ## License
 

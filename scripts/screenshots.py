@@ -5,7 +5,8 @@
     python scripts/screenshots.py
 
 Captures: spring, summer, autumn, winter, valentine, st-patrick, easter, halloween, christmas,
-new-year, birthday, lunar-new-year, diwali, ramadan, hanukkah, kings-day, pride and wedding, each -light and
+new-year, birthday, lunar-new-year, diwali, ramadan, hanukkah, kings-day, pride, wedding and the calendar
+holidays (saint-nicholas … holi), each -light and
 -dark (screenshots/*.png). They render the still « Lite » version of each theme (same scenery, no
 animation), so a capture only changes when the theme does.
 
@@ -47,6 +48,21 @@ THEMES = {
     "kings-day": "Seasons Kings Day",
     "pride": "Seasons Pride",
     "wedding": "Seasons Wedding",
+    "saint-nicholas": "Seasons Saint Nicholas",
+    "saint-lucy": "Seasons Saint Lucy",
+    "epiphany": "Seasons Epiphany",
+    "candlemas": "Seasons Candlemas",
+    "carnival": "Seasons Carnival",
+    "may-day": "Seasons May Day",
+    "mothers-day": "Seasons Mothers Day",
+    "fathers-day": "Seasons Fathers Day",
+    "music-day": "Seasons Music Day",
+    "bastille-day": "Seasons Bastille Day",
+    "back-to-school": "Seasons Back To School",
+    "oktoberfest": "Seasons Oktoberfest",
+    "thanksgiving": "Seasons Thanksgiving",
+    "day-of-the-dead": "Seasons Day Of The Dead",
+    "holi": "Seasons Holi",
 }
 
 FPS, SECONDS, GIF_WIDTH = 8, 6, 560

@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import christmas  # noqa: E402
 import festivals  # noqa: E402
+import holidays  # noqa: E402
 import scenery  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,6 +153,82 @@ THEMES = {
         "scene": festivals.SCENES["wedding"],
         "light": surfaces(["#c4def2", "#e6eef4", "#f8eee2"], "#94506a", "#24202a", "#5a5260", "#f6f3f5", border="#e6dfe4"),
         "dark": surfaces(["#0e1428", "#24244a", "#6a3e54"], "#f0b0c8", "#f6f0f4", "#bcb0bc", None, "rgba(24, 22, 44, 0.92)"),
+    },
+    # Calendar holidays (holidays.py), each switched on in the blueprint
+    "Seasons Saint Nicholas": {
+        "scene": holidays.SCENES["saint-nicholas"],
+        "light": surfaces(["#c9d8ea", "#e4ebf3", "#f4e2d2"], "#8a5a00", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#080e2a", "#18224a", "#33295a"], "#f2c45a", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Saint Lucy": {
+        "scene": holidays.SCENES["saint-lucy"],
+        "light": surfaces(["#7a96c8", "#b0c4e4", "#f0d8d0"], "#7a4a00", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#040a22", "#10204a", "#243262"], "#f2c45a", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Epiphany": {
+        "scene": holidays.SCENES["epiphany"],
+        "light": surfaces(["#f3e6d2", "#ecdcc4", "#e8d8c0"], "#8a5a00", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#3a2e40", "#342838", "#2a2030"], "#f2c45a", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Candlemas": {
+        "scene": holidays.SCENES["candlemas"],
+        "light": surfaces(["#eef0f0", "#e6e8ea", "#dfe2e4"], "#9a5200", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#2a3040", "#262a3a", "#20242f"], "#f2c45a", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Carnival": {
+        "scene": holidays.SCENES["carnival"],
+        "light": surfaces(["#78b8ec", "#bcdcf4", "#f4eee0"], "#7a3fb0", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#c8a0ff", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons May Day": {
+        "scene": holidays.SCENES["may-day"],
+        "light": surfaces(["#9ccaf0", "#d4eaf8", "#f6f4e6"], "#2a7a3a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#8ad89a", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Mothers Day": {
+        "scene": holidays.SCENES["mothers-day"],
+        "light": surfaces(["#a8d0f0", "#e0eef8", "#fbf0ea"], "#b0336a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#f0a0c0", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Fathers Day": {
+        "scene": holidays.SCENES["fathers-day"],
+        "light": surfaces(["#f2b47a", "#f8d6a8", "#fbeacc"], "#1e5a8a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#0a1030", "#1e2a58", "#4a3a6a"], "#8ac0ff", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Music Day": {
+        "scene": holidays.SCENES["music-day"],
+        "light": surfaces(["#f0a878", "#f6cca0", "#fbe4c0"], "#6a2a9a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#0c0e30", "#2a2050", "#5a3a5a"], "#ffb060", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Bastille Day": {
+        "scene": holidays.SCENES["bastille-day"],
+        "light": surfaces(["#6aaae8", "#b4d8f4", "#eef4f8"], "#1e4ab8", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#8ab8ff", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Back To School": {
+        "scene": holidays.SCENES["back-to-school"],
+        "light": surfaces(["#88bce8", "#c4dff4", "#eef4f0"], "#1e5aa8", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#8ab8ff", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Oktoberfest": {
+        "scene": holidays.SCENES["oktoberfest"],
+        "light": surfaces(["#78b4ec", "#bcdcf4", "#f2f2ea"], "#1e5aa8", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#8ab8ff", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Thanksgiving": {
+        "scene": holidays.SCENES["thanksgiving"],
+        "light": surfaces(["#efe0c8", "#e6d4b8", "#e0cca8"], "#a3420a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#3a2c28", "#342622", "#2a1e1a"], "#ffb060", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Day Of The Dead": {
+        "scene": holidays.SCENES["day-of-the-dead"],
+        "light": surfaces(["#5aa8e8", "#a8d4f4", "#f8e4c8"], "#a3420a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#0a0a2a", "#24184a", "#4a2a4a"], "#ffb060", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
+    },
+    "Seasons Holi": {
+        "scene": holidays.SCENES["holi"],
+        "light": surfaces(["#7ab8ec", "#c0def4", "#fbecd8"], "#a0206a", "#1c2230", "#4e5866", "#f3f5f9", border="#dde3ec"),
+        "dark": surfaces(["#08102c", "#1a2450", "#3a3260"], "#ff8ac0", "#f2f0f6", "#b4b0c4", None, "rgba(20, 22, 50, 0.92)"),
     },
 }
 

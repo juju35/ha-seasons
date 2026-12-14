@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 - 2026-12-14
+
+### Features
+- Fifteen new themes, each light and dark, animated and Lite, for calendar holidays: **Seasons Saint Nicholas** (the bishop with his mitre and crozier, his donkey laden with gifts, Père Fouettard, a Lorraine basilica), **Seasons Saint Lucy** (Lucia's crown of candles and a procession in white), **Seasons Epiphany** (the galette des rois and the crowned child), **Seasons Candlemas** (a crêpe flipped from the pan), **Seasons Carnival** (the carnival king's float and confetti), **Seasons May Day** (lily of the valley), **Seasons Mothers Day**, **Seasons Fathers Day** (fishing on a lake at golden hour), **Seasons Music Day** (a band on a town square), **Seasons Bastille Day** (the Eiffel Tower, tricolour jets and fireworks), **Seasons Back To School**, **Seasons Oktoberfest**, **Seasons Thanksgiving**, **Seasons Day Of The Dead** (an ofrenda) and **Seasons Holi**.
+- Blueprint: a « Calendar holidays » section, off by default — fixed dates, Carnival from Easter, Mother's Day (France, second Sunday of May or Mothering Sunday) and Father's Day (third Sunday of June or Saint Joseph) by country, a back-to-school date of your own, Oktoberfest on the Munich dates, Thanksgiving on the fourth Thursday of November and Holi from astronomical tables for 2027 – 2045. A one-day holiday takes precedence over Christmas, Ramadan and Pride month.
+
 ## 1.7.0 - 2026-12-14
 
 ### Features

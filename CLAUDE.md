@@ -27,7 +27,8 @@ npx --yes jscpd@5.4.2 .
 embedded as data URIs): never edit the YAML by hand. Change the scripts, run
 `python scripts/build_themes.py`, and commit both. The scenery lives in `scripts/scenery.py`
 (seasons, Valentine's Day, St Patrick's Day, Easter, Halloween, New Year, birthdays), `scripts/festivals.py`
-(Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers) and `scripts/christmas.py` (the Starry Night drawings of
+(Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`
+(the calendar holidays, Saint Nicholas to Holi, with `figure()` for people in adult or child proportions) and `scripts/christmas.py` (the Starry Night drawings of
 ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand). The
 `build-themes` pre-commit hook and the Validate workflow (`--check`) fail if the YAML is not up to
 date, or if a status color, the text, the secondary text or the accent falls below 4.5:1 on a card
@@ -55,9 +56,11 @@ classes): keep paint in presentation attributes (`fill`, `stroke`…), not in `s
 
 ## Blueprint
 `blueprints/automation/juju35/ha-seasons.yaml` picks the theme of the day (`Seasons <Period>`, plus
-` Lite` when asked) and calls `frontend.set_theme`. Priority: birthday > wedding > New Year > Hanukkah >
-Christmas > Easter > Lunar New Year > Diwali > Halloween > St Patrick > Valentine > King's Day > Ramadan > Pride >
-season (the holidays of `festivals.py` are off by default). Hanukkah, Lunar New Year, Diwali and Ramadan use the
+` Lite` when asked) and calls `frontend.set_theme`. Priority: birthday > wedding > New Year > Saint Nicholas > Saint Lucy > Hanukkah >
+Christmas > Easter > Carnival > Mother's Day > Father's Day > Music Day > Bastille Day > Epiphany > Candlemas > May Day >
+Thanksgiving > Day of the Dead > Holi > Lunar New Year > Diwali > Halloween > St Patrick > Valentine > King's Day >
+Back To School > Oktoberfest > Ramadan > Pride > season (the holidays of `festivals.py` and `holidays.py` are off by default).
+Hanukkah, Lunar New Year, Diwali, Ramadan and Holi use the
 `*_days` tables of the blueprint (first and last day, 2027 – 2045): extend them before 2045. `scripts/check_blueprint.py` (pre-commit hook `blueprint`, run in CI) renders the
 `period` template on known dates (season boundaries, Easter Sundays, Christmas, New Year,
 birthdays): add a case for any rule you change. Theme names are an API: renaming one breaks users'
