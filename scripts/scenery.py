@@ -2052,7 +2052,42 @@ def stpatrick(dark: bool) -> str:
         coat2 = _blend(coat, "#000000", .3)
         poses = {"toast": ("raise", "hip"), "drink": ((-9, -84), "hip"), "laugh": ("out", "front")}
 
+        def long_beard():
+            # a full, soft beard down to the chest: one rounded mass following the jaw, shaded by a
+            # gradient (lit cheek, deeper chin), a gently waved hem, a few fine flowing strands and a
+            # full moustache; the mouth stays clear beneath it
+            hy_, rx, ry = -85 * u, 7.6 * u, 9.2 * u
+            my, mw = hy_ + ry * .6, 2 * u
+            b = PE.nightc(beard, dark, .15)
+            lo, hi = _blend(b, "#000000", .3), _blend(b, "#ffffff", .2)
+            gid = "lb" + b.lstrip("#")
+            PE._DEFS[gid] = (f'<linearGradient id="{gid}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="{hi}"/>'
+                             f'<stop offset=".45" stop-color="{b}"/><stop offset="1" stop-color="{_blend(b, "#000000", .22)}"/></linearGradient>')
+            bot = hy_ + ry * 2.05
+            hem = "".join(f"Q{f((k + .5) * 2.4 * u)} {f(bot - (3.5 - abs(k + .5)) * .5 * u + 1.6 * u)} {f((k + 1) * 2.4 * u)} {f(bot - (3.5 - abs(k + 1)) * .5 * u)}"
+                          for k in range(-3, 3))
+            out = (f'<path d="M{f(-rx * .98)} {f(hy_ - ry * .2)}C{f(-rx * 1.1)} {f(hy_ + ry * .9)} {f(-rx * 1.0)} {f(bot - ry * .45)} {f(-7.2 * u)} {f(bot - 1.75 * u)}{hem}'
+                   f'C{f(rx * 1.0)} {f(bot - ry * .45)} {f(rx * 1.1)} {f(hy_ + ry * .9)} {f(rx * .98)} {f(hy_ - ry * .2)}'
+                   f'L{f(rx * .84)} {f(hy_ + ry * .15)}C{f(rx * .62)} {f(hy_ + ry * .55)} {f(mw + .6 * u)} {f(my + 2.6 * u)} 0 {f(my + 2.4 * u)}'
+                   f'C{f(-mw - .6 * u)} {f(my + 2.6 * u)} {f(-rx * .62)} {f(hy_ + ry * .55)} {f(-rx * .84)} {f(hy_ + ry * .15)}z"')
+            o = f'{out} fill="url(#{gid})"/>'
+            o += f'{out} fill="none" stroke="{lo}" stroke-width="{f(.3 * u)}" opacity=".5"/>'
+            # flowing strands: long gentle curves fanning towards the hem, a few lit ones on the left
+            o += "".join(f'<path d="M{f(k * 1.6 * u)} {f(my + 3.4 * u)}C{f(k * 1.9 * u)} {f(my + 7 * u)} {f(k * 2.1 * u - .8 * u)} {f(bot - 6 * u)} {f(k * 2.3 * u)} {f(bot - 1.4 * u - abs(k) * .3 * u)}" '
+                         f'stroke="{lo}" stroke-width="{f(.25 * u)}" fill="none" stroke-linecap="round" opacity=".45"/>' for k in range(-3, 4))
+            o += "".join(f'<path d="M{f(-rx * (.82 - k * .14))} {f(hy_ + ry * (.45 + k * .1))}C{f(-rx * (.9 - k * .14))} {f(hy_ + ry * 1.1)} {f(-rx * (.78 - k * .14))} {f(bot - 5 * u)} {f(-rx * (.6 - k * .12))} {f(bot - 2.4 * u)}" '
+                         f'stroke="{hi}" stroke-width="{f(.35 * u)}" fill="none" stroke-linecap="round" opacity=".55"/>' for k in range(2))
+            # moustache: two full, rounded halves meeting under the nose
+            o += "".join(f'<path d="M0 {f(my - .9 * u)}C{f(sg * 2 * u)} {f(my - 1.9 * u)} {f(sg * 4.4 * u)} {f(my - .8 * u)} {f(sg * 5 * u)} {f(my + 1.2 * u)}'
+                         f'C{f(sg * 3.6 * u)} {f(my + 1.6 * u)} {f(sg * 1.6 * u)} {f(my + .4 * u)} 0 {f(my + .5 * u)}z" fill="url(#{gid})"/>'
+                         f'<path d="M{f(sg * .8 * u)} {f(my - .7 * u)}C{f(sg * 2 * u)} {f(my - 1.3 * u)} {f(sg * 3.4 * u)} {f(my - .7 * u)} {f(sg * 4.2 * u)} {f(my + .4 * u)}" '
+                         f'stroke="{hi}" stroke-width="{f(.3 * u)}" fill="none" opacity=".7"/>' for sg in (-1, 1))
+            return o
+
         def held(hr, hl, _u):
+            return long_beard() + held_pint(hr, hl)
+
+        def held_pint(hr, hl):
             if pose == "drink":
                 return f'<g transform="translate({f(hr[0] + 2)} {f(hr[1] + 4)}) rotate(-130)">{pint(beer, .7)}</g>'
             rot = 14 if pose == "toast" else 30
@@ -2069,8 +2104,8 @@ def stpatrick(dark: bool) -> str:
         buckles = "".join(f'<rect x="{f(sg * 4.6 * u - 1.4 * u)}" y="{f(-3 * u)}" width="{f(2.8 * u)}" height="{f(1.8 * u)}" fill="{gold_c}"/>' for sg in (-1, 1))
         laugh = ('' if pose == "drink" else
                  f'<path d="M{f(9 * u)} {f(-100 * u)}l4 -3M{f(10 * u)} {f(-94 * u)}l5 -1M{f(-9 * u)} {f(-100 * u)}l-4 -3M{f(-10 * u)} {f(-94 * u)}l-5 -1" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>')
-        sc = s * 118 / 96 * .82
-        return motion(f'<g transform="translate({x} {y}) scale({f(sc)})"><g transform="rotate({tilt})">'
+        sc = s * 118 / 96 * 1.15
+        return motion(f'<g transform="translate({x} {y}) scale({f(sc * 1.08)} {f(sc)})"><g transform="rotate({tilt})">'
                       f'<animateTransform attributeName="transform" type="rotate" values="{tilt - 5};{tilt + 5};{tilt - 5}" dur="{dur}s" repeatCount="indefinite"/>'
                       f'<ellipse cx="0" cy="1" rx="18" ry="3.4" fill="#000" opacity="0.22"/>{body}{buckles}{hat}{laugh}</g></g>')
 

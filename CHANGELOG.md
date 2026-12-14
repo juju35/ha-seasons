@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.3 - 2026-12-15
+
+### Fixes
+- St Patrick: the leprechauns are drawn larger and a little stockier, with full, soft beards reaching the chest — shaded from the cheek to the chin, a gently waved hem, fine flowing strands and a full moustache.
+
 ## 1.8.2 - 2026-12-15
 
 ### Fixes
