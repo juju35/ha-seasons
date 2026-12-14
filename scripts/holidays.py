@@ -185,10 +185,12 @@ def donkey(x, base, dark):
             f'<path d="M{X(-76)} {Y(-77)}l10 9M{X(-69)} {Y(-82)}C{X(-62)} {Y(-82)} {X(-56)} {Y(-88)} {X(-52)} {Y(-96)}M{X(-62)} {Y(-71)}l6-8" stroke="#5a2a14" stroke-width="2.2" fill="none"/><circle cx="{X(-66)}" cy="{Y(-78)}" r="1.6" fill="none" '
             f'stroke="#d8b04a" stroke-width="1"/><path d="M{X(-42)} {Y(-52)}q-10-6-18-30" stroke="#a8242c" stroke-width="3" fill="none"/>'
             f'<path d="M{X(-49)} {Y(-63)}q-3 0-3 4h6q0-4-3-4z" fill="#e2b84a"/><circle cx="{X(-49)}" cy="{Y(-58.4)}" r=".9" fill="#7a5a1a"/>')
-    ears = "".join(f'<g><path d="M{X(-52 + k * 6)} {Y(-95)}C{X(-58 + k * 6)} {Y(-108)} {X(-58 + k * 6)} {Y(-122)} {X(-53 + k * 6)} {Y(-130)}C{X(-48 + k * 6)} {Y(-122)} {X(-46 + k * 6)} {Y(-108)} '
-        f'{X(-48 + k * 6)} {Y(-95)}z" fill="{hide_d if k else hide}"/><path d="M{X(-51.4 + k * 6)} {Y(-98)}C{X(-55 + k * 6)} {Y(-108)} {X(-55 + k * 6)} {Y(-118)} {X(-53 + k * 6)} {Y(-124)}C{X(-50 + k * 6)} '
-        f'{Y(-116)} {X(-49 + k * 6)} {Y(-108)} {X(-50 + k * 6)} {Y(-98)}z" fill="{pale}" opacity=".8"/><path d="M{X(-56 + k * 6)} {Y(-124)}C{X(-55 + k * 6)} {Y(-127)} {X(-54 + k * 6)} {Y(-129)} '
-        f'{X(-53 + k * 6)} {Y(-130)}C{X(-51 + k * 6)} {Y(-127)} {X(-50 + k * 6)} {Y(-125)} {X(-50 + k * 6)} {Y(-123)}z" fill="{mane}"/>{sway(x - 51 + k * 6, base - 96, 6, 3.4 + k * .7, k)}</g>' for k in (1, 0))
+    # the ears rise from the poll behind the eye and lean back towards the tail, the far one more
+    ears = "".join(f'<g transform="rotate({24 + k * 12} {X(-50 + k * 2)} {Y(-95)})"><path d="M{X(-52 + k * 3)} {Y(-93)}C{X(-58 + k * 3)} '
+        f'{Y(-108)} {X(-58 + k * 3)} {Y(-122)} {X(-53 + k * 3)} {Y(-130)}C{X(-48 + k * 3)} {Y(-122)} {X(-46 + k * 3)} {Y(-108)} '
+        f'{X(-48 + k * 3)} {Y(-95)}L{X(-52 + k * 3)} {Y(-93)}z" fill="{hide_d if k else hide}"/><path d="M{X(-51.4 + k * 3)} {Y(-98)}C{X(-55 + k * 3)} {Y(-108)} {X(-55 + k * 3)} {Y(-118)} {X(-53 + k * 3)} {Y(-124)}C{X(-50 + k * 3)} '
+        f'{Y(-116)} {X(-49 + k * 3)} {Y(-108)} {X(-50 + k * 3)} {Y(-98)}z" fill="{pale}" opacity=".8"/><path d="M{X(-56 + k * 3)} {Y(-124)}C{X(-55 + k * 3)} {Y(-127)} {X(-54 + k * 3)} {Y(-129)} '
+        f'{X(-53 + k * 3)} {Y(-130)}C{X(-51 + k * 3)} {Y(-127)} {X(-50 + k * 3)} {Y(-125)} {X(-50 + k * 3)} {Y(-123)}z" fill="{mane}"/>{sway(x - 51 + k * 3, base - 96, 6, 3.4 + k * .7, k)}</g>' for k in (1, 0))
     o += motion(f'<g>{sway(x - 30, base - 62, 3.5, 4.2)}{head}{ears}</g>')
     return o
 

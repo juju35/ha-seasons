@@ -2535,23 +2535,35 @@ def halloween(dark: bool) -> str:
         h = 60
         u = h / 100
 
+        def X(v):
+            return F(x + v * u)
+
+        def Y(v):
+            return F(foot + v * u)
+
         def cape(hr, hl, _u):
-            return (f'<path d="M{F(x - 9 * u)} {F(foot - 72 * u)}C{F(x - 18 * u)} {F(foot - 50 * u)} {F(x - 17 * u)} {F(foot - 18 * u)} {F(x - 14 * u)} {F(foot - 4 * u)}'
-                    f'H{F(x + 14 * u)}C{F(x + 17 * u)} {F(foot - 18 * u)} {F(x + 18 * u)} {F(foot - 50 * u)} {F(x + 9 * u)} {F(foot - 72 * u)}z" fill="#a0202a"/>'
-                    f'<path d="M{F(x - 9 * u)} {F(foot - 72 * u)}C{F(x - 19 * u)} {F(foot - 50 * u)} {F(x - 18 * u)} {F(foot - 18 * u)} {F(x - 15 * u)} '
-                    f'{F(foot - 3 * u)}l{F(2 * u)} 0C{F(x - 15 * u)} {F(foot - 20 * u)} {F(x - 15 * u)} {F(foot - 50 * u)} {F(x - 7 * u)} {F(foot - 72 * u)}z" fill="#141018"/>')
+            # a wide cape spread behind the body: black outside, red satin lining between its edges
+            return (f'<path d="M{X(-9)} {Y(-72)}C{X(-20)} {Y(-56)} {X(-28)} {Y(-24)} {X(-27)} {Y(-3)}Q{X(-20)} {Y(-7)} {X(-14)} {Y(-3)}'
+                    f'H{X(14)}Q{X(20)} {Y(-7)} {X(27)} {Y(-3)}C{X(28)} {Y(-24)} {X(20)} {Y(-56)} {X(9)} {Y(-72)}z" fill="#141018"/>'
+                    f'<path d="M{X(-8)} {Y(-70)}C{X(-17)} {Y(-54)} {X(-23)} {Y(-26)} {X(-23)} {Y(-6)}Q{X(-18)} {Y(-9)} {X(-14)} {Y(-5)}'
+                    f'H{X(14)}Q{X(18)} {Y(-9)} {X(23)} {Y(-6)}C{X(23)} {Y(-26)} {X(17)} {Y(-54)} {X(8)} {Y(-70)}z" fill="#a0202a"/>'
+                    f'<path d="M{X(-18)} {Y(-40)}Q{X(-20)} {Y(-20)} {X(-19)} {Y(-7)}M{X(18)} {Y(-40)}Q{X(20)} {Y(-20)} {X(19)} {Y(-7)}" stroke="#d04050" stroke-width="{F(.8 * u)}" fill="none" opacity=".7"/>')
 
         def bag(hr, hl, _u):
-            return f'<g transform="translate({F(hl[0])} {F(hl[1] + 2)}) scale(1.3)">{bucket(0, 14, "bag", 4)}</g>'
-        o = PE.figure(x, foot, h, "#f2eee6", "#1a1a24", kid_skins[4], "#141018", kind="child", pose=("down", "forward"), hair_style="short", shoes="#0a080c",
-                      collar="#f2eee6", dark=dark, hold_back=cape, hold=bag, cast=False)
+            return f'<g transform="translate({F(hl[0])} {F(hl[1] + 2)})">{bucket(0, 14, "bag", 4)}</g>'
+        o = PE.figure(x, foot, h, "#1a1a24", "#1a1a24", "#ece4dc", "#141018", kind="child", pose=("down", "forward"), hair_style="short", shoes="#0a080c",
+                      dark=dark, hold_back=cape, hold=bag, cast=False)
         hy = foot - 85 * u
-        o += (f'<path d="M{F(x - 8 * u)} {F(foot - 72 * u)}L{F(x - 13 * u)} {F(hy - 1 * u)}L{F(x - 5 * u)} {F(foot - 76 * u)}zM{F(x + 8 * u)} {F(foot - 72 * u)}L{F(x + 13 * u)} {F(hy - 1 * u)}L{F(x + 5 * u)} {F(foot - 76 * u)}z" fill="#141018"/>'
-              f'<path d="M{F(x - 7.4 * u)} {F(foot - 73 * u)}L{F(x - 11 * u)} {F(hy + 1 * u)}L{F(x - 5.4 * u)} '
-              f'{F(foot - 76 * u)}zM{F(x + 7.4 * u)} {F(foot - 73 * u)}L{F(x + 11 * u)} {F(hy + 1 * u)}L{F(x + 5.4 * u)} {F(foot - 76 * u)}z" fill="#a0202a"/>'
-              f'<path d="M{F(x - 3 * u)} {F(foot - 74 * u)}V{F(foot - 50 * u)}h{F(6 * u)}V{F(foot - 74 * u)}z" fill="#8a1a2a" opacity=".85"/><circle cx="{F(x)}" cy="{F(foot - 62 * u)}" r="{F(1.6 * u)}" fill="#e0bc4a"/>'
-              f'<path d="M{F(x - 1.6 * u)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}zM{F(x + .6 * u)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}z" fill="#fff"/>'
-              f'<path d="M{F(x - 7 * u)} {F(hy - 4 * u)}Q{F(x)} {F(hy - 8 * u)} {F(x + 7 * u)} {F(hy - 4 * u)}L{F(x)} {F(hy - 1.4 * u)}z" fill="#141018"/>')
+        # red waistcoat with gold buttons over a white shirt and jabot, a tall pointed collar, a widow's peak and fangs
+        o += (f'<path d="M{X(-5.6)} {Y(-70)}L{X(-6.4)} {Y(-52)}Q{X(0)} {Y(-49)} {X(6.4)} {Y(-52)}L{X(5.6)} {Y(-70)}z" fill="#b0222e"/>'
+              f'<path d="M{X(-5.6)} {Y(-70)}L{X(-6.4)} {Y(-52)}Q{X(-3)} {Y(-50.6)} {X(-1)} {Y(-50.4)}V{Y(-70)}z" fill="#ffffff" opacity=".12"/>'
+              f'<path d="M{X(-3)} {Y(-71)}L{X(0)} {Y(-60)}L{X(3)} {Y(-71)}z" fill="#f2eee6"/>'
+              f'<path d="M{X(0)} {Y(-70)}l{F(-2.2 * u)} {F(4 * u)} {F(2.2 * u)} {F(1.4 * u)} {F(2.2 * u)} {F(-1.4 * u)}z" fill="#ffffff"/>'
+              + "".join(f'<circle cx="{X(0)}" cy="{Y(v)}" r="{F(.7 * u)}" fill="#e0bc4a"/>' for v in (-58, -55))
+              + f'<path d="M{X(-7)} {Y(-71)}L{X(-14)} {F(hy - 3 * u)}L{X(-5)} {Y(-76)}zM{X(7)} {Y(-71)}L{X(14)} {F(hy - 3 * u)}L{X(5)} {Y(-76)}z" fill="#141018"/>'
+              f'<path d="M{X(-6.6)} {Y(-72)}L{X(-12)} {F(hy - 1 * u)}L{X(-5.4)} {Y(-75.6)}zM{X(6.6)} {Y(-72)}L{X(12)} {F(hy - 1 * u)}L{X(5.4)} {Y(-75.6)}z" fill="#a0202a"/>'
+              f'<path d="M{X(-1.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}zM{X(.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}z" fill="#fff"/>'
+              f'<path d="M{X(-7)} {F(hy - 4 * u)}Q{X(0)} {F(hy - 8 * u)} {X(7)} {F(hy - 4 * u)}L{X(0)} {F(hy - 1 * u)}z" fill="#141018"/>')
         return o
 
     def pumpkin_kid(x, foot):
