@@ -117,7 +117,7 @@ THEMES = {
         "light": surfaces(["#fde3ec", "#fdf0e4", "#fbe9d8"], "#c0306a", "#2a1c24", "#64505a", "#fbf3f5", border="#f0dfe4"),
         "dark": surfaces(["#140f2a", "#1f1838", "#2a2042"], "#ff8fb4", "#f6f0fa", "#b8aec8", None, "rgba(28, 22, 48, 0.92)"),
     },
-    # Holidays of Spook's set (festivals.py), each switched on in the blueprint
+    # Optional holidays (festivals.py), each switched on in the blueprint
     "Seasons Lunar New Year": {
         "scene": festivals.SCENES["lunar-new-year"],
         "light": surfaces(["#f6e9d6", "#f3d6b8", "#eec29c"], "#0f6b4a", "#2a1c16", "#5e4c40", "#f8f2ea", border="#eadfce"),

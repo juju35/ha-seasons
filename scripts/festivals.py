@@ -1,4 +1,4 @@
-"""Scenery of the holiday themes taken from Spook's set: Lunar New Year, Diwali, Ramadan and Eid,
+"""Scenery of the optional holiday themes: Lunar New Year, Diwali, Ramadan and Eid,
 Hanukkah, King's Day (Koningsdag), Pride and Wedding.
 
 Built on the helpers of scenery.py (clouds, trees, stars, layers): every moving part is wrapped in
