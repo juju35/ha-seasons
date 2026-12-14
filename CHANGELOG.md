@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.1 - 2026-12-14
+
+### Fixes
+- Every character of every theme is now drawn in the same detailed style (shaded face, hair, hands, clothes with folds and highlights): Halloween children, St Patrick leprechauns, winter skiers, sledgers and climbing child, wedding couple and guests, festival crowds and Saint Nicholas children. Santa (Christmas) and the flying witch keep their own drawings.
+- Fathers Day: the fishing rod is held in both hands and its line falls to the float.
+- Day Of The Dead: the copal smoke rises straight from a footed burner instead of a stray curl.
+- Holi: the bonfire flames flicker in place instead of drifting sideways.
+
 ## 1.8.0 - 2026-12-14
 
 ### Features

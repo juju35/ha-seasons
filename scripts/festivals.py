@@ -118,95 +118,36 @@ HAIRS = ["#1a1410", "#3a2416", "#6a3a1a", "#b0702a", "#d8b060", "#2a2a2a", "#8a8
 
 def person(x, foot, h, top, legs, skin, hair, arm="down", dress=False, flag=None, hair_style="short",
            shoes="#2a2220", accent=None, facing=0, hold=None):
-    """A standing figure, shaded from the left: head with eyes, ears, hair; collar; sleeves with
-    hands; trousers with a centre crease or a skirt; shoes. `arm`: down / up / wave / both."""
+    """A standing figure, drawn by people.figure() (real proportions, shaded clothes, a detailed
+    face): `h` is the height of the old figures, `arm` down / up / wave / both, `dress` a skirt,
+    `flag` the colors of a little flag in the raised hand, `hold(hx, hy, s)` what that hand holds,
+    `accent` a collar (or the cap's color with hair_style "cap")."""
+    import people  # noqa: PLC0415 — people.py builds on this module
+
+    pose = {"down": ("down", "down"), "up": ("up", "down"), "wave": ("wave", "down"), "both": ("up", "up")}.get(arm, ("down", "down"))
+    hat, style = (("cap", "short") if hair_style == "cap" else (None, hair_style))
     s = h / 60
-    hy = foot - 52 * s
-    o = []
-    # legs / skirt
-    if dress:
-        o.append(f'<path d="M{F(x - 6 * s)} {F(foot - 38 * s)}h{F(12 * s)}l{F(7 * s)} {F(33 * s)}q{F(-13 * s)} {F(3 * s)} {F(-26 * s)} 0z" fill="{top}"/>')
-        o.append(f'<path d="M{F(x - 3 * s)} {F(foot - 38 * s)}l{F(-5 * s)} {F(34 * s)}M{F(x + 3 * s)} {F(foot - 38 * s)}l{F(2 * s)} {F(34 * s)}" stroke="#000" stroke-width="{F(.6 * s)}" opacity=".15"/>')
-        o.append(f'<path d="M{F(x - 3.2 * s)} {F(foot - 6 * s)}v{F(5 * s)}M{F(x + 3.2 * s)} {F(foot - 6 * s)}v{F(5 * s)}" stroke="{skin}" stroke-width="{F(2.2 * s)}"/>')
-    else:
-        o.append(f'<path d="M{F(x - 5 * s)} {F(foot - 23 * s)}l{F(-.6 * s)} {F(22 * s)}h{F(4.6 * s)}l{F(1 * s)} {F(-16 * s)}l{F(1 * s)} {F(16 * s)}h{F(4.6 * s)}l{F(-.6 * s)} {F(-22 * s)}z" fill="{legs}"/>')
-        o.append(f'<path d="M{F(x - 3.3 * s)} {F(foot - 18 * s)}v{F(16 * s)}M{F(x + 3.3 * s)} {F(foot - 18 * s)}v{F(16 * s)}" stroke="#000" stroke-width="{F(.5 * s)}" opacity=".2"/>')
-    o.append(f'<path d="M{F(x - 6.4 * s)} {F(foot - 1.5 * s)}h{F(5.4 * s)}v{F(1.5 * s)}h{F(-6.4 * s)}zM{F(x + 1 * s)} {F(foot - 1.5 * s)}h{F(5.4 * s)}l{F(1 * s)} {F(1.5 * s)}h{F(-6.4 * s)}z" fill="{shoes}"/>')
-    # torso
-    if not dress:
-        o.append(f'<path d="M{F(x - 7.5 * s)} {F(foot - 40 * s)}q{F(7.5 * s)} {F(-3 * s)} {F(15 * s)} 0l{F(.6 * s)} {F(18 * s)}h{F(-16.2 * s)}z" fill="{top}"/>')
-    else:
-        o.append(f'<path d="M{F(x - 6.5 * s)} {F(foot - 40 * s)}q{F(6.5 * s)} {F(-3 * s)} {F(13 * s)} 0l{F(-.5 * s)} {F(4 * s)}h{F(-12 * s)}z" fill="{top}"/>')
-    o.append(f'<path d="M{F(x - 7.5 * s)} {F(foot - 40 * s)}l{F(-.6 * s)} {F(18 * s)}h{F(4 * s)}q{F(-1 * s)} {F(-9 * s)} {F(.6 * s)} {F(-18.6 * s)}z" fill="#000" opacity=".13"/>')
-    if accent:
-        o.append(f'<path d="M{F(x - 2.6 * s)} {F(foot - 41 * s)}l{F(2.6 * s)} {F(5 * s)}l{F(2.6 * s)} {F(-5 * s)}" fill="{accent}"/>')
-    else:
-        o.append(f'<path d="M{F(x - 2.6 * s)} {F(foot - 41.5 * s)}q{F(2.6 * s)} {F(3 * s)} {F(5.2 * s)} 0" stroke="#000" stroke-width="{F(.6 * s)}" fill="none" opacity=".25"/>')
-    # arms + hands
-    sh_l, sh_r = (x - 7 * s, foot - 38.5 * s), (x + 7 * s, foot - 38.5 * s)
 
-    def arm_to(sx, sy, ex, ey):
-        o.append(f'<path d="M{F(sx)} {F(sy)}L{F(ex)} {F(ey)}" stroke="{top}" stroke-width="{F(3.6 * s)}" stroke-linecap="round"/>')
-        o.append(f'<circle cx="{F(ex)}" cy="{F(ey)}" r="{F(1.8 * s)}" fill="{skin}"/>')
+    def held(hr, hl, u):
+        out = ""
+        if flag:
+            fx, fy = hr
+            out += f'<path d="M{F(fx)} {F(fy + 3 * s)}v{F(-17 * s)}" stroke="#7a6a5a" stroke-width="{F(.9 * s)}"/>'
+            band = 9 * s / len(flag)
+            out += "".join(f'<rect x="{F(fx)}" y="{F(fy - 14 * s + i_ * band)}" width="{F(13 * s)}" height="{F(band + .3)}" fill="{c}"/>' for i_, c in enumerate(flag))
+        if hold:
+            out += hold(hr[0], hr[1], s)
+        return out
 
-    hand_r = None
-    if arm in ("up", "both"):
-        hand_r = (x + 12 * s, foot - 54 * s)
-        arm_to(*sh_r, *hand_r)
-    elif arm == "wave":
-        hand_r = (x + 15 * s, foot - 47 * s)
-        arm_to(*sh_r, *hand_r)
-    else:
-        arm_to(*sh_r, x + 9.5 * s, foot - 22 * s)
-    if arm == "both":
-        arm_to(*sh_l, x - 12 * s, foot - 54 * s)
-    else:
-        arm_to(*sh_l, x - 9.5 * s, foot - 22 * s)
-    if flag and hand_r:
-        fx, fy = hand_r
-        o.append(f'<path d="M{F(fx)} {F(fy + 3 * s)}v{F(-17 * s)}" stroke="#7a6a5a" stroke-width="{F(.9 * s)}"/>')
-        band = 9 * s / len(flag)
-        for i, c in enumerate(flag):
-            o.append(f'<rect x="{F(fx)}" y="{F(fy - 14 * s + i * band)}" width="{F(13 * s)}" height="{F(band + .3)}" fill="{c}"/>')
-    if hold and hand_r:
-        o.append(hold(*hand_r, s))
-    # neck, head, ears, face, hair
-    o.append(f'<rect x="{F(x - 1.6 * s)}" y="{F(hy + 4.5 * s)}" width="{F(3.2 * s)}" height="{F(4.5 * s)}" fill="{skin}"/>')
-    o.append(f'<path d="M{F(x - 1.6 * s)} {F(hy + 6 * s)}h{F(3.2 * s)}" stroke="#000" stroke-width="{F(1.2 * s)}" opacity=".12"/>')
-    o.append(f'<ellipse cx="{F(x - 5 * s)}" cy="{F(hy + .6 * s)}" rx="{F(1 * s)}" ry="{F(1.5 * s)}" fill="{skin}"/><ellipse cx="{F(x + 5 * s)}" cy="{F(hy + .6 * s)}" rx="{F(1 * s)}" ry="{F(1.5 * s)}" fill="{skin}"/>')
-    o.append(f'<ellipse cx="{F(x)}" cy="{F(hy)}" rx="{F(5 * s)}" ry="{F(6 * s)}" fill="{skin}"/>')
-    o.append(f'<path d="M{F(x - 5 * s)} {F(hy)}q0 {F(6 * s)} {F(5 * s)} {F(6 * s)}q{F(-3.4 * s)} {F(-1.6 * s)} {F(-5 * s)} {F(-6 * s)}z" fill="#000" opacity=".1"/>')
-    if facing == 0:
-        o.append(f'<circle cx="{F(x - 1.9 * s)}" cy="{F(hy + .4 * s)}" r="{F(.62 * s)}" fill="#2a1a14"/><circle cx="{F(x + 1.9 * s)}" cy="{F(hy + .4 * s)}" r="{F(.62 * s)}" fill="#2a1a14"/>')
-        o.append(f'<path d="M{F(x - 1.4 * s)} {F(hy + 3.2 * s)}q{F(1.4 * s)} {F(1 * s)} {F(2.8 * s)} 0" stroke="#8a3a2a" stroke-width="{F(.5 * s)}" fill="none"/>')
-        o.append(f'<ellipse cx="{F(x - 3 * s)}" cy="{F(hy + 2 * s)}" rx="{F(1 * s)}" ry="{F(.6 * s)}" fill="#e06a5a" opacity=".25"/>')
-    if hair_style == "long":
-        o.append(f'<path d="M{F(x - 5.6 * s)} {F(hy + 1 * s)}q0-{F(8.6 * s)} {F(5.6 * s)}-{F(8.6 * s)}t{F(5.6 * s)} {F(8 * s)}l{F(.8 * s)} {F(9 * s)}q{F(-2 * s)} {F(1 * s)} {F(-2.6 * s)} {F(-1 * s)}'
-                 f'l{F(-.4 * s)} {F(-7 * s)}q{F(-3 * s)} {F(-3 * s)} {F(-7 * s)} {F(-2 * s)}'
-                 f'l{F(-.6 * s)} {F(9 * s)}q{F(-1.6 * s)} {F(1 * s)} {F(-2.6 * s)} {F(.6 * s)}z"'
-            f' fill="{hair}"/>')
-    elif hair_style == "bun":
-        o.append(f'<circle cx="{F(x)}" cy="{F(hy - 7 * s)}" r="{F(2.6 * s)}" fill="{hair}"/>')
-        o.append(f'<path d="M{F(x - 5.4 * s)} {F(hy + .5 * s)}q0-{F(8 * s)} {F(5.4 * s)}-{F(8 * s)}t{F(5.4 * s)} {F(7 * s)}q{F(-4 * s)} {F(-4 * s)} {F(-10.8 * s)} {F(1 * s)}z" fill="{hair}"/>')
-    elif hair_style == "cap":
-        o.append(f'<path d="M{F(x - 5.6 * s)} {F(hy - 1 * s)}q0-{F(7 * s)} {F(5.6 * s)}-{F(7 * s)}t{F(5.6 * s)} {F(7 * s)}h{F(3 * s)}v{F(1.2 * s)}h{F(-14.2 * s)}z" fill="{accent or hair}"/>')
-    else:
-        o.append(f'<path d="M{F(x - 5.4 * s)} {F(hy + 1 * s)}q0-{F(8 * s)} {F(5.4 * s)}-{F(8 * s)}t{F(5.4 * s)} {F(7 * s)}q{F(-5 * s)} {F(-4.4 * s)} {F(-10.8 * s)} {F(1 * s)}z" fill="{hair}"/>')
-    o.append(f'<path d="M{F(x - 3 * s)} {F(hy - 6 * s)}q{F(2 * s)} {F(-1.4 * s)} {F(4 * s)} {F(-.6 * s)}" stroke="#fff" stroke-width="{F(.6 * s)}" fill="none" opacity=".25"/>')
-    return "".join(o)
+    return people.figure(x, foot, h * .97, top, legs, skin, hair, pose=pose, dress=-14 if dress else None, hair_style=style, shoes=shoes,
+                         collar=accent if accent and hat is None else None, hat=hat, hat_color=accent, cast=False, hold=held)
 
 
 def back_person(x, foot, h, top, hair, skin, hat=None):
-    """A spectator seen from behind (head and shoulders), for crowds in the foreground."""
-    s = h / 30
-    o = (f'<path d="M{F(x - 11 * s)} {F(foot)}q0-{F(16 * s)} {F(11 * s)}-{F(17 * s)}q{F(11 * s)} {F(1 * s)} {F(11 * s)} {F(17 * s)}z" fill="{top}"/>'
-         f'<path d="M{F(x - 11 * s)} {F(foot)}q0-{F(16 * s)} {F(11 * s)}-{F(17 * s)}q{F(-6 * s)} {F(4 * s)} {F(-7 * s)} {F(17 * s)}z" fill="#000" opacity=".15"/>'
-         f'<rect x="{F(x - 2 * s)}" y="{F(foot - 20 * s)}" width="{F(4 * s)}" height="{F(4 * s)}" fill="{skin}"/>'
-         f'<ellipse cx="{F(x)}" cy="{F(foot - 24 * s)}" rx="{F(5.6 * s)}" ry="{F(6.4 * s)}" fill="{hair}"/>'
-         f'<path d="M{F(x - 3 * s)} {F(foot - 29 * s)}q{F(3 * s)} {F(-2 * s)} {F(5 * s)} {F(.5 * s)}" stroke="#fff" stroke-width="{F(.7 * s)}" fill="none" opacity=".2"/>')
-    if hat:
-        o += f'<path d="M{F(x - 6 * s)} {F(foot - 26 * s)}q{F(6 * s)} {F(-11 * s)} {F(12 * s)} 0z" fill="{hat}"/>'
-    return o
+    """A spectator seen from behind (head and shoulders), drawn by people.back_person()."""
+    import people  # noqa: PLC0415
+
+    return people.back_person(x, foot, h, top, hair, skin, hat)
 
 
 def brick_texture(x, y, w, h, color, op=.25, bw=9, bh=4, seed=0):
@@ -1557,36 +1498,33 @@ def arch(cx, base, dark):
 
 
 def couple(cx, base, dark):
-    skin_b, skin_g = SKINS[0], SKINS[2]
-    o = ""
-    bx = cx - 16
-    # bride: long veil, fitted bodice, full lace skirt with a train, bouquet
-    o += f'<path d="M{bx - 2} {base - 72}q-20 34-30 72h26q-2-40 6-66z" fill="#fff" opacity=".55"/>'
-    o += f'<path d="M{bx - 7} {base - 48}h14q6 22 22 48h-58q14-24 22-48z" fill="#fdfcf8"/>'
-    o += f'<path d="M{bx - 7} {base - 48}q-12 30-22 48h10q6-26 12-48z" fill="#000" opacity=".06"/>'
-    o += "".join(f'<path d="M{F(bx - 22 + k * 6)} {base - 2}q3 -4 6 0" stroke="#e8e2d6" stroke-width=".8" fill="none"/>' for k in range(8))
-    o += "".join(f'<path d="M{F(bx - 4 + k * 3)} {base - 46}q{F((k - 1) * 4)} 20 {F((k - 1) * 9)} 44" stroke="#ece6da" stroke-width=".6" fill="none"/>' for k in range(4))
-    o += f'<path d="M{bx - 6} {base - 64}q6-3 12 0l1 16h-14z" fill="#fdfcf8"/><path d="M{bx - 6} {base - 50}h12" stroke="#e0d0b0" stroke-width="1.6"/>'
-    o += f'<path d="M{bx - 6} {base - 62}l-4 14" stroke="{skin_b}" stroke-width="2.8" stroke-linecap="round"/><path d="M{bx + 6} {base - 62}l6 12" stroke="{skin_b}" stroke-width="2.8" stroke-linecap="round"/>'
-    o += f'<rect x="{bx - 1.5}" y="{base - 68}" width="3" height="4" fill="{skin_b}"/><ellipse cx="{bx}" cy="{base - 72}" rx="5" ry="6" fill="{skin_b}"/>'
-    o += f'<circle cx="{bx - 1.8}" cy="{base - 71.6}" r=".6" fill="#2a1a14"/><circle cx="{bx + 1.8}" cy="{base - 71.6}" r=".6" fill="#2a1a14"/><path d="M{bx - 1.4} {base - 69}q1.4 1 2.8 0" stroke="#a83a3a" stroke-width=".6" fill="none"/>'
-    o += f'<path d="M{bx - 5.6} {base - 71}q0-9 5.6-9t5.6 8q0 6 2 10q-4 2-6-2q-1-6-1.6-8q-3 0-5.6 1z" fill="#6a3a1a"/><circle cx="{bx + 4}" cy="{base - 78}" r="2.6" fill="#6a3a1a"/>'
-    o += f'<path d="M{bx - 4} {base - 79}q4-3 8 0" stroke="#fff" stroke-width="1.6" fill="none"/>'
-    for dx, dy, c in [(12, -50, "#f2b8c6"), (16, -48, "#fff"), (9, -47, "#f6d8a8"), (13, -45, "#e8a0b4"), (17, -52, "#fff")]:
-        o += rose(bx + dx, base + dy, .7, c, "#c88a98")
-    o += f'<path d="M{bx + 13} {base - 43}l-1 10M{bx + 14} {base - 43}l2 9" stroke="#3f6e38" stroke-width="1.2"/><path d="M{bx + 10} {base - 44}q4 8 10 0" stroke="#fff" stroke-width="1" fill="none"/>'
-    # groom: dark suit with lapels, white shirt, bow tie, boutonniere, polished shoes
-    gx = cx + 16
-    suit = "#2a2e3a" if not dark else "#1a1d26"
-    o += person(gx, base, 68, suit, suit, skin_g, HAIRS[0], shoes="#0a0a0a")
-    s = 68 / 60
-    o += f'<path d="M{F(gx - 3)} {F(base - 45.5 * s)}l3 {F(12 * s)} 3-{F(12 * s)}z" fill="#fff"/><path d="M{F(gx - 3)} {F(base - 45 * s)}l-2 {F(10 * s)}l5-{F(4 * s)}zM{F(gx + 3)} {F(base - 45 * s)}l2 {F(10 * s)}l-5-{F(4 * s)}z" fill="#3a3f4e"/>'
-    o += f'<path d="M{F(gx - 3)} {F(base - 44.6 * s)}l3 1.4 3-1.4v3l-3-1.4-3 1.4z" fill="#111"/><circle cx="{F(gx - 5)}" cy="{F(base - 40 * s)}" r="1.6" fill="#f2b8c6"/>'
-    o += "".join(f'<circle cx="{F(gx)}" cy="{F(base - (36 - k * 4) * s)}" r=".6" fill="#111"/>' for k in range(3))
-    # holding hands
-    o += f'<path d="M{F(gx - 7 * s)} {F(base - 38 * s)}Q{F(gx - 14)} {F(base - 30)} {F(bx + 9)} {F(base - 50)}" stroke="{suit}" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
-    return o
+    """The bride and groom under the arch, holding hands, drawn by people.figure(): the bride in a
+    long white gown with a veil and a bouquet of roses, the groom in a dark suit, white shirt, bow
+    tie and a boutonniere."""
+    import people  # noqa: PLC0415
 
+    skin_b, skin_g = SKINS[0], SKINS[2]
+    bx, gx, h = cx - 14, cx + 14, 80
+
+    def veil(hr, hl, u):
+        return (f'<path d="M{F(bx - 3 * u)} {F(base - 99 * u)}C{F(bx - 14 * u)} {F(base - 80 * u)} {F(bx - 22 * u)} {F(base - 30 * u)} {F(bx - 30 * u)} {F(base)}'
+                f'H{F(bx + 6 * u)}C{F(bx + 4 * u)} {F(base - 40 * u)} {F(bx + 6 * u)} {F(base - 80 * u)} {F(bx + 4 * u)} {F(base - 99 * u)}z" fill="#ffffff" opacity=".5"/>'
+                + "".join(f'<path d="M{F(bx - k * 3 * u)} {F(base - 95 * u)}Q{F(bx - k * 6 * u)} {F(base - 50 * u)} {F(bx - k * 8 * u - 6 * u)} {F(base)}" stroke="#fff" stroke-width="{F(.4 * u)}" fill="none" opacity=".7"/>' for k in range(1, 4)))
+
+    def bouquet(hr, hl, u):
+        o = ""
+        for dx, dy, c in [(-2, -3, "#f2b8c6"), (2, -4, "#fff"), (-4, 0, "#f6d8a8"), (1, 0, "#e8a0b4"), (4, -1, "#fff")]:
+            o += rose(hl[0] + dx * u, hl[1] + dy * u, .6, c, "#c88a98")
+        return o + f'<path d="M{F(hl[0])} {F(hl[1] + 2 * u)}l-1 {F(8 * u)}M{F(hl[0] + 1)} {F(hl[1] + 2 * u)}l2 {F(7 * u)}" stroke="#3f6e38" stroke-width="1"/>'
+
+    o = people.figure(bx, base, h, "#fbfaf6", "#fbfaf6", skin_b, "#6a3a1a", pose=((4, -52), (-8, -56)), dress=0, hair_style="bun", hat="wreath",
+                      shoes="#e8e2d6", sleeves="bare", cast=False, hold_back=veil, hold=bouquet)
+    suit = "#2a2e3a" if not dark else "#1a1d26"
+    tie = lambda hr, hl, u: (f'<path d="M{F(gx - 2 * u)} {F(base - 80.6 * u)}l{F(2 * u)} {F(1 * u)} {F(2 * u)} {F(-1 * u)}v{F(2.2 * u)}l{F(-2 * u)} {F(-1 * u)} {F(-2 * u)} {F(1 * u)}z" fill="#111"/>'  # noqa: E731
+                             f'<circle cx="{F(gx - 6 * u)}" cy="{F(base - 73 * u)}" r="{F(1.4 * u)}" fill="#f2b8c6"/><path d="M{F(gx - 6 * u)} {F(base - 71.6 * u)}l{F(-.6 * u)} {F(2 * u)}" stroke="#3f6e38" stroke-width="{F(.5 * u)}"/>')
+    o += people.figure(gx, base, h * 1.04, suit, suit, skin_g, HAIRS[0], pose=((-6, -56), (4, -52)), coat=-40, collar="#fbfaf6", shoes="#0a0a0a",
+                       cast=False, hold=tie)
+    return o
 
 def chair_back(x, y, sc, col):
     """A chiavari chair seen from behind: frame, top rails and three spindles, in one path."""
@@ -1662,8 +1600,7 @@ def wedding(dark):
     o += "".join(f'<path d="M{F(560 + r.uniform(-1, 1) * (10 + (y - 336) * .32))} {F(y)}l2.4 -1" stroke="{r.choice(["#f2a8b8", "#ffffff", "#e88aa4"])}" stroke-width="2" stroke-linecap="round"/>' for y in [r.uniform(340, 478) for _ in range(70)])
     o += arch(560, 338, dark)
     # officiant behind, couple under the arch
-    o += person(560, 330, 54, "#5a5a6a", "#4a4a5a", SKINS[3], HAIRS[6], hair_style="short",
-                hold=None)
+    o += person(560, 326, 62, "#5a5a6a", "#4a4a5a", SKINS[3], HAIRS[6], hair_style="short", accent="#f2f0ea")
     o += couple(560, 340, dark)
     o += guests(dark)
     # flower urns by day, lanterns with candles at night along the aisle
