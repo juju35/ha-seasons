@@ -6,7 +6,10 @@ blueprint:
     (31 December – 1 January), Christmas (1 – 30 December), Easter (Holy Saturday to Easter
     Monday), Halloween (24 – 31 October), St Patrick's Day (17 March) and Valentine's Day
     (14 February). Optional holidays, off until you switch them on: wedding anniversaries,
-    Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month. Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
+    Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month, and calendar
+    holidays: Saint Nicholas, Saint Lucy, Epiphany, Candlemas, Carnival, May Day, Mother's Day, Father's Day,
+    the Fête de la Musique, Bastille Day, back to school, Oktoberfest, Thanksgiving, the Day of the Dead and
+    Holi. Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
     new or edited automation applies right away).
 
 
@@ -136,6 +139,105 @@ blueprint:
           default: false
           selector:
             boolean:
+    calendar_section:
+      name: Calendar holidays
+      icon: mdi:calendar-heart
+      description: >-
+        Holidays of the year, off by default. A one-day holiday takes precedence over the season and
+        over the longer periods (Christmas, Ramadan, Pride month).
+      input:
+        saint_nicholas:
+          name: Saint Nicholas' Day (6 December)
+          default: false
+          selector:
+            boolean:
+        saint_lucy:
+          name: Saint Lucy's Day (13 December)
+          default: false
+          selector:
+            boolean:
+        epiphany:
+          name: Epiphany, the galette des rois (6 January)
+          default: false
+          selector:
+            boolean:
+        candlemas:
+          name: Candlemas, crêpes day (2 February)
+          default: false
+          selector:
+            boolean:
+        carnival:
+          name: Carnival (Mardi Gras, 47 days before Easter)
+          default: false
+          selector:
+            boolean:
+        may_day:
+          name: May Day, lily of the valley (1 May)
+          default: false
+          selector:
+            boolean:
+        mothers_day:
+          name: Mother's Day
+          default: "off"
+          selector:
+            select:
+              options:
+                - label: "Off"
+                  value: "off"
+                - label: "France: last Sunday of May (first Sunday of June on Whit Sunday)"
+                  value: france
+                - label: "Second Sunday of May (United States, Canada, Germany, Belgium, Italy…)"
+                  value: second_sunday_may
+                - label: "Mothering Sunday: fourth Sunday of Lent (United Kingdom, Ireland)"
+                  value: mothering_sunday
+        fathers_day:
+          name: Father's Day
+          default: "off"
+          selector:
+            select:
+              options:
+                - label: "Off"
+                  value: "off"
+                - label: "Third Sunday of June (France, United States, United Kingdom, Canada…)"
+                  value: third_sunday_june
+                - label: "Saint Joseph, 19 March (Italy, Spain, Portugal)"
+                  value: saint_joseph
+        music_day:
+          name: Fête de la Musique (21 June)
+          default: false
+          selector:
+            boolean:
+        bastille_day:
+          name: Bastille Day (14 July)
+          default: false
+          selector:
+            boolean:
+        back_to_school:
+          name: Back to school
+          description: The first day of school, as MM-DD (for example 09-01). Leave empty to never use it.
+          default: ""
+          selector:
+            text:
+        oktoberfest:
+          name: Oktoberfest (Munich dates, mid-September to the first Sunday of October)
+          default: false
+          selector:
+            boolean:
+        thanksgiving:
+          name: Thanksgiving (fourth Thursday of November)
+          default: false
+          selector:
+            boolean:
+        day_of_the_dead:
+          name: Day of the Dead (1 – 2 November)
+          default: false
+          selector:
+            boolean:
+        holi:
+          name: Holi (Holika Dahan and the festival of colours)
+          default: false
+          selector:
+            boolean:
     display_section:
       name: Display
       icon: mdi:palette
@@ -176,12 +278,28 @@ variables:
   use_hanukkah: !input hanukkah
   use_kings_day: !input kings_day
   use_pride: !input pride
+  use_saint_nicholas: !input saint_nicholas
+  use_saint_lucy: !input saint_lucy
+  use_epiphany: !input epiphany
+  use_candlemas: !input candlemas
+  use_carnival: !input carnival
+  use_may_day: !input may_day
+  mothers_day: !input mothers_day
+  fathers_day: !input fathers_day
+  use_music_day: !input music_day
+  use_bastille_day: !input bastille_day
+  back_to_school: !input back_to_school
+  use_oktoberfest: !input oktoberfest
+  use_thanksgiving: !input thanksgiving
+  use_day_of_the_dead: !input day_of_the_dead
+  use_holi: !input holi
   lite: !input lite
   # First and last day of each moving holiday, 2027 – 2045 (lunisolar and lunar calendars)
   lunar_new_year_days: [['2027-02-05', '2027-02-08'], ['2028-01-25', '2028-01-28'], ['2029-02-12', '2029-02-15'], ['2030-02-02', '2030-02-05'], ['2031-01-22', '2031-01-25'], ['2032-02-10', '2032-02-13'], ['2033-01-30', '2033-02-02'], ['2034-02-18', '2034-02-21'], ['2035-02-07', '2035-02-10'], ['2036-01-27', '2036-01-30'], ['2037-02-14', '2037-02-17'], ['2038-02-03', '2038-02-06'], ['2039-01-23', '2039-01-26'], ['2040-02-11', '2040-02-14'], ['2041-01-31', '2041-02-03'], ['2042-01-21', '2042-01-24'], ['2043-02-09', '2043-02-12'], ['2044-01-29', '2044-02-01'], ['2045-02-16', '2045-02-19']]
   diwali_days: [['2027-10-27', '2027-10-31'], ['2028-10-15', '2028-10-19'], ['2029-11-03', '2029-11-07'], ['2030-10-24', '2030-10-28'], ['2031-11-12', '2031-11-16'], ['2032-10-31', '2032-11-04'], ['2033-10-20', '2033-10-24'], ['2034-11-08', '2034-11-12'], ['2035-10-28', '2035-11-01'], ['2036-10-16', '2036-10-20'], ['2037-11-04', '2037-11-08'], ['2038-10-25', '2038-10-29'], ['2039-11-13', '2039-11-17'], ['2040-11-02', '2040-11-06'], ['2041-10-22', '2041-10-26'], ['2042-11-10', '2042-11-14'], ['2043-10-30', '2043-11-03'], ['2044-10-18', '2044-10-22'], ['2045-11-06', '2045-11-10']]
   ramadan_days: [['2027-02-08', '2027-03-11'], ['2028-01-28', '2028-02-28'], ['2029-01-16', '2029-02-16'], ['2030-01-05', '2030-02-06'], ['2030-12-26', '2031-01-26'], ['2031-12-15', '2032-01-16'], ['2032-12-04', '2033-01-04'], ['2033-11-23', '2033-12-25'], ['2034-11-12', '2034-12-14'], ['2035-11-01', '2035-12-03'], ['2036-10-20', '2036-11-21'], ['2037-10-10', '2037-11-10'], ['2038-09-30', '2038-10-31'], ['2039-09-19', '2039-10-21'], ['2040-09-07', '2040-10-09'], ['2041-08-28', '2041-09-28'], ['2042-08-17', '2042-09-17'], ['2043-08-06', '2043-09-06'], ['2044-07-26', '2044-08-26'], ['2045-07-15', '2045-08-16']]
   hanukkah_days: [['2027-12-24', '2027-12-31'], ['2028-12-12', '2028-12-19'], ['2029-12-01', '2029-12-08'], ['2030-12-20', '2030-12-27'], ['2031-12-09', '2031-12-16'], ['2032-11-27', '2032-12-04'], ['2033-12-16', '2033-12-23'], ['2034-12-06', '2034-12-13'], ['2035-12-25', '2036-01-01'], ['2036-12-13', '2036-12-20'], ['2037-12-02', '2037-12-09'], ['2038-12-21', '2038-12-28'], ['2039-12-11', '2039-12-18'], ['2040-11-29', '2040-12-06'], ['2041-12-17', '2041-12-24'], ['2042-12-07', '2042-12-14'], ['2043-12-26', '2044-01-02'], ['2044-12-14', '2044-12-21'], ['2045-12-03', '2045-12-10']]
+  holi_days: [['2027-03-21', '2027-03-23'], ['2028-03-10', '2028-03-12'], ['2029-02-28', '2029-03-01'], ['2030-03-19', '2030-03-20'], ['2031-03-08', '2031-03-10'], ['2032-03-26', '2032-03-28'], ['2033-03-15', '2033-03-17'], ['2034-03-04', '2034-03-06'], ['2035-03-23', '2035-03-24'], ['2036-03-11', '2036-03-13'], ['2037-03-01', '2037-03-02'], ['2038-03-20', '2038-03-22'], ['2039-03-10', '2039-03-11'], ['2040-03-28', '2040-03-29'], ['2041-03-17', '2041-03-18'], ['2042-03-06', '2042-03-07'], ['2043-03-25', '2043-03-26'], ['2044-03-13', '2044-03-14'], ['2045-03-02', '2045-03-04']]
 
 actions:
   - variables:
@@ -222,7 +340,25 @@ actions:
         {%- set from_easter = (today.date() - easter.date()).days -%}
         {%- set iso = today.strftime('%Y-%m-%d') -%}
         {%- set wedding_dates = weddings | map('trim') | map('regex_replace', '^\d{4}-', '') | list -%}
-        {%- set ns = namespace(lunar=false, diwali=false, ramadan=false, hanukkah=false) -%}
+        {%- set ns = namespace(lunar=false, diwali=false, ramadan=false, hanukkah=false, holi=false) -%}
+        {%- for r in holi_days if r[0] <= iso <= r[1] -%}{%- set ns.holi = true -%}{%- endfor -%}
+        {#- Sundays and Thursdays counted from the first of the month (weekday: Monday 0 … Sunday 6) -#}
+        {%- set may_1 = today.replace(month=5, day=1).weekday() -%}
+        {%- set may_31 = today.replace(month=5, day=31) -%}
+        {%- set pentecost = (easter + timedelta(days=49)).date() -%}
+        {%- set last_sun_may = may_31.date() - timedelta(days=(may_31.weekday() + 1) % 7) -%}
+        {%- set mothers = {'france': last_sun_may + timedelta(days=7) if last_sun_may == pentecost else last_sun_may,
+                           'second_sunday_may': today.replace(month=5, day=1 + (6 - may_1) % 7 + 7).date(),
+                           'mothering_sunday': (easter - timedelta(days=21)).date()}.get(mothers_day) -%}
+        {%- set fathers = {'third_sunday_june': today.replace(month=6, day=1 + (6 - today.replace(month=6, day=1).weekday()) % 7 + 14).date(),
+                           'saint_joseph': today.replace(month=3, day=19).date()}.get(fathers_day) -%}
+        {%- set thanksgiving = today.replace(month=11, day=1 + (3 - today.replace(month=11, day=1).weekday()) % 7 + 21).strftime('%m-%d') -%}
+        {#- Oktoberfest ends on the first Sunday of October (3 October if that comes first) and starts on
+            the Saturday 15 days before that Sunday -#}
+        {%- set oct_sun = 1 + (6 - today.replace(month=10, day=1).weekday()) % 7 -%}
+        {%- set okt_start = (today.replace(month=10, day=oct_sun) - timedelta(days=15)).strftime('%m-%d') -%}
+        {%- set okt_end = '10-%02d' % ([oct_sun, 3] | max) -%}
+        {%- set school = (back_to_school | default('') | string | trim | regex_replace('^\d{4}-', '')) -%}
         {%- for r in lunar_new_year_days if r[0] <= iso <= r[1] -%}{%- set ns.lunar = true -%}{%- endfor -%}
         {%- for r in diwali_days if r[0] <= iso <= r[1] -%}{%- set ns.diwali = true -%}{%- endfor -%}
         {%- for r in ramadan_days if r[0] <= iso <= r[1] -%}{%- set ns.ramadan = true -%}{%- endfor -%}
@@ -231,15 +367,30 @@ actions:
         {%- if calendar_birthday | bool or md in dates -%}Birthday
         {%- elif md in wedding_dates -%}Wedding
         {%- elif use_new_year and md in ['12-31', '01-01'] -%}New Year
+        {%- elif use_saint_nicholas and md == '12-06' -%}Saint Nicholas
+        {%- elif use_saint_lucy and md == '12-13' -%}Saint Lucy
         {%- elif use_hanukkah and ns.hanukkah -%}Hanukkah
         {%- elif use_christmas and '12-01' <= md <= '12-30' -%}Christmas
         {%- elif use_easter and -1 <= from_easter <= 1 -%}Easter
+        {%- elif use_carnival and from_easter == -47 -%}Carnival
+        {%- elif mothers and today.date() == mothers -%}Mothers Day
+        {%- elif fathers and today.date() == fathers -%}Fathers Day
+        {%- elif use_music_day and md == '06-21' -%}Music Day
+        {%- elif use_bastille_day and md == '07-14' -%}Bastille Day
+        {%- elif use_epiphany and md == '01-06' -%}Epiphany
+        {%- elif use_candlemas and md == '02-02' -%}Candlemas
+        {%- elif use_may_day and md == '05-01' -%}May Day
+        {%- elif use_thanksgiving and md == thanksgiving -%}Thanksgiving
+        {%- elif use_day_of_the_dead and md in ['11-01', '11-02'] -%}Day Of The Dead
+        {%- elif use_holi and ns.holi -%}Holi
         {%- elif use_lunar_new_year and ns.lunar -%}Lunar New Year
         {%- elif use_diwali and ns.diwali -%}Diwali
         {%- elif use_halloween and '10-24' <= md <= '10-31' -%}Halloween
         {%- elif use_st_patrick and md == '03-17' -%}St Patrick
         {%- elif use_valentine and md == '02-14' -%}Valentine
         {%- elif use_kings_day and kings_day -%}Kings Day
+        {%- elif school and md == school -%}Back To School
+        {%- elif use_oktoberfest and okt_start <= md <= okt_end -%}Oktoberfest
         {%- elif use_ramadan and ns.ramadan -%}Ramadan
         {%- elif use_pride and md[:2] == '06' -%}Pride
         {%- elif '03-20' <= md < '06-21' -%}Spring

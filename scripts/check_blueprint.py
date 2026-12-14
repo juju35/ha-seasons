@@ -4,7 +4,9 @@
 The `period` template is rendered with Jinja2 for a set of dates — seasons boundaries, Easter
 (computed, checked against known Easter Sundays), Valentine's Day, St Patrick's Day, Halloween,
 Christmas, New Year, birthdays, and the optional holidays (wedding anniversaries, Lunar New Year,
-Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride) — with stand-ins
+Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride) and the calendar holidays (Saint Nicholas,
+Saint Lucy, Epiphany, Candlemas, Carnival, May Day, Mother's and Father's Days, Fête de la Musique,
+Bastille Day, back to school, Oktoberfest, Thanksgiving, Day of the Dead, Holi) — with stand-ins
 for the few Home Assistant helpers it uses (`today_at`, `regex_replace`, `bool`).
 
     pip install pyyaml jinja2
@@ -15,7 +17,7 @@ from __future__ import annotations
 
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import jinja2
@@ -48,6 +50,7 @@ def render(template: str, day: date, **variables) -> str:
     env.filters["regex_replace"] = lambda s, find, repl="": re.sub(find, repl, s)
     env.filters["bool"] = lambda v: v if isinstance(v, bool) else str(v).lower() in ("true", "1", "yes", "on")
     env.globals["today_at"] = lambda _t: datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+    env.globals["timedelta"] = timedelta
     return env.from_string(template).render(**variables).strip()
 
 
@@ -91,6 +94,36 @@ HOLIDAYS = [
     (date(2027, 4, 27), "Kings Day"), (date(2027, 4, 26), "Spring"), (date(2031, 4, 26), "Kings Day"),
     (date(2031, 4, 27), "Spring"), (date(2036, 4, 26), "Kings Day"),
 ]
+# the calendar holidays, all switched on (Mother's Day in France, Father's Day on the third Sunday of
+# June, back to school on 09-02), next to the defaults
+CALENDAR = [
+    (date(2027, 12, 6), "Saint Nicholas"), (date(2027, 12, 5), "Christmas"), (date(2027, 12, 13), "Saint Lucy"),
+    (date(2028, 1, 6), "Epiphany"), (date(2028, 2, 2), "Candlemas"), (date(2028, 5, 1), "May Day"),
+    # Mardi Gras: 2027-02-09 (Easter 03-28), 2028-02-29 (Easter 04-16)
+    (date(2027, 2, 9), "Carnival"), (date(2027, 2, 10), "Winter"), (date(2028, 2, 29), "Carnival"),
+    # Mother's Day in France: last Sunday of May, first Sunday of June when that is Whit Sunday
+    # (2027-05-30; 2028: Pentecost 06-04, so 05-28; 2042: Pentecost 05-25, so 06-01)
+    (date(2027, 5, 30), "Mothers Day"), (date(2028, 5, 28), "Mothers Day"), (date(2042, 6, 1), "Mothers Day"),
+    (date(2042, 5, 25), "Spring"),
+    # Father's Day: third Sunday of June (2027-06-20, 2028-06-18); Fête de la Musique 21 June over summer
+    (date(2027, 6, 20), "Fathers Day"), (date(2028, 6, 18), "Fathers Day"), (date(2027, 6, 21), "Music Day"),
+    (date(2027, 7, 14), "Bastille Day"), (date(2027, 9, 2), "Back To School"),
+    # Oktoberfest: 2026-09-19 to 10-04, 2027-09-18 to 10-03 (extended to 3 October), 2029-09-22 to 10-07
+    (date(2026, 9, 19), "Oktoberfest"), (date(2026, 10, 4), "Oktoberfest"), (date(2026, 10, 5), "Autumn"),
+    (date(2027, 9, 17), "Summer"), (date(2027, 9, 18), "Oktoberfest"), (date(2027, 10, 3), "Oktoberfest"),
+    (date(2029, 9, 22), "Oktoberfest"), (date(2029, 10, 7), "Oktoberfest"), (date(2029, 10, 8), "Autumn"),
+    # Thanksgiving: fourth Thursday of November (2027-11-25, 2028-11-23)
+    (date(2027, 11, 25), "Thanksgiving"), (date(2027, 11, 24), "Autumn"), (date(2028, 11, 23), "Thanksgiving"),
+    (date(2027, 11, 1), "Day Of The Dead"), (date(2027, 11, 2), "Day Of The Dead"), (date(2027, 11, 3), "Autumn"),
+    # Holi 2027-03-22, 2030-03-20
+    (date(2027, 3, 22), "Holi"), (date(2030, 3, 20), "Holi"), (date(2027, 3, 24), "Spring"),
+]
+# the other rules of Mother's and Father's Days
+MOTHERS_FATHERS = [
+    ("second_sunday_may", "saint_joseph", date(2027, 5, 9), "Mothers Day"), ("second_sunday_may", "saint_joseph", date(2027, 5, 30), "Spring"),
+    ("mothering_sunday", "saint_joseph", date(2027, 3, 7), "Mothers Day"), ("mothering_sunday", "saint_joseph", date(2027, 3, 19), "Fathers Day"),
+    ("off", "off", date(2027, 5, 30), "Spring"), ("off", "off", date(2027, 6, 20), "Spring"),
+]
 BIRTHDAY_FIRST = [(date(2027, 2, 14), "Birthday"), (date(2027, 3, 17), "Birthday"), (date(2027, 10, 31), "Birthday")]
 
 
@@ -121,7 +154,11 @@ def main() -> int:
                 "use_christmas": True, "use_new_year": True, "use_easter": True,
                 "use_halloween": True, "use_st_patrick": True, "use_valentine": True,
                 "use_lunar_new_year": False, "use_diwali": False, "use_ramadan": False,
-                "use_hanukkah": False, "use_kings_day": False, "use_pride": False, **tables}
+                "use_hanukkah": False, "use_kings_day": False, "use_pride": False,
+                "use_saint_nicholas": False, "use_saint_lucy": False, "use_epiphany": False, "use_candlemas": False,
+                "use_carnival": False, "use_may_day": False, "mothers_day": "off", "fathers_day": "off",
+                "use_music_day": False, "use_bastille_day": False, "back_to_school": "", "use_oktoberfest": False,
+                "use_thanksgiving": False, "use_day_of_the_dead": False, "use_holi": False, **tables}
     for day, want in CASES:
         got = render(period, day, **defaults)
         if got != want:
@@ -132,6 +169,18 @@ def main() -> int:
         got = render(period, day, **holidays)
         if got != want:
             errors.append(f"{day} (holidays on): picks '{got}', expected '{want}'")
+    calendar = dict(defaults, birthdays=["03-14"], use_saint_nicholas=True, use_saint_lucy=True, use_epiphany=True,
+                    use_candlemas=True, use_carnival=True, use_may_day=True, mothers_day="france",
+                    fathers_day="third_sunday_june", use_music_day=True, use_bastille_day=True, back_to_school="09-02",
+                    use_oktoberfest=True, use_thanksgiving=True, use_day_of_the_dead=True, use_holi=True)
+    for day, want in CALENDAR:
+        got = render(period, day, **calendar)
+        if got != want:
+            errors.append(f"{day} (calendar holidays on): picks '{got}', expected '{want}'")
+    for mothers, fathers, day, want in MOTHERS_FATHERS:
+        got = render(period, day, **dict(calendar, mothers_day=mothers, fathers_day=fathers))
+        if got != want:
+            errors.append(f"{day} (mother's day {mothers}, father's day {fathers}): picks '{got}', expected '{want}'")
     for day, want in BIRTHDAY_FIRST:
         got = render(period, day, **dict(defaults, birthdays=[day.strftime("%m-%d")]))
         if got != want:
@@ -152,7 +201,9 @@ def main() -> int:
     themes = set(yaml.safe_load(THEMES.read_text()))
     for p in ("Spring", "Summer", "Autumn", "Winter", "Valentine", "St Patrick", "Easter", "Halloween",
               "Christmas", "New Year", "Birthday", "Lunar New Year", "Diwali", "Ramadan", "Hanukkah", "Kings Day",
-              "Pride", "Wedding"):
+              "Pride", "Wedding", "Saint Nicholas", "Saint Lucy", "Epiphany", "Candlemas", "Carnival", "May Day",
+              "Mothers Day", "Fathers Day", "Music Day", "Bastille Day", "Back To School", "Oktoberfest",
+              "Thanksgiving", "Day Of The Dead", "Holi"):
         for suffix in ("", " Lite"):
             if f"Seasons {p}{suffix}" not in themes:
                 errors.append(f"theme 'Seasons {p}{suffix}' is missing from themes/seasons.yaml")
@@ -160,7 +211,7 @@ def main() -> int:
     for error in errors:
         print(error, file=sys.stderr)
     if not errors:
-        print(f"blueprint ok: {len(CASES) + len(HOLIDAYS) + len(BIRTHDAY_FIRST) + 8} dates checked")
+        print(f"blueprint ok: {len(CASES) + len(HOLIDAYS) + len(CALENDAR) + len(MOTHERS_FATHERS) + len(BIRTHDAY_FIRST) + 8} dates checked")
     return 1 if errors else 0
 
 
