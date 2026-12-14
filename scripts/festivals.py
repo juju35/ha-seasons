@@ -581,7 +581,7 @@ def marigold_garland(x0, y0, x1, sag, n):
     return o
 
 
-def haveli(x0, base, dark):
+def haveli(x0, base, dark, clear=()):
     wall, wall2, shade, trim = ("#e6c194", "#d9b080", "#b98d5c", "#9a4a24") if not dark else ("#6a4836", "#5c3e2e", "#46301f", "#7e4020")
     win = "#5a3424" if not dark else "#ffc861"
     curtain = "#c8302a" if not dark else "#d8582a"
@@ -658,7 +658,10 @@ def haveli(x0, base, dark):
         o += f'<rect x="{sx}" y="{base + k * 8}" width="{sw}" height="8" fill="{wall2 if k % 2 else shade}"/><path d="M{sx} {base + k * 8}h{sw}" stroke="#fff" stroke-width=".7" opacity=".3"/>'
         n = 13 + k * 2
         for j in range(n):
-            o += diya(sx + 8 + j * (sw - 16) / (n - 1), base + k * 8, .72, True, j + k)
+            lx = sx + 8 + j * (sw - 16) / (n - 1)
+            # the flames flicker on the motion layer, drawn over everything: leave the lamps where
+            # people stand in front (`clear`, x ranges) unlit, or their flames would burn on them
+            o += diya(lx, base + k * 8, .72, not any(a <= lx <= b for a, b in clear), j + k)
     for j in range(12):
         o += diya(x0 + 8 + j * 22.4, base - 211, .66, True, j)
     return o

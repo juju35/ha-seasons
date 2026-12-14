@@ -1519,7 +1519,7 @@ def holi(dark):
     else:
         o += cloud(160, 70, .9, "#ffffff", .9, 20, 90)
     o += FE.haveli(-120, 360, dark)
-    o += FE.haveli(140, 360, dark)
+    o += FE.haveli(140, 360, dark, clear=((318, 740),))
     o += f'<rect x="-360" y="358" width="1080" height="122" fill="{big(nightc("#d8bc98", dark))}"/><path d="M-360 360H720" stroke="#fff" stroke-width="1" opacity=".3"/>'
     r = random.Random(26)
     o += "".join(f'<ellipse cx="{F(r.uniform(-340, 720))}" cy="{F(r.uniform(372, 476))}" rx="{F(r.uniform(4, 16))}" ry="{F(r.uniform(1.6, 4))}" fill="{nightc(r.choice(cols), dark, .3)}" opacity=".55"/>' for _ in range(40))

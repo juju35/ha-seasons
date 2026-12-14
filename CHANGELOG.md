@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.5 - 2026-12-15
+
+### Fixes
+- Holi: the diyas on the haveli steps behind the revellers are left unlit, so their flickering flames no longer burn over the boy and his friends in the animated theme.
+
 ## 1.8.4 - 2026-12-15
 
 ### Fixes
