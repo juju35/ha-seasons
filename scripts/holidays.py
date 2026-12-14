@@ -1479,12 +1479,29 @@ def bonfire(x, base, s):
     o += '<path d="M-38 -6h76" stroke="#5a3418" stroke-width="7" stroke-linecap="round"/><ellipse cx="-38" cy="-6" rx="3.4" ry="3.6" fill="#c8965a"/><ellipse cx="38" cy="-6" rx="3.4" ry="3.6" fill="#c8965a"/>'
     o += '<path d="M-26 -2q26 -10 52 0z" fill="#e8401a"/><path d="M-18 -3q18 -6 36 0z" fill="#ffb01a"/>'
     o += "</g>"
-    flames = ""
-    for k, (c, hh, w, dx) in enumerate((("#d8301a", 92, 30, 0), ("#ff7a1a", 70, 22, -4), ("#ffb82a", 50, 14, 3), ("#fff0a0", 26, 7, 0))):
-        d = (f"M{-w} -6C{-w} {F(-hh * .45)} {F(-w * .3)} {F(-hh * .6)} {dx} {-hh}C{F(w * .2)} {F(-hh * .7)} {F(w * .6)} {F(-hh * .55)} {F(w * .35)} {F(-hh * .85)}"
-             f"C{F(w * 1.1)} {F(-hh * .5)} {w} {F(-hh * .3)} {w} -6z")
-        flames += (f'<path d="{d}" fill="{c}"><animateTransform attributeName="transform" type="scale" values="1 1;.94 1.08;1.04 .94;1 1" dur="{.9 + k * .25:.2f}s" repeatCount="indefinite"/></path>')
-    o += motion(f'<g transform="translate({F(x)} {F(base)}) scale({F(s)})"><g><animateTransform attributeName="transform" type="skewX" values="0;5;-4;2;0" dur="1.7s" repeatCount="indefinite"/>{flames}</g></g>')
+    # the fire as one living silhouette: a rounded body that splits into curling tongues; three nested
+    # layers (red-orange, orange-yellow, a pale core) whose outlines morph out of step, so the tips
+    # lick, lean and break off as in a real fire, while the base stays on the logs
+    def blaze(W, tips, sway):
+        def shape(ph):
+            pts = [(tx + sway * math.sin(ph + i * 1.9) * (th / 60), th * (1 + .12 * math.sin(ph * 1.3 + i * 2.6))) for i, (tx, th) in enumerate(tips)]
+            d = f"M{F(-W)} -8C{F(-W - 3)} -24 {F(pts[0][0] - 10)} {F(-pts[0][1] * .55)} {F(pts[0][0])} {F(-pts[0][1])}"
+            for (ax, ah), (bx_, bh) in zip(pts, pts[1:], strict=False):
+                vx, vh = (ax + bx_) / 2, min(ah, bh) * .45
+                d += (f"C{F(ax + 1)} {F(-ah * .72)} {F(vx - 3)} {F(-vh - 8)} {F(vx)} {F(-vh)}"
+                      f"C{F(vx + 3)} {F(-vh - 8)} {F(bx_ - 4)} {F(-bh * .62)} {F(bx_)} {F(-bh)}")
+            lx, lh = pts[-1]
+            return d + f"C{F(lx + 9)} {F(-lh * .55)} {F(W + 3)} -24 {F(W)} -8Q0 -2 {F(-W)} -8Z"
+        return [shape(ph) for ph in (0, 2.1, 4.2, 0)]
+
+    def layer(W, tips, sway, fill, dur, begin):
+        v = blaze(W, tips, sway)
+        return (f'<path d="{v[0]}" fill="{fill}"><animate attributeName="d" values="{";".join(v)}" dur="{dur}s" begin="-{begin}s" '
+                f'repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1"/></path>')
+    flames = (layer(30, ((-20, 56), (-6, 84), (10, 72), (24, 48)), 6, "url(#holifire)", 1.3, 0)
+              + layer(21, ((-10, 60), (4, 72), (16, 46)), 5, "url(#holifire2)", 1.05, .4)
+              + layer(12, ((-3, 40), (7, 32)), 3, "#fff2b0", .85, .2))
+    o += motion(f'<g transform="translate({F(x)} {F(base)}) scale({F(s)})">{flames}</g>')
     o += "".join(motion(f'<circle cx="{F(x + dx * s)}" cy="{F(base - 70 * s)}" r="1.2" fill="#ffd24a"><animate attributeName="cy" values="{F(base - 70 * s)};{F(base - 150 * s)}" dur="{1.6 + k * .4:.1f}s" '
                          f'begin="-{k * .5:.1f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" '
                          f'dur="{1.6 + k * .4:.1f}s" begin="-{k * .5:.1f}s" repeatCount="indefinite"/></circle>') for k, dx in enumerate((-10, 4, 14, -4, 8)))
@@ -1492,7 +1509,9 @@ def bonfire(x, base, s):
 
 
 def holi(dark):
-    defs = day_sky(dark, "#7ab8ec", "#c0def4", "#fbecd8") + common_defs(dark, "#5a4a5a")
+    defs = (day_sky(dark, "#7ab8ec", "#c0def4", "#fbecd8") + common_defs(dark, "#5a4a5a")
+            + '<linearGradient id="holifire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9a1e"/><stop offset=".45" stop-color="#f05a18"/><stop offset="1" stop-color="#c8241a" stop-opacity=".85"/></linearGradient>'
+            + '<linearGradient id="holifire2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffb02a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>')
     cols = ["#e8306a", "#f2b11a", "#2a9a4a", "#3a6ae8", "#9a3ac8", "#f06a1a"]
     o = sky() + FE.FLAMES
     if dark:

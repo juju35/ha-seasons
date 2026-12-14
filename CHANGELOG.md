@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.2 - 2026-12-15
+
+### Fixes
+- Holi: the bonfire burns as one living blaze — a rounded body splitting into curling tongues, in three nested layers whose outlines lick and lean out of step — and the logs show beneath it.
+
 ## 1.8.1 - 2026-12-15
 
 ### Fixes
