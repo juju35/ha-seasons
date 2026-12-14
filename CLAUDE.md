@@ -50,6 +50,8 @@ How a scene is built (`scenery.py`):
 
 Keep the theme file small: it is sent to every browser. Prefer one path per color (leaves, grass,
 distant trees, windows) and whole-unit coordinates for dense geometry.
+`svg()` compacts every scene losslessly (`compact()`, `dots()`, `classes()`: repeated paints become CSS
+classes): keep paint in presentation attributes (`fill`, `stroke`…), not in `style`, so it can be shared.
 
 ## Blueprint
 `blueprints/automation/juju35/ha-seasons.yaml` picks the theme of the day (`Seasons <Period>`, plus

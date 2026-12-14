@@ -138,6 +138,7 @@ _PATH_TOKEN = re.compile(r"[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.?\d*|\.\d+)")
 _ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
 
 
+
 def _dec(v: Decimal) -> str:
     """Shortest exact text of a number: no trailing zeros, no leading zero (`.5`, `-.5`)."""
     t = format(v, "f")
@@ -231,11 +232,68 @@ _D_ATTR = re.compile(r' d="([^"]*)"')
 _LONG_HEX = re.compile(r"#([0-9a-fA-F])\1([0-9a-fA-F])\2([0-9a-fA-F])\3\b")
 
 
+_NUM_ATTR = re.compile(r' (x|y|cx|cy|r|rx|ry|width|height|stroke-width|opacity|fill-opacity|stroke-opacity|offset|stop-opacity)="(-?)0(\.\d+)"')
+
+
 def compact(body: str) -> str:
-    """Lossless byte savings over a whole scene: minified path data, #rrggbb written #rgb when
-    the digits pair up."""
+    """Lossless byte savings over a whole scene: minified path data, numbers without their
+    leading zero (`.5`), #rrggbb written #rgb when the digits pair up."""
     body = _D_ATTR.sub(lambda m: f' d="{minify_path(m.group(1))}"', body)
+    body = _NUM_ATTR.sub(r' \1="\2\3"', body)
     return _LONG_HEX.sub(lambda m: "#" + m.group(1) + m.group(2) + m.group(3), body)
+
+
+_ATTR = re.compile(r'\s([\w:-]+)="([^"]*)"')
+_PAINT = ("fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap",
+          "stroke-linejoin", "stroke-dasharray", "opacity")
+_EL = re.compile(r'<(path|rect|circle|ellipse|use|line|polyline|polygon)((?:\s[\w:-]+="[^"]*")*)\s*/>')
+
+
+def _class_name(i: int) -> str:
+    digits = "abcdefghijklmnopqrstuvwxyz"
+    name = ""
+    while True:
+        name = digits[i % 26] + name
+        i = i // 26 - 1
+        if i < 0:
+            return name
+
+
+def classes(body: str) -> tuple[str, str]:
+    """Lossless compaction: a paint (fill, stroke, width, opacity…) worn by many shapes is written
+    once, as a CSS class, instead of on each shape. Only shapes without children (no animation of
+    their own) take part, and a shape keeps any attribute outside its class. Returns the
+    stylesheet and the body."""
+    combos: dict[tuple, int] = {}
+    for m in _EL.finditer(body):
+        paint = tuple((k, v) for k, v in _ATTR.findall(m.group(2)) if k in _PAINT)
+        if paint:
+            combos[paint] = combos.get(paint, 0) + 1
+    names: dict[tuple, str] = {}
+    for paint, n in sorted(combos.items(), key=lambda kv: -kv[1] * len("".join(f' {k}="{v}"' for k, v in kv[0]))):
+        name = _class_name(len(names))
+        text = "".join(f' {k}="{v}"' for k, v in paint)
+        rule = "." + name + "{" + ";".join(f"{k}:{v}" for k, v in paint) + "}"
+        if n * (len(text) - len(f' class="{name}"')) > len(rule):
+            names[paint] = name
+
+    def swap(m: re.Match) -> str:
+        pairs = _ATTR.findall(m.group(2))
+        paint = tuple((k, v) for k, v in pairs if k in _PAINT)
+        name = names.get(paint)
+        if not name:
+            return m.group(0)
+        rest = "".join(f' {k}="{v}"' for k, v in pairs if k not in _PAINT)
+        return f'<{m.group(1)}{rest} class="{name}"/>'
+
+    body = _EL.sub(swap, body)
+    css = "".join("." + n + "{" + ";".join(f"{k}:{v}" for k, v in p) + "}" for p, n in names.items())
+    return css, body
+
+
+def _finish(head: str, body: str) -> str:
+    css, body = classes(compact(dots(soften(body))))
+    return head + (f"<style>{css}</style>" if css else "") + body + "</svg>"
 
 
 def svg(inner: str, defs: str = "") -> str:
@@ -244,10 +302,10 @@ def svg(inner: str, defs: str = "") -> str:
     moving = re.compile(r"<!--m-->(.*?)<!--/m-->", re.DOTALL)
     if LAYER == "motion":
         parts = moving.findall(inner)
-        return head + compact(dots(soften("".join(parts)))) + "</svg>" if parts else ""
+        return _finish(head, "".join(parts)) if parts else ""
     body = moving.sub("" if LAYER == "base" else r"\1", inner)
     body = re.sub(r"<animate(Transform)?\b[^>]*/>", "", body)
-    return head + compact(dots(soften(body))) + "</svg>"
+    return _finish(head, body)
 
 
 def _pts(y: float, amp: float, n: int, seed: int) -> list[tuple[float, float]]:
