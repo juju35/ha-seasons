@@ -1545,9 +1545,26 @@ def holi(dark):
         c = nightc(cols[k % 6], dark, .2)
         o += f'<g transform="translate({hx} {hy}) rotate({(k * 17) % 40 - 20})"><ellipse rx="4" ry="5" fill="{c}"/>' + "".join(f'<rect x="{-3.4 + j * 1.8}" y="-11" '
             f'width="1.4" height="6" rx=".7" fill="{c}"/>' for j in range(4)) + f'<rect x="3" y="-5" width="1.4" height="5" rx=".7" fill="{c}" transform="rotate(40 3 -2)"/></g>'
-    gun = lambda hr, hl, u: (f'<rect x="{F(hr[0] - 2 * u)}" y="{F(hr[1] - 3 * u)}" width="{F(14 * u)}" height="{F(4 * u)}" rx="{F(1.6 * u)}" fill="#2a9a4a"/>'  # noqa: E731
-                             + motion(f'<path d="M{F(hr[0] + 12 * u)} {F(hr[1] - 1 * u)}q{F(30 * u)} {F(-30 * u)} {F(60 * u)} {F(-8 * u)}" stroke="#e8306a" stroke-width="{F(2.4 * u)}" fill="none" stroke-linecap="round" stroke-dasharray="6 10">'
-                                      f'<animate attributeName="stroke-dashoffset" values="32;0" dur=".6s" repeatCount="indefinite"/></path>'))
+    def gun(hr, hl, u):
+        # a brass pichkari aimed up at a friend's shirt: barrel, plunger and nozzle; the jet of pink
+        # water flows from the nozzle, breaks into drops and bursts on the cloth
+        ang, ln = -52, 15 * u
+        nx = hr[0] + ln * math.cos(math.radians(ang))
+        ny = hr[1] + ln * math.sin(math.radians(ang))
+        tx, ty = 413, 350
+        o = (f'<g transform="translate({F(hr[0])} {F(hr[1])}) rotate({ang})">'
+             f'<rect x="{F(-6 * u)}" y="{F(-.5 * u)}" width="{F(6 * u)}" height="{F(1 * u)}" fill="#9a7a3a"/><rect x="{F(-7 * u)}" y="{F(-2.4 * u)}" width="{F(1.4 * u)}" height="{F(4.8 * u)}" rx="{F(.5 * u)}" fill="#8a6a2a"/>'
+             f'<rect x="0" y="{F(-2 * u)}" width="{F(11 * u)}" height="{F(4 * u)}" rx="{F(1 * u)}" fill="url(#goldh)"/><path d="M{F(1 * u)} {F(-1.2 * u)}h{F(9 * u)}" stroke="#fff6d0" stroke-width="{F(.5 * u)}" opacity=".7"/>'
+             f'<path d="M{F(2.6 * u)} {F(-2 * u)}v{F(4 * u)}M{F(8 * u)} {F(-2 * u)}v{F(4 * u)}" stroke="#8a6a2a" stroke-width="{F(.5 * u)}"/>'
+             f'<path d="M{F(11 * u)} {F(-1.4 * u)}L{F(15 * u)} {F(-.4 * u)}V{F(.4 * u)}L{F(11 * u)} {F(1.4 * u)}z" fill="#b08a3a"/></g>')
+        jet = f"M{F(nx)} {F(ny)}Q{F(nx + (tx - nx) * .35)} {F(ty - 14)} {F(tx)} {F(ty)}"
+        o += f'<path d="M{F(tx - 3)} {F(ty - 1)}q2 -4 5 -1q4 -1 3 3q2 3 -2 4q-2 3 -5 0q-3 -1 -1 -3z" fill="#e8306a" opacity=".85"/>'
+        o += f'<path d="{jet}" stroke="#e8306a" stroke-width="{F(1.2 * u)}" fill="none" stroke-linecap="round" opacity=".85"/>'
+        o += motion(f'<path d="{jet}" stroke="#ff9ac0" stroke-width="{F(.5 * u)}" fill="none" stroke-linecap="round" stroke-dasharray="3 6">'
+                    f'<animate attributeName="stroke-dashoffset" values="18;0" dur=".4s" repeatCount="indefinite"/></path>'
+                    + "".join(f'<circle cx="{F(tx + dx)}" cy="{F(ty + dy)}" r="{F(r_)}" fill="#e8306a"><animate attributeName="opacity" values="1;0;1" dur=".5s" begin="-{k * .12:.2f}s" repeatCount="indefinite"/></circle>'
+                              for k, (dx, dy, r_) in enumerate(((-4, -5, .9), (3, -6, .7), (5, 2, .8), (-5, 3, .6)))))
+        return o
     o += figure(360, 466, 124, "#f8f6f0", "#f2efe6", SKINS[1], HAIRS[2], kind="child", pose=((10, -60), "down"), hair_style="short", dark=dark, hold=gun)
     o += splash(360, 420, 1.2, cols, 9)
     for k, (gx, gy) in enumerate(((600, 250), (520, 230), (690, 270), (450, 280), (640, 190))):
