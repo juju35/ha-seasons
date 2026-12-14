@@ -11,7 +11,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/images/icon.svg" alt="Seasons" width="120"></p>
 
-A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, New Year and birthdays**, each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
+A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, New Year and birthdays** — and, when you switch them on, **wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day and Pride** — each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-seasons&category=theme)
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fjuju35%2Fha-seasons%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjuju35%2Fha-seasons.yaml)
@@ -115,13 +115,76 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-light.gif" alt="Seasons Birthday light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-dark.gif" alt="Seasons Birthday dark, animated" width="400" loading="lazy"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-light.png" alt="Seasons Birthday light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/birthday-dark.png" alt="Seasons Birthday dark" width="400"> |
 
+### Seasons Wedding
+
+*Your anniversary dates* — A garden ceremony: a flower arch of roses and eucalyptus, the couple and the officiant, guests on ribboned chairs, a petal aisle, the cake and champagne, vineyards and a manor in the distance; doves by day, candle lanterns and fairy lights at night.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/wedding-light.gif" alt="Seasons Wedding light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/wedding-dark.gif" alt="Seasons Wedding dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/wedding-light.png" alt="Seasons Wedding light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/wedding-dark.png" alt="Seasons Wedding dark" width="400"> |
+
+### Seasons Lunar New Year
+
+*Optional · New Year's Eve to the third day* — A three-tiered pagoda with gilded brackets, wind bells, guardian lions and red couplets, misty mountains, red lanterns over the street, a plum branch in bloom, and a dragon dance rippling over the paving behind its pearl.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/lunar-new-year-light.gif" alt="Seasons Lunar New Year light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/lunar-new-year-dark.gif" alt="Seasons Lunar New Year dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/lunar-new-year-light.png" alt="Seasons Lunar New Year light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/lunar-new-year-dark.png" alt="Seasons Lunar New Year dark" width="400"> |
+
+### Seasons Diwali
+
+*Optional · the five days* — A sandstone haveli with pierced jali screens, domed kiosks, a carved door and marigold garlands, diyas on every step, a family lighting lamps around a rangoli; kites by day, fireworks and sky lanterns at night.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/diwali-light.gif" alt="Seasons Diwali light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/diwali-dark.gif" alt="Seasons Diwali dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/diwali-light.png" alt="Seasons Diwali light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/diwali-dark.png" alt="Seasons Diwali dark" width="400"> |
+
+### Seasons Ramadan
+
+*Optional · Ramadan to the third day of Eid al-Fitr* — A mosque with galleried minarets, a ribbed dome and a tiled portal, a crescent moon, brass lanterns with coloured glass, palms, a fountain and a table laid for iftar.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/ramadan-light.gif" alt="Seasons Ramadan light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/ramadan-dark.gif" alt="Seasons Ramadan dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/ramadan-light.png" alt="Seasons Ramadan light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/ramadan-dark.png" alt="Seasons Ramadan dark" width="400"> |
+
+### Seasons Hanukkah
+
+*Optional · the eight nights* — A brick house whose window shows the lit hanukkiah, a snowy street with lamps and pines, a snowman, a sled, spinning dreidels and gelt in the falling snow.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/hanukkah-light.gif" alt="Seasons Hanukkah light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/hanukkah-dark.gif" alt="Seasons Hanukkah dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/hanukkah-light.png" alt="Seasons Hanukkah light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/hanukkah-dark.png" alt="Seasons Hanukkah dark" width="400"> |
+
+### Seasons Kings Day
+
+*Optional · 27 April (26 when the 27th is a Sunday)* — Amsterdam canal houses with step, bell and neck gables, orange bunting and Dutch flags, bikes and a flea market on the quay, and an orange party boat on the canal.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/kings-day-light.gif" alt="Seasons Kings Day light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/kings-day-dark.gif" alt="Seasons Kings Day dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/kings-day-light.png" alt="Seasons Kings Day light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/kings-day-dark.png" alt="Seasons Kings Day dark" width="400"> |
+
+### Seasons Pride
+
+*Optional · June* — A city avenue during the parade: a rainbow crosswalk, a float with dancers, a balloon arch, rainbow and trans flags, and a crowd with signs under the confetti; searchlights at night.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-light.gif" alt="Seasons Pride light, animated" width="400" loading="lazy"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-dark.gif" alt="Seasons Pride dark, animated" width="400" loading="lazy"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-light.png" alt="Seasons Pride light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/screenshots/pride-dark.png" alt="Seasons Pride dark" width="400"> |
+
 ## Features
 
-- **Eleven themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Valentine, St Patrick, Easter, Halloween, Christmas, New Year and Birthday.
+- **Eighteen themes, light and dark** in each (`modes:`): Seasons Spring, Summer, Autumn, Winter, Valentine, St Patrick, Easter, Halloween, Christmas, New Year, Birthday, Wedding, Lunar New Year, Diwali, Ramadan, Hanukkah, Kings Day and Pride.
 - **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages. It fills the window: anchored bottom-right so its subject stays in view on a phone, and wider than tall so a wide or ultra-wide screen shows more landscape instead of cropping the top.
 - **Light on the device**: what moves (falling leaves, snow, fireworks, balloons…) lives in its own small layer above the still landscape, so the browser only redraws that layer while it animates.
 - **Lite versions** (`Seasons Spring Lite`, …): the same scenery, still. Pick them on wall panels, old tablets or any device where the animation costs too much.
-- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Valentine's Day, St Patrick's Day, Halloween, Christmas, New Year, and birthdays from a list of dates and/or a calendar — birthdays first, then New Year, Christmas, Easter, Halloween, St Patrick's Day, Valentine's Day and the season.
+- **Automatic switching** with the blueprint: the season by date, Easter computed every year, Valentine's Day, St Patrick's Day, Halloween, Christmas, New Year, and birthdays from a list of dates and/or a calendar; optionally wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month (moving dates from astronomical tables, 2027 – 2045).
 - **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
 - **Headers untouched**: the app header and side panel keep the calm look of ha-neutral, and ha-dashboard-header banners keep their own scenes.
 - **Status palette** shared with the ha-* cards, readable on every theme's cards and inner tiles — over the page and over the scenery:
@@ -136,7 +199,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
   | Alert | red |
   | Idle | gray |
 
-- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, Valentine red, shamrock green, lilac, pumpkin orange, Christmas red, gold, birthday pink.
+- **An accent per period** on toggles, selected items and buttons: cherry pink, sunny orange, russet, ice blue, Valentine red, shamrock green, lilac, pumpkin orange, fir green, gold, birthday pink, dusty rose (wedding), jade (Lunar New Year), saffron (Diwali), teal (Ramadan), blue (Hanukkah), orange (King's Day), violet (Pride).
 
 ## Prerequisites
 
@@ -203,24 +266,38 @@ automation:
         halloween: true
         st_patrick: true
         valentine: true
+        weddings: ["06-21"]      # optional
+        lunar_new_year: false    # optional holidays, off by default
+        diwali: false
+        ramadan: false
+        hanukkah: false
+        kings_day: false
+        pride: false
         lite: false
 ```
 
 | Period | When | Theme |
 |---|---|---|
 | Birthday | a listed date, or a calendar event of the day whose title contains a keyword | Seasons Birthday |
+| Wedding anniversary | a listed date | Seasons Wedding |
 | New Year | 31 December – 1 January | Seasons New Year |
+| Hanukkah *(optional)* | the eight nights, from the evening of the first candle | Seasons Hanukkah |
 | Christmas | 1 – 30 December | Seasons Christmas |
 | Easter | Holy Saturday – Easter Monday (computed every year) | Seasons Easter |
+| Lunar New Year *(optional)* | New Year's Eve – the third day | Seasons Lunar New Year |
+| Diwali *(optional)* | Dhanteras – Bhai Dooj (five days) | Seasons Diwali |
 | Halloween | 24 – 31 October | Seasons Halloween |
 | St Patrick's Day | 17 March | Seasons St Patrick |
 | Valentine's Day | 14 February | Seasons Valentine |
+| King's Day *(optional)* | 27 April, or 26 April when the 27th is a Sunday | Seasons Kings Day |
+| Ramadan and Eid *(optional)* | 1 Ramadan – the third day of Eid al-Fitr | Seasons Ramadan |
+| Pride *(optional)* | June | Seasons Pride |
 | Spring | 20 March – 20 June | Seasons Spring |
 | Summer | 21 June – 22 September | Seasons Summer |
 | Autumn | 23 September – 20 December | Seasons Autumn |
 | Winter | 21 December – 19 March | Seasons Winter |
 
-The first matching row wins. A special period switched off falls back to the season.
+The first matching row wins. A special period switched off falls back to the season. The dates of Hanukkah, Lunar New Year, Diwali and Ramadan come from astronomical tables for 2027 – 2045 (Umm al-Qura for Ramadan): where the observance follows a local moon sighting, it can differ by a day.
 
 The season dates are fixed approximations of the equinoxes and solstices: depending on the year, the astronomical date can fall a day earlier or later.
 
@@ -232,14 +309,14 @@ Open your **Profile** (bottom left) and choose a **Seasons** theme under **Theme
 
 ## How it works
 
-The theme ships a single file, `themes/seasons.yaml`, defining eleven themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
+The theme ships a single file, `themes/seasons.yaml`, defining eighteen themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
 
 - `ha-panel-background`: the background Home Assistant paints behind every page — the period's scenery over a gradient. The scenery is SVG embedded as data URIs: the still landscape, and above it a small layer with what moves, animated with SMIL (the Lite versions use a single still image). `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
 - surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the translucent cards of the dark modes;
 - shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
 - the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.
 
-`themes/seasons.yaml` is generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery (`scripts/scenery.py`, and `scripts/christmas.py` for the Starry Night of ha-christmas) and checks that every status color stays readable. `scripts/check_blueprint.py` checks the period the blueprint picks on known dates.
+`themes/seasons.yaml` is generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery (`scripts/scenery.py`, `scripts/festivals.py` for the optional holidays, and `scripts/christmas.py` for the Starry Night of ha-christmas) and checks that every status color stays readable. `scripts/check_blueprint.py` checks the period the blueprint picks on known dates.
 
 ## License
 
