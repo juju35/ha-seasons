@@ -3,7 +3,8 @@
 
 The `period` template is rendered with Jinja2 for a set of dates — seasons boundaries, Easter
 (computed, checked against known Easter Sundays), Valentine's Day, St Patrick's Day, Halloween,
-Christmas, New Year, birthdays — with stand-ins
+Christmas, New Year, birthdays, and the optional holidays (wedding anniversaries, Lunar New Year,
+Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride) — with stand-ins
 for the few Home Assistant helpers it uses (`today_at`, `regex_replace`, `bool`).
 
     pip install pyyaml jinja2
@@ -69,6 +70,27 @@ CASES = [
     # birthdays take precedence over everything
     (date(2027, 3, 14), "Birthday"), (date(2027, 9, 2), "Birthday"),
 ]
+# the optional holidays, all switched on, with a wedding anniversary on 06-21
+HOLIDAYS = [
+    (date(2027, 6, 21), "Wedding"), (date(2027, 6, 20), "Pride"), (date(2027, 6, 1), "Pride"), (date(2027, 7, 1), "Summer"),
+    # Lunar New Year 2027-02-06 (eve to the third day), 2028-01-26
+    (date(2027, 2, 4), "Winter"), (date(2027, 2, 5), "Lunar New Year"), (date(2027, 2, 8), "Lunar New Year"),
+    (date(2028, 1, 26), "Lunar New Year"),
+    # Ramadan 2027-02-08, Eid al-Fitr 2027-03-09 (+2 days); Valentine's and St Patrick's Days win their day
+    (date(2027, 2, 9), "Ramadan"), (date(2027, 2, 14), "Valentine"), (date(2027, 3, 11), "Ramadan"),
+    (date(2027, 3, 12), "Winter"), (date(2027, 2, 8), "Lunar New Year"),
+    # a Ramadan across the year end: 2030-12-26 to 2031-01-26 (Hanukkah, Christmas and New Year win their days)
+    (date(2030, 12, 26), "Hanukkah"), (date(2030, 12, 31), "New Year"), (date(2031, 1, 2), "Ramadan"), (date(2031, 1, 15), "Ramadan"),
+    # Diwali 2027-10-29 (Dhanteras 27 to Bhai Dooj 31), over Halloween; 2031-11-14
+    (date(2027, 10, 26), "Halloween"), (date(2027, 10, 27), "Diwali"), (date(2027, 11, 1), "Autumn"), (date(2027, 10, 31), "Diwali"),
+    (date(2031, 11, 14), "Diwali"),
+    # Hanukkah: first candle 2027-12-24 (over Christmas), 2028-12-12
+    (date(2027, 12, 23), "Christmas"), (date(2027, 12, 24), "Hanukkah"), (date(2027, 12, 30), "Hanukkah"),
+    (date(2027, 12, 31), "New Year"), (date(2028, 12, 12), "Hanukkah"), (date(2028, 12, 20), "Christmas"),
+    # King's Day: 27 April, or 26 April when the 27th is a Sunday (2025, 2031, 2036)
+    (date(2027, 4, 27), "Kings Day"), (date(2027, 4, 26), "Spring"), (date(2031, 4, 26), "Kings Day"),
+    (date(2031, 4, 27), "Spring"), (date(2036, 4, 26), "Kings Day"),
+]
 BIRTHDAY_FIRST = [(date(2027, 2, 14), "Birthday"), (date(2027, 3, 17), "Birthday"), (date(2027, 10, 31), "Birthday")]
 
 
@@ -90,13 +112,26 @@ def main() -> int:
         errors.append("missing the midnight time trigger")
 
     period = next(a["variables"]["period"] for a in data["actions"] if "variables" in a and "period" in a["variables"])
-    defaults = {"birthdays": ["03-14", " 1990-09-02 "], "calendar_birthday": False,
+    tables = {k: v for k, v in data["variables"].items() if k.endswith("_days")}
+    for name, ranges in tables.items():
+        years = sorted({int(a[:4]) for a, _b in ranges})
+        if years[0] > 2027 or years[-1] < 2045 or any(not a <= b for a, b in ranges):
+            errors.append(f"{name}: expected ordered ranges covering 2027 – 2045")
+    defaults = {"birthdays": ["03-14", " 1990-09-02 "], "calendar_birthday": False, "weddings": [],
                 "use_christmas": True, "use_new_year": True, "use_easter": True,
-                "use_halloween": True, "use_st_patrick": True, "use_valentine": True}
+                "use_halloween": True, "use_st_patrick": True, "use_valentine": True,
+                "use_lunar_new_year": False, "use_diwali": False, "use_ramadan": False,
+                "use_hanukkah": False, "use_kings_day": False, "use_pride": False, **tables}
     for day, want in CASES:
         got = render(period, day, **defaults)
         if got != want:
             errors.append(f"{day}: picks '{got}', expected '{want}'")
+    holidays = dict(defaults, weddings=[" 2011-06-21"], use_lunar_new_year=True, use_diwali=True, use_ramadan=True,
+                    use_hanukkah=True, use_kings_day=True, use_pride=True)
+    for day, want in HOLIDAYS:
+        got = render(period, day, **holidays)
+        if got != want:
+            errors.append(f"{day} (holidays on): picks '{got}', expected '{want}'")
     for day, want in BIRTHDAY_FIRST:
         got = render(period, day, **dict(defaults, birthdays=[day.strftime("%m-%d")]))
         if got != want:
@@ -116,7 +151,8 @@ def main() -> int:
     # every theme the blueprint can pick exists
     themes = set(yaml.safe_load(THEMES.read_text()))
     for p in ("Spring", "Summer", "Autumn", "Winter", "Valentine", "St Patrick", "Easter", "Halloween",
-              "Christmas", "New Year", "Birthday"):
+              "Christmas", "New Year", "Birthday", "Lunar New Year", "Diwali", "Ramadan", "Hanukkah", "Kings Day",
+              "Pride", "Wedding"):
         for suffix in ("", " Lite"):
             if f"Seasons {p}{suffix}" not in themes:
                 errors.append(f"theme 'Seasons {p}{suffix}' is missing from themes/seasons.yaml")
@@ -124,7 +160,7 @@ def main() -> int:
     for error in errors:
         print(error, file=sys.stderr)
     if not errors:
-        print(f"blueprint ok: {len(CASES) + len(BIRTHDAY_FIRST) + 8} dates checked")
+        print(f"blueprint ok: {len(CASES) + len(HOLIDAYS) + len(BIRTHDAY_FIRST) + 8} dates checked")
     return 1 if errors else 0
 
 
