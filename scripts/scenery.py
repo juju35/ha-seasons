@@ -296,7 +296,12 @@ def _finish(head: str, body: str) -> str:
     return head + (f"<style>{css}</style>" if css else "") + body + "</svg>"
 
 
+RESET_HOOKS: list = []  # called before a scene renders (people.py clears its gradients)
+DEF_HOOKS: list = []  # their results join the <defs> of every scene (the gradients of the figures)
+
+
 def svg(inner: str, defs: str = "") -> str:
+    defs += "".join(h() for h in DEF_HOOKS)
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{X0} 0 {W - X0} {H}" preserveAspectRatio="xMaxYMax slice">'
             + (f"<defs>{defs}</defs>" if defs else ""))
     moving = re.compile(r"<!--m-->(.*?)<!--/m-->", re.DOTALL)
@@ -428,6 +433,7 @@ def rad(id_, stops) -> str:
 
 
 def _blend(c1, c2, t):
+    c1, c2 = (("#" + "".join(ch * 2 for ch in c[1:])) if len(c) == 4 else c for c in (c1, c2))
     a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
     b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b, strict=True))
@@ -1302,58 +1308,97 @@ def massif(x0: float, x1: float, base: float, peaks: list[tuple[float, float]], 
     return "".join(out)
 
 
+def _profile_head(cx, cy, r, skin, hair, PE):
+    """A head in profile facing right, in the style of people.figure(): a shaded skull and jaw, a
+    nose and chin, an ear, an eye with its iris and lid, lips, a rosy cheek."""
+    sk = PE.skin_grad(skin)
+    edge = _blend(skin, "#000000", .38)
+    return (f'<path d="M{f(cx - r)} {f(cy)}C{f(cx - r)} {f(cy - r * 1.2)} {f(cx + r * .9)} {f(cy - r * 1.2)} {f(cx + r * .95)} {f(cy - r * .2)}'
+            f'L{f(cx + r * 1.32)} {f(cy + r * .22)}L{f(cx + r * .98)} {f(cy + r * .4)}Q{f(cx + r * 1.05)} {f(cy + r * .7)} {f(cx + r * .85)} {f(cy + r * .85)}'
+            f'Q{f(cx + r * .5)} {f(cy + r * 1.15)} {f(cx)} {f(cy + r * 1.05)}Q{f(cx - r)} {f(cy + r * .8)} {f(cx - r)} {f(cy)}Z" fill="url(#{sk})" stroke="{edge}" stroke-width=".3"/>'
+            f'<path d="M{f(cx - r * .5)} {f(cy - r * .05)}q{f(r * .36)} {f(-r * .06)} {f(r * .3)} {f(r * .4)}q{f(-r * .16)} {f(r * .2)} {f(-r * .34)} {f(r * .04)}z" fill="{skin}" stroke="{edge}" stroke-width=".25"/>'
+            f'<path d="M{f(cx + r * .32)} {f(cy - r * .18)}q{f(r * .22)} {f(-r * .16)} {f(r * .4)} 0q{f(-r * .2)} {f(r * .14)} {f(-r * .4)} 0z" fill="#fbf8f4"/>'
+            f'<circle cx="{f(cx + r * .58)}" cy="{f(cy - r * .2)}" r="{f(r * .1)}" fill="#3a2a1a"/>'
+            f'<path d="M{f(cx + r * .3)} {f(cy - r * .24)}q{f(r * .24)} {f(-r * .2)} {f(r * .46)} 0" stroke="#2a1a12" stroke-width=".35" fill="none"/>'
+            f'<path d="M{f(cx + r * .7)} {f(cy + r * .62)}q{f(r * .14)} {f(r * .06)} {f(r * .24)} {f(-r * .04)}" stroke="#a83a3a" stroke-width=".45" fill="none"/>'
+            f'<ellipse cx="{f(cx + r * .4)}" cy="{f(cy + r * .3)}" rx="{f(r * .26)}" ry="{f(r * .16)}" fill="#e85a4a" opacity=".35"/>'
+            f'<path d="M{f(cx - r * .9)} {f(cy + r * .3)}q{f(-r * .1)} {f(r * .4)} {f(r * .15)} {f(r * .65)}" stroke="{hair}" stroke-width="{f(r * .3)}" fill="none" stroke-linecap="round"/>')
+
+
 def skier(c: str, pants: str) -> str:
-    """A skier carving down a slope, facing right, drawn on the slope's own axis: skis with
-    bindings and raised tips, boots, bent legs with lit knees, a zipped jacket leaning into the
-    turn, gloves, poles with baskets, a striped helmet and mirrored goggles, snow spraying behind."""
-    dark_c, lit_c = _blend(c, "#000000", .3), _blend(c, "#ffffff", .3)
-    pants_lit = _blend(pants, "#ffffff", .25)
-    return (f'<path d="M-22 1q-4 -2 -6 1M-20 2q-5 0 -8 4" stroke="#ffffff" stroke-width="2" opacity="0.8" stroke-linecap="round" fill="none"/>'  # spray
-            f'<path d="M-18 0H20q4 0 5 -4" stroke="#1e1e26" stroke-width="2" fill="none" stroke-linecap="round"/>'
-            f'<path d="M-14 3H22q4 0 5 -4" stroke="#c8102e" stroke-width="1.6" fill="none" stroke-linecap="round"/>'  # two skis
-            f'<path d="M-2 -2h7v-3h-7zM6 1h7v-3h-7z" fill="#2a2a34"/>'  # boots
-            f'<path d="M-1 -5L1 -14L7 -21L12 -18L7 -12L5 -5zM7 -2L9 -11L13 -19L17 -16L13 -9L12 -2z" fill="{pants}"/>'
-            f'<path d="M1 -14L7 -21L8 -19L3 -13zM9 -11L13 -19L14 -17L10 -10z" fill="{pants_lit}"/>'  # lit knees
-            f'<path d="M7 -20Q8 -32 18 -35L22 -30Q15 -27 14 -18z" fill="{c}"/><path d="M9 -22Q11 -30 18 -33" stroke="{lit_c}" stroke-width="1.4" fill="none"/>'
-            f'<path d="M14 -18L20 -32" stroke="{dark_c}" stroke-width=".8"/>'  # zip
-            f'<path d="M17 -30L9 -22L-6 -10M19 -28L12 -19L-2 -6" stroke="#4a4a56" stroke-width="1" fill="none"/>'  # poles
-            f'<ellipse cx="-5" cy="-10" rx="2" ry=".8" fill="#4a4a56"/><ellipse cx="-1" cy="-6" rx="2" ry=".8" fill="#4a4a56"/>'
-            f'<path d="M17 -30L10 -23M19 -28L13 -20" stroke="{c}" stroke-width="3" stroke-linecap="round"/>'
-            f'<circle cx="9.6" cy="-22.6" r="1.8" fill="#1e1e26"/><circle cx="12.6" cy="-19.6" r="1.8" fill="#1e1e26"/>'  # gloves
-            f'<circle cx="22" cy="-38" r="4.6" fill="#f0c8a0"/><path d="M17.2 -38.6a4.9 4.9 0 0 1 9.6 -1.8l-.4 1.6l-9.2 1z" fill="{dark_c}"/>'
-            f'<path d="M18.6 -41.4q3.6 -2.6 7.6 -.6" stroke="#ffffff" stroke-width="1" fill="none"/>'  # helmet stripe
-            f'<path d="M21 -38.4h6v2.6h-6z" fill="#ff9a2a"/><path d="M22 -37.8h3" stroke="#fff" stroke-width=".6" opacity="0.8"/><path d="M17.6 -37.6h3.4" stroke="#1e1e26" stroke-width=".9"/>')
+    """A skier carving down a slope, facing right, on the slope's own axis, drawn like the people
+    of people.py: shaded tapered legs bent at the knee, ski boots with buckles, a zipped jacket with
+    a collar and creases, a bent arm and glove on the pole, a profile face under a shaded helmet with
+    mirrored goggles; skis with bindings and raised tips, snow spraying behind."""
+    import people as PE  # noqa: PLC0415
+
+    jd = _blend(c, "#000000", .38)
+    pd = _blend(pants, "#000000", .38)
+    gj, gp = PE._grad(c), PE._grad(pants)
+    o = ('<path d="M-22 1q-4 -2 -6 1M-20 2q-5 0 -8 4M-24 -2q-3 -3 -7 -1" stroke="#ffffff" stroke-width="2" opacity="0.8" stroke-linecap="round" fill="none"/>'
+         '<path d="M-18 0H20q4 0 5 -4" stroke="#1e1e26" stroke-width="2" fill="none" stroke-linecap="round"/>'
+         '<path d="M-14 3H22q4 0 5 -4" stroke="#c8102e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-14 2.4H20" stroke="#fff" stroke-width=".4" opacity=".5"/>'
+         '<path d="M-3 -1h10M5 2h10" stroke="#5a5a64" stroke-width="1.4"/>')
+    # far leg, then near leg: ankle, knee, hip
+    for (ax, ay), (kx, ky), (hx, hy), shade in (((2, -4), (7, -15), (5, -24), True), ((10, -2), (15, -13), (9, -24), False)):
+        o += (f'<path d="{PE._limb([(ax, ay), (kx, ky), (hx, hy)], [1.5, 1.9, 2.4])}" fill="{pd if shade else "url(#" + gp + ")"}" stroke="{_blend(pants, "#000000", .5)}" stroke-width=".3"/>'
+              f'<path d="M{f(kx - 1.6)} {f(ky - .6)}q1.4 1.4 3 .6" stroke="{pd}" stroke-width=".35" fill="none"/>'
+              f'<path d="M{f(ax - 2.6)} {f(ay + 2.2)}h6.4l.6 -3.4q-1 -3 -3.6 -3.6l-3.6 .6z" fill="#2a2a34"/><path d="M{f(ax - 2)} {f(ay - 1)}h4.6M{f(ax - 1.6)} {f(ay - 2.6)}h4" stroke="#8a8a96" stroke-width=".5"/>')
+    # torso: a quilted jacket leaning into the turn, zip and collar
+    o += (f'<path d="M3 -20C3 -28 9 -35 17 -36L22 -33C19 -30 16 -24 13 -18C9 -16 5 -17 3 -20Z" fill="url(#{gj})" stroke="{_blend(c, "#000000", .5)}" stroke-width=".3"/>'
+          f'<path d="M6 -26q4 1 8 -1M9 -31q4 1 7 -1" stroke="{jd}" stroke-width=".35" fill="none"/><path d="M13 -18L19 -32" stroke="{jd}" stroke-width=".6"/>'
+          f'<path d="M16 -36q4 -1 6 2l-2 2q-2 -2 -4 -1z" fill="{_blend(c, "#ffffff", .3)}"/>')
+    # poles and arm: shoulder, elbow, glove on the grip
+    o += '<path d="M17 -30L9 -22L-6 -10M19 -28L12 -19L-2 -6" stroke="#4a4a56" stroke-width="1" fill="none"/><ellipse cx="-5" cy="-10" rx="2" ry=".8" fill="#4a4a56"/><ellipse cx="-1" cy="-6" rx="2" ry=".8" fill="#4a4a56"/>'
+    o += f'<path d="{PE._limb([(18, -32), (17, -25), (12, -20)], [2, 1.6, 1.3])}" fill="url(#{gj})" stroke="{_blend(c, "#000000", .5)}" stroke-width=".3"/>'
+    o += '<path d="M10.4 -21.6q2 -1.6 3.4 0q.4 1.8 -1.4 2.6q-2.4 .4 -2 -2.6z" fill="#1e1e26"/><path d="M11.4 -21.4l2 1" stroke="#4a4a56" stroke-width=".3"/>'
+    o += _profile_head(22, -38, 4.6, "#f0c8a0", "#5a3a22", PE)
+    # helmet with a sheen and a stripe, goggles with their strap and a mirrored lens
+    o += (f'<path d="M17 -38.4C16.6 -44 21 -45 23.6 -44.6C27.6 -44 28 -40.4 27.4 -39.2L17.2 -37.6Z" fill="{c}" stroke="{jd}" stroke-width=".3"/>'
+          f'<path d="M18.6 -41.4q3.6 -2.6 7.6 -.6" stroke="#ffffff" stroke-width="1" fill="none"/><path d="M18 -40q1 -3 4 -3.6" stroke="#fff" stroke-width=".5" opacity=".4" fill="none"/>'
+          f'<path d="M17.4 -38.4L22 -38.6" stroke="#1e1e26" stroke-width="1.1"/>'
+          f'<path d="M21.6 -39.4h5.6q.8 1.4 0 2.8h-5.6z" fill="url(#goggle)"/><path d="M22.4 -38.6h3" stroke="#fff" stroke-width=".5" opacity=".8"/>')
+    return o
 
 
 def sledge_kids(coat1: str, coat2: str, hat1: str, hat2: str) -> str:
-    """Two children on a wooden sledge sliding right: curled runners, slats and a rope, the front
-    child with legs out and mittens on the rope, the second hugging them; bobble hats, rosy
-    cheeks, smiles and scarves flying behind."""
-    skin, skin2 = "#f2c8a0", "#e2b088"
-    return (f'<path d="M-24 0H18q8 0 8 -7q0 -3 -3 -3" stroke="#7a5030" stroke-width="2" fill="none" stroke-linecap="round"/>'  # runner
-            f'<path d="M-20 -1v-4M-6 -1v-4M8 -1v-4" stroke="#7a5030" stroke-width="1.6"/>'
-            f'<path d="M-24 -8H18l3 3H-24z" fill="#c8884c"/><path d="M-22 -6.6H17" stroke="#9a6030" stroke-width=".6"/>'
-            f'<path d="M20 -8q4 -8 -6 -16" stroke="#8a6a4a" stroke-width=".8" fill="none"/>'  # rope
-            # front child
-            f'<path d="M3 -8l14 -3l1 3l-14 3z" fill="#2a3a5a"/><path d="M16 -12l4 -1v4l-4 1z" fill="#3a2a20"/>'
-            f'<path d="M-3 -8q-2 -13 7 -16q7 2 6 16z" fill="{coat1}"/><path d="M0 -20q3 -2 6 0" stroke="{_blend(coat1, "#ffffff", .3)}" stroke-width="1.2" fill="none"/>'
-            f'<path d="M8 -16l6 -6" stroke="{coat1}" stroke-width="3" stroke-linecap="round"/><circle cx="14.6" cy="-22.4" r="1.8" fill="#e8384a"/>'
-            f'<circle cx="4" cy="-28" r="5" fill="{skin}"/><circle cx="6.4" cy="-28.6" r=".7" fill="#2a1a14"/><circle cx="7.4" cy="-26.2" r="1.2" fill="#ff8a9a" opacity="0.6"/>'
-            f'<path d="M5.6 -25.4q1.4 1 2.6 -.2" stroke="#7a2a1a" stroke-width=".6" fill="none"/>'
-            f'<path d="M-1.2 -29a5.2 5.2 0 0 1 10.4 0z" fill="{hat1}"/><path d="M-1.4 -29h10.8" stroke="#ffffff" stroke-width="1.4"/><circle cx="4" cy="-34.6" r="2" fill="#ffffff"/>'
-            f'<path d="M1 -23q-8 -2 -14 2q2 1 4 1l-2 3q5 -2 12 -4z" fill="#e8384a"/>'
-            # second child
-            f'<path d="M-16 -8q-2 -12 6 -15q7 2 6 15z" fill="{coat2}"/><path d="M-6 -17l7 -1" stroke="{coat2}" stroke-width="3" stroke-linecap="round"/>'
-            f'<circle cx="1.6" cy="-18" r="1.6" fill="#f2a516"/>'
-            f'<circle cx="-10" cy="-26.6" r="4.6" fill="{skin2}"/><circle cx="-7.8" cy="-27.2" r=".65" fill="#2a1a14"/><circle cx="-7" cy="-25" r="1.1" fill="#ff8a9a" opacity="0.6"/>'
-            f'<path d="M-8.4 -24.4q1.2 .8 2.2 -.2" stroke="#7a2a1a" stroke-width=".6" fill="none"/>'
-            f'<path d="M-14.8 -27.4a4.8 4.8 0 0 1 9.6 0z" fill="{hat2}"/><path d="M-15 -27.4h10" stroke="#ffffff" stroke-width="1.3"/><circle cx="-10" cy="-32.6" r="1.8" fill="#ffffff"/>'
-            f'<path d="M-13 -22q-7 -1 -12 3q2 .6 4 .4l-1.6 2.6q4 -2 10 -4z" fill="#3a8a4a"/>')
+    """Two children on a wooden sledge sliding right, drawn like the people of people.py: curled
+    runners, slats and a rope; the front child with legs out and mittens on the rope, the second
+    hugging them; shaded quilted coats, profile faces with eyes, noses and smiles, knitted bobble
+    hats, scarves flying behind."""
+    import people as PE  # noqa: PLC0415
+
+    g1, g2 = PE._grad(coat1), PE._grad(coat2)
+    o = ('<path d="M-24 0H18q8 0 8 -7q0 -3 -3 -3" stroke="#7a5030" stroke-width="2" fill="none" stroke-linecap="round"/>'
+         '<path d="M-20 -1v-4M-6 -1v-4M8 -1v-4" stroke="#7a5030" stroke-width="1.6"/>'
+         '<path d="M-24 -8H18l3 3H-24z" fill="#c8884c"/><path d="M-22 -6.6H17" stroke="#9a6030" stroke-width=".6"/><path d="M-24 -8H18" stroke="#e0aa6c" stroke-width=".5"/>'
+         '<path d="M20 -8q4 -8 -6 -16" stroke="#8a6a4a" stroke-width=".8" fill="none"/>')
+    # front child: legs out, boots, coat, arm to the rope
+    o += (f'<path d="{PE._limb([(2, -9), (10, -10), (16, -11)], [2.2, 1.9, 1.6])}" fill="url(#{PE._grad("#2a3a5a")})" stroke="#141c2e" stroke-width=".3"/>'
+          f'<path d="M15 -13.6h4q2 0 2 2.6v1.6h-6z" fill="#3a2a20"/><path d="M15 -10h6" stroke="#ece4d6" stroke-width=".8"/>'
+          f'<path d="M-3 -8C-4 -17 -1 -23 4 -24C9 -23 11 -17 10 -8Z" fill="url(#{g1})" stroke="{_blend(coat1, "#000000", .5)}" stroke-width=".3"/>'
+          f'<path d="M-1 -13q5 1.4 10 0M0 -18q4 1 8 0" stroke="{_blend(coat1, "#000000", .3)}" stroke-width=".35" fill="none"/>'
+          f'<path d="{PE._limb([(7, -20), (11, -18), (14, -22)], [1.6, 1.4, 1.2])}" fill="url(#{g1})" stroke="{_blend(coat1, "#000000", .5)}" stroke-width=".3"/>'
+          f'<circle cx="14.6" cy="-22.4" r="1.8" fill="#e8384a"/><path d="M13.4 -23.4q1.4 -.4 2.4 .6" stroke="#fff" stroke-width=".3" opacity=".5" fill="none"/>')
+    o += _profile_head(4, -28, 4.8, "#f2c8a0", "#6a3a1a", PE)
+    o += (f'<path d="M-1.4 -31.2C-1.6 -36.8 9.6 -36.8 9.4 -31.2z" fill="{hat1}"/>' + "".join(f'<path d="M{-.6 + k * 1.6} -31.6q.1 -1.6 .3 -2.8" stroke="{_blend(hat1, "#000000", .25)}" stroke-width=".35" fill="none"/>' for k in range(6))
+          + f'<path d="M-1.6 -31.6h11.2v1.6h-11.2z" fill="{_blend(hat1, "#000000", .2)}"/><circle cx="4" cy="-36.8" r="2" fill="#f4efe6"/>'
+          f'<path d="M1 -23q-8 -2 -14 2q2 1 4 1l-2 3q5 -2 12 -4z" fill="#e8384a"/><path d="M-11 -20.4l-2 3" stroke="#b82a3a" stroke-width=".4"/>')
+    # second child hugging the first
+    o += (f'<path d="M-16 -8C-17 -16 -14 -22 -10 -23C-5 -22 -3 -16 -4 -8Z" fill="url(#{g2})" stroke="{_blend(coat2, "#000000", .5)}" stroke-width=".3"/>'
+          f'<path d="M-15 -13q5 1.4 10 0" stroke="{_blend(coat2, "#000000", .3)}" stroke-width=".35" fill="none"/>'
+          f'<path d="{PE._limb([(-7, -18), (-2, -17), (1, -18)], [1.5, 1.3, 1.1])}" fill="url(#{g2})" stroke="{_blend(coat2, "#000000", .5)}" stroke-width=".3"/>'
+          f'<circle cx="1.6" cy="-18" r="1.6" fill="#f2a516"/>')
+    o += _profile_head(-10, -26.6, 4.5, "#e2b088", "#3a2416", PE)
+    o += (f'<path d="M-14.8 -29.6C-15 -35 -5 -35 -5.2 -29.6z" fill="{hat2}"/>' + "".join(f'<path d="M{-14.2 + k * 1.6} -30q.1 -1.5 .3 -2.6" stroke="{_blend(hat2, "#000000", .25)}" stroke-width=".35" fill="none"/>' for k in range(6))
+          + f'<path d="M-15 -30h10v1.5h-10z" fill="{_blend(hat2, "#000000", .2)}"/><circle cx="-10" cy="-34.8" r="1.8" fill="#f4efe6"/>'
+          f'<path d="M-13 -22q-7 -1 -12 3q2 .6 4 .4l-1.6 2.6q4 -2 10 -4z" fill="#3a8a4a"/>')
+    return o
 
 
 def winter(dark: bool) -> str:
     k = "d" if dark else "l"
-    defs, p = [], []
+    defs, p = [lin("goggle", [(0, "#ffd04a"), (.5, "#ff8a2a"), (1, "#c84a8a")], x2=1, y2=1)], []
     if dark:
         defs.append(lin("aur" + k, [(0, "#5cf0b0"), (.5, "#4ac8d8"), (1, "#8a6cf0")], x2=1, y2=0))
         p.append(stars(90, 101, "#ffffff", 300, twinkles=lambda x, y: y < 140))
@@ -1426,16 +1471,16 @@ def winter(dark: bool) -> str:
                     'keyTimes="0;0.4;0.85;1" dur="5s" repeatCount="indefinite"/><g transform="rotate(14)">'
                     '<animateTransform attributeName="transform" type="rotate" values="8;20;10;0" keyTimes="0;0.4;0.85;1" dur="5s" repeatCount="indefinite"/>'
                     '<g transform="scale(1.5)">' + sledge_kids("#f2a516", "#8a4ad8", "#e8384a", "#3a8ae8") + '</g></g></g>'))
-    p.append('<g transform="translate(212 440) rotate(-24)">'
-             '<path d="M-14 0h20q4 0 4 -4" stroke="#7a5030" stroke-width="1.6" fill="none"/><path d="M-14 -4h20l1 2h-21z" fill="#c8884c"/>'
-             '<path d="M9 -4L24 -14" stroke="#8a6a4a" stroke-width=".8"/></g>'
-             '<g transform="translate(236 424) scale(1.5)">'  # a child climbing back up, pulling the sledge
-             '<path d="M-4 0l1.6 -10h3l-.6 10zM1 0l.4 -10h3l.6 10z" fill="#2a3a5a"/><path d="M-5 0h5v-2h-5zM1 0h5v-2h-5z" fill="#3a2a20"/>'
-             '<path d="M-5 -9q-1 -12 6 -13q7 1 6 13z" fill="#3aa060"/><path d="M-2 -19q3 -2 6 0" stroke="#6ad08a" stroke-width="1" fill="none"/>'
-             '<path d="M-3 -15l-6 5" stroke="#3aa060" stroke-width="2.6" stroke-linecap="round"/><circle cx="-9.4" cy="-9.6" r="1.6" fill="#e8384a"/>'
-             '<circle cx="1" cy="-26" r="4.4" fill="#f0c8a0"/><circle cx="-1" cy="-26.4" r=".6" fill="#2a1a14"/><circle cx="-1.8" cy="-24.4" r="1" fill="#ff8a9a" opacity="0.6"/>'
-             '<path d="M-3.6 -27a4.6 4.6 0 0 1 9.2 0z" fill="#f2a516"/><path d="M-3.8 -27h9.6" stroke="#fff" stroke-width="1.2"/><circle cx="1" cy="-31.8" r="1.8" fill="#fff"/>'
-             '<path d="M-2 -21q6 1 9 5l-2 1q-3 -3 -7 -4z" fill="#e8384a"/></g>')
+    # the empty sledge lies on the slope behind the child, its front curl uphill, pulled by a rope
+    p.append('<g transform="translate(207 440) rotate(-33)">'
+             '<path d="M-11 0H8Q13 0 13 -5" stroke="#6a4428" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+             '<path d="M-7 0V-5M3 0V-5" stroke="#6a4428" stroke-width="1.2"/>'
+             '<path d="M-13 -7H10L11 -5H-12Z" fill="#c8884c"/><path d="M-9 -7V-5M-4 -7V-5M1 -7V-5M6 -7V-5" stroke="#9a6236" stroke-width=".5"/></g>')
+    import people as PE  # noqa: PLC0415
+
+    p.append(PE.figure(238, 426, 52, "#3aa060", "#2a3a5a", "#f0c8a0", "#6a3a1a", kind="child", pose=("down", (6, -50)), hat="bonnet", hat_color="#f2a516",
+                       scarf="#e8384a", shoes="#3a2a20", dark=dark, cast=False,
+                       hold=lambda hr, hl, u: f'<path d="M{f(hl[0])} {f(hl[1])}Q{f(hl[0] - 12)} {f(hl[1] + 12)} 212 430" stroke="#8a6a4a" stroke-width=".8" fill="none"/>'))
     # snowman: three packed snowballs lit from the top-left, coal eyes and buttons, a carrot nose,
     # a knitted scarf with fringes, twig arms and a top hat
     sx, sy = 470, 452
@@ -1995,47 +2040,39 @@ def stpatrick(dark: bool) -> str:
 
     # a band of tipsy leprechauns drinking and laughing, swaying on their feet
     gold_c = "#f7c535" if not dark else "#d9a92c"
-    skin, cheek, nose = ("#f6cfa8", "#f07a6a", "#e8584a") if not dark else ("#d2a684", "#c8645a", "#c04a3e")
+    skin = "#f6cfa8" if not dark else "#d2a684"
 
     def lep(x, y, s, coat, beard, pose, tilt, dur, beer):
+        """A tipsy leprechaun drawn by people.figure(): a green coat over a white shirt, a black belt
+        with a gold buckle, a ginger beard, a tall green hat with a buckled band, a pint in hand."""
+        import people as PE  # noqa: PLC0415
+
+        h = 96
+        u = h / 100
         coat2 = _blend(coat, "#000000", .3)
-        beard2 = _blend(beard, "#000000", .25)
-        legs = (f'<ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity="0.22"/>'
-                f'<path d="M-4 0H-17Q-24 0 -23 -4Q-22 -8 -17 -6Q-12 -9 -4 -9ZM4 0H17Q24 0 23 -4Q22 -8 17 -6Q12 -9 4 -9Z" fill="#1d1a1a"/>'
-                f'<path d="M-11 -9h5v4h-5zM6 -9h5v4h-5z" fill="{gold_c}"/><path d="M-10 -8V-22H-3V-8ZM3 -8V-22H10V-8Z" fill="#fbf8ee"/>'
-                f'<path d="M-10 -12h7M-10 -17h7M3 -12h7M3 -17h7" stroke="{coat}" stroke-width="2"/>'
-                f'<path d="M-12 -21Q-13 -30 -10 -34H10Q13 -30 12 -21Q8 -19 4 -21L0 -26L-4 -21Q-8 -19 -12 -21Z" fill="{coat2}"/>')
-        torso = (f'<path d="M-15 -66Q-24 -46 -23 -24L-12 -28Q-6 -40 0 -40Q6 -40 12 -28L23 -24Q24 -46 15 -66Q8 -70 0 -70Q-8 -70 -15 -66Z" fill="{coat}"/>'
-                 f'<path d="M15 -66Q24 -46 23 -24L12 -28Q10 -44 6 -58Z" fill="{coat2}" opacity="0.6"/>'
-                 f'<path d="M-6 -68L0 -48L6 -68Z" fill="#fbf8ee"/><path d="M-15 -44Q0 -40 15 -44V-38Q0 -34 -15 -38Z" fill="#1d1a1a"/>'
-                 f'<rect x="-6" y="-45" width="12" height="10" rx="1.5" fill="none" stroke="{gold_c}" stroke-width="2.4"/>')
-        mouth = ('<path d="M-6 -72Q0 -64 6 -72Z" fill="#5a1a14"/><path d="M-3 -68.5q3 -2 6 0q-3 2 -6 0z" fill="#e86a6a"/>' if pose != "drink"
-                 else '<ellipse cx="0" cy="-70" rx="2.6" ry="2" fill="#5a1a14"/>')
-        head = (f'<g transform="rotate({-12 if pose == "drink" else 4} 0 -70)">'
-                f'<path d="M-12 -82L-19 -88L-12 -76ZM12 -82L19 -88L12 -76Z" fill="{skin}"/><circle cx="0" cy="-80" r="12.5" fill="{skin}"/>'
-                f'<circle cx="-7" cy="-76" r="3.8" fill="{cheek}" opacity="0.85"/><circle cx="7" cy="-76" r="3.8" fill="{cheek}" opacity="0.85"/>'
-                '<path d="M-8 -83l2.5 2l2.5 -2M3 -83l2.5 2l2.5 -2" stroke="#3a2418" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-                f'<path d="M-13 -80Q-15 -64 -8 -58Q-6 -54 -2 -56Q0 -52 2 -56Q6 -54 8 -58Q15 -64 13 -80Q11 -72 6 -71Q0 -69 -6 -71Q-11 -72 -13 -80Z" fill="{beard}"/>'
-                f'<path d="M-8 -63q2 3 4 0M2 -62q2 3 4 0" stroke="{beard2}" stroke-width="1.2" fill="none"/>{mouth}'
-                f'<path d="M0 -76Q-5 -78 -9 -73Q-4 -73 0 -75Q4 -73 9 -73Q5 -78 0 -76Z" fill="{beard2}"/><circle cx="0" cy="-78" r="3.2" fill="{nose}"/>'
-                f'<g transform="rotate({-14 if tilt > 0 else 12} 0 -91)"><ellipse cx="0" cy="-91" rx="19" ry="4" fill="{coat2}"/>'
-                f'<path d="M-11 -91L-12 -116Q0 -119 12 -116L11 -91Q0 -88 -11 -91Z" fill="{coat}"/>'
-                f'<path d="M-11 -98Q0 -95 11 -98V-93Q0 -90 -11 -93Z" fill="#1d1a1a"/><rect x="-4" y="-99" width="8" height="7" rx="1" fill="none" stroke="{gold_c}" stroke-width="1.8"/></g></g>')
-        hand = f'<circle r="4.4" fill="{skin}"/>'
-        if pose == "toast":      # arm up, pint raised high
-            arm = f'<path d="M12 -64Q24 -66 28 -82L22 -86Q20 -72 10 -70Z" fill="{coat}"/><g transform="translate(26 -86) rotate(14)">{pint(beer, .75)}</g><g transform="translate(25 -87)">{hand}</g>'
-        elif pose == "drink":    # pint tipped to the mouth
-            arm = f'<path d="M12 -64Q26 -60 22 -72L16 -74Q16 -68 10 -70Z" fill="{coat}"/><g transform="translate(10 -64) rotate(-120)">{pint(beer, .75)}</g><g transform="translate(19 -73)">{hand}</g>'
-        else:                    # laughing, pint swinging at arm's length, spilling
-            arm = (f'<path d="M12 -64Q26 -56 26 -42L20 -40Q20 -52 10 -58Z" fill="{coat}"/><g transform="translate(25 -38) rotate(30)">{pint(beer, .75)}</g>'
-                   f'<g transform="translate(23 -40)">{hand}</g><path d="M34 -50q4 6 1 12" stroke="#f6ecd2" stroke-width="2" fill="none" opacity="0.8"/>')
-        other = (f'<path d="M-14 -64Q-28 -58 -27 -46Q-26 -40 -17 -40L-15 -45Q-21 -46 -20 -50Q-19 -56 -12 -58Z" fill="{coat}"/><g transform="translate(-16 -41)">{hand}</g>'
-                 if pose != "laugh" else f'<path d="M-14 -64Q-26 -56 -16 -48L-6 -46L-6 -50L-14 -52Q-18 -56 -10 -60Z" fill="{coat}"/><g transform="translate(-6 -48)">{hand}</g>')
+        poses = {"toast": ("raise", "hip"), "drink": ((-9, -84), "hip"), "laugh": ("out", "front")}
+
+        def held(hr, hl, _u):
+            if pose == "drink":
+                return f'<g transform="translate({f(hr[0] + 2)} {f(hr[1] + 4)}) rotate(-130)">{pint(beer, .7)}</g>'
+            rot = 14 if pose == "toast" else 30
+            return f'<g transform="translate({f(hr[0])} {f(hr[1] + 9)}) rotate({rot})">{pint(beer, .7)}</g>'
+        body = PE.figure(0, 0, h, coat, coat2, skin, beard, kind="child", pose=poses[pose], hair_style="short", beard=beard, belt="#1d1a1a", collar="#fbf8ee",
+                         shoes="#1d1a1a", smile=pose != "drink", cast=False, hold=held)
+        hy = -85 * u
+        t = hy - 6 * u
+        hat = (f'<g transform="rotate({-12 if tilt > 0 else 10} 0 {f(t)})"><ellipse cx="0" cy="{f(t)}" rx="{f(13 * u)}" ry="{f(2.6 * u)}" fill="{coat2}"/>'
+               f'<path d="M{f(-8 * u)} {f(t)}L{f(-8.6 * u)} {f(t - 18 * u)}Q0 {f(t - 19.6 * u)} {f(8.6 * u)} {f(t - 18 * u)}L{f(8 * u)} {f(t)}Q0 {f(t + 1.4 * u)} {f(-8 * u)} {f(t)}Z" fill="{coat}"/>'
+               f'<path d="M{f(2 * u)} {f(t - .4 * u)}L{f(2.6 * u)} {f(t - 15.4 * u)}L{f(6.6 * u)} {f(t - 15 * u)}L{f(6 * u)} {f(t)}z" fill="#000" opacity=".15"/>'
+               f'<path d="M{f(-6.2 * u)} {f(t - 4 * u)}Q0 {f(t - 2.4 * u)} {f(6.2 * u)} {f(t - 4 * u)}V{f(t - 1.4 * u)}Q0 {f(t + .2 * u)} {f(-6.2 * u)} {f(t - 1.4 * u)}Z" fill="#1d1a1a"/>'
+               f'<rect x="{f(-2.2 * u)}" y="{f(t - 4.4 * u)}" width="{f(4.4 * u)}" height="{f(3.6 * u)}" rx=".6" fill="none" stroke="{gold_c}" stroke-width="{f(.8 * u)}"/></g>')
+        buckles = "".join(f'<rect x="{f(sg * 4.6 * u - 1.4 * u)}" y="{f(-3 * u)}" width="{f(2.8 * u)}" height="{f(1.8 * u)}" fill="{gold_c}"/>' for sg in (-1, 1))
         laugh = ('' if pose == "drink" else
-                 '<path d="M17 -94l5 -4M19 -86l6 -1M-17 -94l-5 -4M-19 -86l-6 -1" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>')
-        return motion(f'<g transform="translate({x} {y}) scale({s})"><g transform="rotate({tilt})">'
+                 f'<path d="M{f(9 * u)} {f(-100 * u)}l4 -3M{f(10 * u)} {f(-94 * u)}l5 -1M{f(-9 * u)} {f(-100 * u)}l-4 -3M{f(-10 * u)} {f(-94 * u)}l-5 -1" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>')
+        sc = s * 118 / 96 * .82
+        return motion(f'<g transform="translate({x} {y}) scale({f(sc)})"><g transform="rotate({tilt})">'
                       f'<animateTransform attributeName="transform" type="rotate" values="{tilt - 5};{tilt + 5};{tilt - 5}" dur="{dur}s" repeatCount="indefinite"/>'
-                      f'{legs}{torso}{other}{head}{arm}{laugh}</g></g>')
+                      f'<ellipse cx="0" cy="1" rx="18" ry="3.4" fill="#000" opacity="0.22"/>{body}{buckles}{hat}{laugh}</g></g>')
 
     crew = [("#23a046", "#e0702e"), ("#2f8f5a", "#e8e4dc"), ("#3aa655", "#b8402a"), ("#1f7f40", "#8a5a2a")] if not dark else \
            [("#1d7e3c", "#b45a24"), ("#256e46", "#b8b4ac"), ("#2e8444", "#8e3220"), ("#18602f", "#6a4420")]
@@ -2434,7 +2471,121 @@ def halloween(dark: bool) -> str:
                 + eyes + mouth
                 + f'<circle cx="{x - 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/><circle cx="{x + 6.4}" cy="{y - 8.2}" r=".7" fill="#1a1a1a"/>')
 
-    kid_skin = "#f2c8a0" if not dark else "#c8a080"
+    import people as PE  # noqa: PLC0415 — people.py builds on this module
+
+    F = PE.F
+
+    kid_skins = (["#f2c8a0", "#c4875a", "#e0ae84", "#6e4226", "#f0c49a"] if not dark else ["#c8a080", "#9a6a48", "#b88a68", "#5a3a24", "#c4a080"])
+
+    def witch_kid(x, foot):
+        h = 60
+        u = h / 100
+        hy = foot - 85 * u
+
+        def cape(hr, hl, _u):
+            return (f'<path d="M{F(x - 8 * u)} {F(foot - 72 * u)}C{F(x - 16 * u)} {F(foot - 50 * u)} {F(x - 16 * u)} {F(foot - 20 * u)} {F(x - 13 * u)} {F(foot - 8 * u)}'
+                    f'H{F(x + 13 * u)}C{F(x + 16 * u)} {F(foot - 20 * u)} {F(x + 16 * u)} {F(foot - 50 * u)} {F(x + 8 * u)} {F(foot - 72 * u)}z" fill="#3a1258"/>')
+
+        def broom(hr, hl, _u):
+            bx, by = hr
+            return (f'<path d="M{F(bx - 2)} {F(by - 30)}L{F(bx + 8)} {F(by + 22)}" stroke="#7a5030" stroke-width="1.8" stroke-linecap="round"/>'
+                    f'<path d="M{F(bx + 6)} {F(by + 14)}l-4 14l6 2l8 -2l-4 -14z" fill="#d8a84e"/><path d="M{F(bx + 4)} {F(by + 18)}l1 10M{F(bx + 9)} {F(by + 18)}l2 10" stroke="#a87a30" stroke-width=".6"/>'
+                    f'<path d="M{F(bx + 5)} {F(by + 15)}h7" stroke="#7a4a22" stroke-width="1.6"/>'
+                    f'<g transform="translate({F(hl[0])} {F(hl[1] + 2)}) scale(1.3)">{bucket(0, 14, "cauldron", 2)}</g>')
+        o = PE.figure(x, foot, h, "#6a2a9a", "#1a1218", kid_skins[0], "#e0702e", kind="child", dress=-12, pose=((6, -48), "down"), hair_style="braids",
+                      shoes="#1a1218", dark=dark, hold_back=cape, hold=broom, cast=False)
+        o += "".join(f'<path d="M{F(x - 5.6 * u + k * 1.4 * u)} {F(foot - (20 - k * 4) * u)}l.6 1.3 1.4.1-1.1.9.4 1.4-1.3-.8-1.2.8.4-1.4-1.1-.9 1.4-.1z" fill="#ffd23a"/>' for k in range(3))
+        o += "".join(f'<path d="M{F(x + sg * 4.2 * u - 2.4 * u)} {F(foot - (k * 4 + 6) * u)}h{F(4.8 * u)}" stroke="#6a2a9a" stroke-width="{F(1.2 * u)}"/>' for sg in (-1, 1) for k in range(3))
+        t = hy - 6.4 * u
+        o += (f'<ellipse cx="{F(x)}" cy="{F(t)}" rx="{F(14 * u)}" ry="{F(2.6 * u)}" fill="#1e1626"/>'
+              f'<path d="M{F(x - 7 * u)} {F(t)}L{F(x - 1 * u)} {F(t - 20 * u)}Q{F(x + 3 * u)} {F(t - 27 * u)} {F(x + 10 * u)} {F(t - 25 * u)}Q{F(x + 4 * u)} {F(t - 22 * u)} {F(x + 2 * u)} {F(t - 18 * u)}L{F(x + 7 * u)} {F(t)}z" fill="#1e1626"/>'
+              f'<path d="M{F(x - 6.6 * u)} {F(t - 1.4 * u)}h{F(13.2 * u)}l{F(-.4 * u)} {F(-2.4 * u)}h{F(-12.4 * u)}z" fill="#9a4ad8"/>'
+              f'<path d="M{F(x - 1.4 * u)} {F(t - 4 * u)}h{F(2.8 * u)}v{F(2.8 * u)}h{F(-2.8 * u)}z" fill="none" stroke="#e0bc4a" stroke-width="{F(.5 * u)}"/>')
+        return o
+
+    def skeleton_kid(x, foot):
+        h = 60
+        u = h / 100
+        bone = "#f2eee6"
+
+        def pail(hr, hl, _u):
+            return f'<g transform="translate({F(hr[0])} {F(hr[1] + 2)}) scale(1.3)">{bucket(0, 14, "pumpkin", 3)}</g>'
+        o = PE.figure(x, foot, h, "#141018", "#141018", kid_skins[1], "#1a1210", kind="child", pose=("forward", "down"), hair_style="short", shoes="#0a080c",
+                      dark=False, cast=False, hold=pail)
+        X = lambda v: F(x + v * u)  # noqa: E731
+        Y = lambda v: F(foot + v * u)  # noqa: E731
+        o += (f'<path d="M{X(0)} {Y(-70)}V{Y(-46)}" stroke="{bone}" stroke-width="{F(1.4 * u)}" stroke-dasharray="{F(1.6 * u)} {F(.6 * u)}"/>'
+              + "".join(f'<path d="M{X(-1)} {Y(-66 + k * 4)}q{F(-5 * u)} 0 {F(-6 * u)} {F(2.4 * u)}M{X(1)} {Y(-66 + k * 4)}q{F(5 * u)} '
+                  f'0 {F(6 * u)} {F(2.4 * u)}" stroke="{bone}" stroke-width="{F(1.2 * u)}" fill="none" stroke-linecap="round"/>' for k in range(4))
+              + f'<path d="M{X(0)} {Y(-46)}q{F(-2 * u)} {F(-1.6 * u)} {F(-6 * u)} {F(-.6 * u)}q{F(-1 * u)} {F(3 * u)} {F(1 * u)} {F(4 * u)}q{F(3 * u)} 0 {F(5 * u)} '
+                  f'{F(-1.6 * u)}q{F(2 * u)} {F(1.6 * u)} {F(5 * u)} {F(1.6 * u)}q{F(2 * u)} {F(-1 * u)} {F(1 * u)} {F(-4 * u)}q{F(-4 * u)} {F(-1 * u)} {F(-6 * u)} {F(.6 * u)}z" fill="{bone}"/>'
+              + "".join(f'<path d="M{X(sg * 3.8)} {Y(-38)}V{Y(-24)}M{X(sg * 3.6)} {Y(-19)}V{Y(-5)}" stroke="{bone}" stroke-width="{F(1.3 * u)}" '
+                  f'stroke-linecap="round"/><circle cx="{X(sg * 3.7)}" cy="{Y(-21.5)}" r="{F(1.2 * u)}" fill="{bone}"/>' for sg in (-1, 1)))
+        # face paint: a white skull with dark sockets and stitched teeth
+        hy = foot - 85 * u
+        o += (f'<path d="M{F(x - 7 * u)} {F(hy - 2 * u)}C{F(x - 7 * u)} {F(hy - 10 * u)} {F(x + 7 * u)} {F(hy - 10 * u)} {F(x + 7 * u)} {F(hy - 2 * u)}C{F(x + 7 * u)} {F(hy + 4 * u)} {F(x + 4 * u)} {F(hy + 8 * u)} {F(x)} {F(hy + 8.4 * u)}'
+              f'C{F(x - 4 * u)} {F(hy + 8 * u)} {F(x - 7 * u)} {F(hy + 4 * u)} {F(x - 7 * u)} {F(hy - 2 * u)}z" fill="#f2eee6" opacity=".92"/>'
+              f'<ellipse cx="{F(x - 3 * u)}" cy="{F(hy + .6 * u)}" rx="{F(2.4 * u)}" ry="{F(2.2 * u)}" fill="#141018"/><ellipse cx="{F(x + 3 * u)}" cy="{F(hy + .6 * u)}" rx="{F(2.4 * u)}" ry="{F(2.2 * u)}" fill="#141018"/>'
+              f'<circle cx="{F(x - 2.8 * u)}" cy="{F(hy + .4 * u)}" r="{F(.7 * u)}" fill="#fff"/><circle cx="{F(x + 3.2 * u)}" cy="{F(hy + .4 * u)}" r="{F(.7 * u)}" fill="#fff"/>'
+              f'<path d="M{F(x)} {F(hy + 3 * u)}l{F(-.9 * u)} {F(1.8 * u)}h{F(1.8 * u)}z" fill="#141018"/>'
+              f'<path d="M{F(x - 3.4 * u)} {F(hy + 6 * u)}h{F(6.8 * u)}' + "".join(f"M{F(x + k * 1.1 * u)} {F(hy + 5 * u)}v{F(2 * u)}" for k in range(-3, 4)) + f'" stroke="#141018" stroke-width="{F(.4 * u)}"/>')
+        return o
+
+    def vampire_kid(x, foot):
+        h = 60
+        u = h / 100
+
+        def X(v):
+            return F(x + v * u)
+
+        def Y(v):
+            return F(foot + v * u)
+
+        def cape(hr, hl, _u):
+            # a wide cape spread behind the body: black outside, red satin lining between its edges
+            return (f'<path d="M{X(-9)} {Y(-72)}C{X(-20)} {Y(-56)} {X(-28)} {Y(-24)} {X(-27)} {Y(-3)}Q{X(-20)} {Y(-7)} {X(-14)} {Y(-3)}'
+                    f'H{X(14)}Q{X(20)} {Y(-7)} {X(27)} {Y(-3)}C{X(28)} {Y(-24)} {X(20)} {Y(-56)} {X(9)} {Y(-72)}z" fill="#141018"/>'
+                    f'<path d="M{X(-8)} {Y(-70)}C{X(-17)} {Y(-54)} {X(-23)} {Y(-26)} {X(-23)} {Y(-6)}Q{X(-18)} {Y(-9)} {X(-14)} {Y(-5)}'
+                    f'H{X(14)}Q{X(18)} {Y(-9)} {X(23)} {Y(-6)}C{X(23)} {Y(-26)} {X(17)} {Y(-54)} {X(8)} {Y(-70)}z" fill="#a0202a"/>'
+                    f'<path d="M{X(-18)} {Y(-40)}Q{X(-20)} {Y(-20)} {X(-19)} {Y(-7)}M{X(18)} {Y(-40)}Q{X(20)} {Y(-20)} {X(19)} {Y(-7)}" stroke="#d04050" stroke-width="{F(.8 * u)}" fill="none" opacity=".7"/>')
+
+        def bag(hr, hl, _u):
+            return f'<g transform="translate({F(hl[0])} {F(hl[1] + 2)})">{bucket(0, 14, "bag", 4)}</g>'
+        o = PE.figure(x, foot, h, "#1a1a24", "#1a1a24", "#ece4dc", "#141018", kind="child", pose=("down", "forward"), hair_style="short", shoes="#0a080c",
+                      dark=dark, hold_back=cape, hold=bag, cast=False)
+        hy = foot - 85 * u
+        # red waistcoat with gold buttons over a white shirt and jabot, a tall pointed collar, a widow's peak and fangs
+        o += (f'<path d="M{X(-5.6)} {Y(-70)}L{X(-6.4)} {Y(-52)}Q{X(0)} {Y(-49)} {X(6.4)} {Y(-52)}L{X(5.6)} {Y(-70)}z" fill="#b0222e"/>'
+              f'<path d="M{X(-5.6)} {Y(-70)}L{X(-6.4)} {Y(-52)}Q{X(-3)} {Y(-50.6)} {X(-1)} {Y(-50.4)}V{Y(-70)}z" fill="#ffffff" opacity=".12"/>'
+              f'<path d="M{X(-3)} {Y(-71)}L{X(0)} {Y(-60)}L{X(3)} {Y(-71)}z" fill="#f2eee6"/>'
+              f'<path d="M{X(0)} {Y(-70)}l{F(-2.2 * u)} {F(4 * u)} {F(2.2 * u)} {F(1.4 * u)} {F(2.2 * u)} {F(-1.4 * u)}z" fill="#ffffff"/>'
+              + "".join(f'<circle cx="{X(0)}" cy="{Y(v)}" r="{F(.7 * u)}" fill="#e0bc4a"/>' for v in (-58, -55))
+              + f'<path d="M{X(-7)} {Y(-71)}L{X(-14)} {F(hy - 3 * u)}L{X(-5)} {Y(-76)}zM{X(7)} {Y(-71)}L{X(14)} {F(hy - 3 * u)}L{X(5)} {Y(-76)}z" fill="#141018"/>'
+              f'<path d="M{X(-6.6)} {Y(-72)}L{X(-12)} {F(hy - 1 * u)}L{X(-5.4)} {Y(-75.6)}zM{X(6.6)} {Y(-72)}L{X(12)} {F(hy - 1 * u)}L{X(5.4)} {Y(-75.6)}z" fill="#a0202a"/>'
+              f'<path d="M{X(-1.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}zM{X(.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}z" fill="#fff"/>'
+              f'<path d="M{X(-7)} {F(hy - 4 * u)}Q{X(0)} {F(hy - 8 * u)} {X(7)} {F(hy - 4 * u)}L{X(0)} {F(hy - 1 * u)}z" fill="#141018"/>')
+        return o
+
+    def pumpkin_kid(x, foot):
+        h = 60
+        u = h / 100
+
+        def pail(hr, hl, _u):
+            return f'<g transform="translate({F(hr[0])} {F(hr[1] + 2)}) scale(1.3)">{bucket(0, 14, "monster", 5)}</g>'
+        o = PE.figure(x, foot, h, "#2f7a2a", "#1a3a10", kid_skins[2], "#6a3a1a", kind="child", pose=("forward", "down"), hair_style="short", shoes="#1a3a10",
+                      dark=dark, cast=False, hold=pail)
+        cy = foot - 52 * u
+        o += (f'<ellipse cx="{F(x)}" cy="{F(cy)}" rx="{F(15 * u)}" ry="{F(14 * u)}" fill="#f07a22"/>'
+              + "".join(f'<path d="M{F(x + k * 5 * u)} {F(cy - 13.5 * u)}q{F(k * 3 * u)} {F(13.5 * u)} 0 {F(27 * u)}" stroke="#c85a10" stroke-width="{F(.9 * u)}" fill="none"/>' for k in (-2, -1, 1, 2))
+              + f'<path d="M{F(x - 6 * u)} {F(cy - 2 * u)}l{F(2.6 * u)} {F(-3.6 * u)} {F(2.6 * u)} {F(3.6 * u)}zM{F(x + .8 * u)} {F(cy - 2 * u)}l{F(2.6 * u)} {F(-3.6 * u)} {F(2.6 * u)} {F(3.6 * u)}z" fill="#2a1208"/>'
+              f'<path d="M{F(x - 7 * u)} {F(cy + 4 * u)}q{F(7 * u)} {F(6 * u)} {F(14 * u)} 0l{F(-2 * u)} {F(.6 * u)}l{F(-1.6 * u)} '
+              f'{F(1.6 * u)}l{F(-1.6 * u)} {F(-1.6 * u)}l{F(-2 * u)} {F(1.8 * u)}l{F(-2 * u)} {F(-1.8 * u)}l{F(-1.6 * u)} {F(1.6 * u)}z" fill="#2a1208"/>'
+              f'<ellipse cx="{F(x - 6 * u)}" cy="{F(cy - 7 * u)}" rx="{F(4 * u)}" ry="{F(3 * u)}" fill="#fff" opacity=".18"/>')
+        hy = foot - 85 * u
+        o += (f'<path d="M{F(x - 8 * u)} {F(hy - 5 * u)}q{F(8 * u)} {F(-8 * u)} {F(16 * u)} 0q{F(-8 * u)} {F(-2 * u)} {F(-16 * u)} 0z" fill="#2f7a2a"/>'
+              f'<path d="M{F(x)} {F(hy - 9 * u)}q{F(2 * u)} {F(-6 * u)} {F(6 * u)} {F(-6 * u)}" stroke="#2f7a2a" stroke-width="{F(2 * u)}" fill="none" stroke-linecap="round"/>')
+        return o
+
     kids = [
         # little ghost: a sheet with folds and a soft shade, sneakers peeking out, a round "oh" face
         f'<g transform="translate(380 476) scale(1.3)">'
@@ -2449,71 +2600,10 @@ def halloween(dark: bool) -> str:
         f'<ellipse cx="0" cy="-16.5" rx="1.6" ry="2" fill="#1a1a2a"/>'
         f'<circle cx="-6.5" cy="-18.5" r="1.4" fill="#ff9ab0" opacity="0.5"/><circle cx="6.5" cy="-18.5" r="1.4" fill="#ff9ab0" opacity="0.5"/>'
         f'<path d="M-6 -29Q-2 -31.5 2 -31" stroke="#fff" stroke-width="1" opacity="0.8" fill="none" stroke-linecap="round"/>{bucket(-15, -6, "ghost", 1)}</g>',
-        # little witch: braids, starry dress, cape, striped stockings, a straw broom
-        f'<g transform="translate(418 478) scale(1.3)">'
-        f'<path d="M15 1L5 -40" stroke="#7a5030" stroke-width="1.8" stroke-linecap="round"/>'
-        f'<path d="M15 1l-6 -13l3 -1l2 1l2 0l1 1l5 10z" fill="#d8a84e"/><path d="M11 -11l3 11M13 -11l4 10" stroke="#a87a30" stroke-width="0.5"/>'
-        f'<path d="M8 -12l5 -2" stroke="#7a4a22" stroke-width="1.6"/>'
-        f'<path d="M5 -26C10 -22 12 -12 11 -5L6 -8Z" fill="#3a1258"/>'  # cape
-        f'<path d="M-4 -7v-6h3v6zM1 -7v-6h3v6z" fill="#f2eee6"/><path d="M-4 -11h3M-4 -9h3M1 -11h3M1 -9h3" stroke="#6a2a9a" stroke-width="0.9"/>'
-        f'<path d="M-5 -7h4v3h-6q-2 0 -1 -2zM1 -7h4v3h1q2 0 1 -2l-2 -1z" fill="#1a1218"/>'
-        f'<path d="M-10 -10L-5 -26H5L10 -10L7 -12L4 -9.5L1 -12L-2 -9.5L-5 -12L-8 -9.5Z" fill="#6a2a9a"/>'
-        f'<path d="M-1 -25C-2 -19 -2 -14 -1 -11M3 -25C4 -19 5 -15 6 -12" stroke="#4a1a72" stroke-width="0.8" fill="none"/>'
-        f'<path d="M-5 -20l.6 1.3l1.4 .1l-1.1 .9l.4 1.4l-1.3 -.8l-1.2 .8l.4 -1.4l-1.1 -.9l1.4 -.1zM3.5 -16l.5 1l1 .1l-.8 .6l.3 1l-1 -.6l-.9 .6l.3 -1l-.8 -.6l1 -.1z" fill="#ffd23a"/>'
-        f'<path d="M-4 -24L-11 -14L-9 -13L-2 -21Z" fill="#6a2a9a"/><path d="M4 -24L9 -15L7 -14L2 -21Z" fill="#6a2a9a"/>'  # sleeves
-        f'<circle cx="-10.5" cy="-13" r="1.6" fill="{kid_skin}"/><circle cx="8.3" cy="-14.2" r="1.6" fill="{kid_skin}"/>'
-        f'<path d="M-6.5 -33C-9 -28 -8 -24 -10 -20M6.5 -33C9 -28 8 -24 10 -20" stroke="#e0702e" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
-        f'<path d="M-8.6 -26.5l-1.6 .8M8.6 -26.5l1.6 .8" stroke="#a84a18" stroke-width="0.6"/>'
-        f'<path d="M-11.5 -21l2 1.6l-.4 -2.4zM11.5 -21l-2 1.6l.4 -2.4z" fill="#3aa04a"/>'
-        f'<circle cx="0" cy="-31" r="6" fill="{kid_skin}"/><path d="M-6 -33q6 -5 12 0q-3 -1 -6 1q-3 -2 -6 -1z" fill="#e0702e"/>'
-        f'<circle cx="-2.2" cy="-31" r="1" fill="#1a1a1a"/><circle cx="2.2" cy="-31" r="1" fill="#1a1a1a"/>'
-        f'<circle cx="-1.9" cy="-31.4" r="0.35" fill="#fff"/><circle cx="2.5" cy="-31.4" r="0.35" fill="#fff"/>'
-        f'<circle cx="-3.8" cy="-28.8" r="1.1" fill="#ff7a8a" opacity="0.55"/><circle cx="3.8" cy="-28.8" r="1.1" fill="#ff7a8a" opacity="0.55"/>'
-        f'<path d="M-1.6 -28.2q1.6 1.4 3.2 0" stroke="#7a2a1a" stroke-width="0.6" fill="none"/>'
-        f'<ellipse cx="0" cy="-36" rx="11" ry="2.4" fill="#1e1626"/><path d="M-6 -36.5L0 -52Q3 -57 8 -55Q3 -53 2 -50L6 -36.5Z" fill="#1e1626"/>'
-        f'<path d="M-5.6 -37.6L5.7 -37.6L5.3 -39.6L-5.1 -39.6Z" fill="#9a4ad8"/><path d="M-1.2 -39.8h2.4v2.4h-2.4z" fill="none" stroke="#e0bc4a" stroke-width="0.5"/>'
-        f'<path d="M1 -46l.5 1.2l1.3 .1l-1 .8l.3 1.3l-1.1 -.7l-1.1 .7l.3 -1.3l-1 -.8l1.3 -.1z" fill="#ffd23a"/>{bucket(-12, -11, "cauldron", 2)}</g>',
-        # skeleton costume: hooded black suit, ribs, spine, pelvis, arm and leg bones, a big grinning skull
-        f'<g transform="translate(456 476) scale(1.3)">'
-        f'<path d="M-6 0v-15h4.5v15zM1.5 0v-15h4.5v15z" fill="#141018"/><path d="M-7 0h6v-2h-6zM1 0h6v-2h-6z" fill="#0a080c"/>'
-        f'<path d="M-8 -14v-15q8 -4 16 0v15z" fill="#141018"/>'
-        f'<path d="M-8 -27L-12 -16L-11 -11L-9 -11L-8.5 -15L-6 -22ZM8 -27L12 -18L13 -12L11 -11.5L9.5 -16L6 -22Z" fill="#141018"/>'
-        f'<path d="M-3.8 -1v-5.5M-3.8 -8v-5.5M3.8 -1v-5.5M3.8 -8v-5.5M-10.5 -16l-1.8 4M-7.5 -24l-2.6 7M10.8 -17l1.4 4.5M7.5 -24l2.6 6.5" stroke="#f2eee6" stroke-width="1.3" stroke-linecap="round"/>'
-        f'<circle cx="-3.8" cy="-7.2" r="1.1" fill="#f2eee6"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f2eee6"/>'
-        f'<circle cx="-10.3" cy="-16.6" r="0.9" fill="#f2eee6"/><circle cx="10.4" cy="-17.6" r="0.9" fill="#f2eee6"/>'
-        f'<path d="M0 -28v12" stroke="#f2eee6" stroke-width="1.2" stroke-dasharray="1.4 0.6"/>'
-        f'<path d="M-1 -26q-5 0 -6 2.5M1 -26q5 0 6 2.5M-1 -23.5q-5 0 -6 2.5M1 -23.5q5 0 6 2.5M-1 -21q-4.5 0 -5.5 2.5M1 -21q4.5 0 5.5 2.5" stroke="#f2eee6" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
-        f'<path d="M0 -16q-2 -1.5 -5.5 -0.5q-1 2.5 1 3.5q3 0 4.5 -1.5q1.5 1.5 4.5 1.5q2 -1 1 -3.5q-3.5 -1 -5.5 0.5z" fill="#f2eee6"/>'
-        f'<path d="M-9 -30q0 -13 9 -13q9 0 9 13q-4 2 -9 2q-5 0 -9 -2z" fill="#141018"/>'  # hood
-        f'<path d="M-6.5 -36q0 -7.5 6.5 -7.5q6.5 0 6.5 7.5q0 3 -2 4.2v2.3h-9v-2.3q-2 -1.2 -2 -4.2z" fill="#f2eee6"/>'
-        f'<path d="M-5.5 -37.3q1 -2.4 3.4 -1.6q.6 2.4 -1.6 3.3q-1.6 .2 -1.8 -1.7zM5.5 -37.3q-1 -2.4 -3.4 -1.6q-.6 2.4 1.6 3.3q1.6 .2 1.8 -1.7z" fill="#141018"/>'
-        f'<circle cx="-3.4" cy="-36.9" r="0.5" fill="#ff8a2a"/><circle cx="3.4" cy="-36.9" r="0.5" fill="#ff8a2a"/>'
-        f'<path d="M0 -34.6l-1 2h2z" fill="#141018"/>'
-        f'<path d="M-4 -31.2h8M-2.7 -32.3v2.2M-1.3 -32.3v2.2M0 -32.3v2.2M1.3 -32.3v2.2M2.7 -32.3v2.2" stroke="#141018" stroke-width="0.5"/>'
-        f'<path d="M-4 -41q2 -1.5 4 -1" stroke="#fff" stroke-width="0.6" opacity="0.6" fill="none"/>{bucket(13, -9, "pumpkin", 3)}</g>',
-        # little vampire: slicked hair, fangs, high-collared cape lined in red, medallion
-        f'<g transform="translate(330 478) scale(1.3)">'
-        f'<path d="M-11 -27C-14 -18 -13 -8 -11 -2L-6 -4L-4 -26ZM11 -27C14 -18 13 -8 11 -2L6 -4L4 -26Z" fill="#a0202a"/>'
-        f'<path d="M-11 -27C-15 -18 -14 -8 -12 -1L-10 -2C-12 -9 -12 -18 -9 -26ZM11 -27C15 -18 14 -8 12 -1L10 -2C12 -9 12 -18 9 -26Z" fill="#141018"/>'
-        f'<path d="M-4.5 0v-12h3.8v12zM0.7 0v-12h3.8v12z" fill="#1a1a24"/><path d="M-5.5 0h5v-1.8h-5zM0.5 0h5v-1.8h-5z" fill="#0a080c"/>'
-        f'<path d="M-6 -12L-5 -26H5L6 -12Z" fill="#f2eee6"/><path d="M-4 -12L-3.4 -24L0 -22L3.4 -24L4 -12Z" fill="#8a1a2a"/>'
-        f'<path d="M-0.8 -22v9" stroke="#d8b24a" stroke-width="0.5" stroke-dasharray="0.6 1.6"/>'
-        f'<path d="M-5 -26L-10 -15L-8 -14L-3 -22ZM5 -26L9 -16L7 -15L3 -22Z" fill="#141018"/>'
-        f'<circle cx="-9" cy="-14" r="1.5" fill="#e8e0d8"/><circle cx="8" cy="-15" r="1.5" fill="#e8e0d8"/>'
-        f'<path d="M-2.2 -25.6l2.2 1.6l2.2 -1.6l0.4 1.8l-2.6 0.6l-2.6 -0.6z" fill="#8a1a2a"/><circle cx="0" cy="-20" r="1.3" fill="#e0bc4a"/><circle cx="0" cy="-20" r="0.5" fill="#a0202a"/>'
-        f'<path d="M-6 -26L-11 -34L-5 -29ZM6 -26L11 -34L5 -29Z" fill="#141018"/><path d="M-6.2 -27.5L-9.4 -32.4L-5.6 -29.2ZM6.2 -27.5L9.4 -32.4L5.6 -29.2Z" fill="#a0202a"/>'
-        f'<circle cx="0" cy="-31" r="6" fill="#e8e0d8"/>'
-        f'<path d="M-6.2 -31.5q-0.5 -6.5 6.2 -7q6.7 .5 6.2 7q-1 -3 -3 -3.6l-3.2 2.8l-3.2 -2.8q-2 .6 -3 3.6z" fill="#141018"/>'
-        f'<path d="M-3.4 -32.6l1.8 .6M3.4 -32.6l-1.8 .6" stroke="#141018" stroke-width="0.6"/>'
-        f'<circle cx="-2.2" cy="-31" r="0.95" fill="#a0202a"/><circle cx="2.2" cy="-31" r="0.95" fill="#a0202a"/>'
-        f'<path d="M-2 -28.2q2 1.2 4 0" stroke="#5a1a1a" stroke-width="0.6" fill="none"/><path d="M-1.4 -27.8l.4 1.2l.4 -1.1zM0.6 -27.8l.4 1.2l.4 -1.1z" fill="#fff"/>'
-        f'{bucket(-10, -9, "bag", 4)}</g>',
-        # pumpkin costume
-        f'<g transform="translate(-196 478) scale(1.3)"><path d="M-5 0v-6h3v6zM2 0v-6h3v6z" fill="#1a3a10"/>'
-        f'<ellipse cx="0" cy="-15" rx="12" ry="11" fill="#f07a22"/><path d="M-6 -24q-3 9 0 18M6 -24q3 9 0 18" stroke="#c85a10" stroke-width="1.4" fill="none"/>'
-        f'<path d="M-5 -16l2.5 -3l2.5 3zM0.5 -16l2.5 -3l2.5 3zM-5 -11q5 4 10 0" fill="#2a1208" stroke="#2a1208" stroke-width="0.6"/>'
-        f'<circle cx="0" cy="-31" r="6" fill="{kid_skin}"/><circle cx="-2" cy="-31" r="0.9" fill="#1a1a1a"/><circle cx="2" cy="-31" r="0.9" fill="#1a1a1a"/>'
-        f'<path d="M-6 -34q6 -6 12 0q-6 -2 -12 0z" fill="#2f7a2a"/><path d="M0 -37q2 -5 5 -5" stroke="#2f7a2a" stroke-width="2" fill="none"/>{bucket(-14, -8, "monster", 5)}</g>',
+        witch_kid(418, 478),
+        skeleton_kid(456, 476),
+        vampire_kid(330, 478),
+        pumpkin_kid(-196, 478),
     ]
     p.append("".join(kids))
     # thick fog crawling over the graveyard
@@ -2556,6 +2646,8 @@ def render(scene, dark: bool, layer: str) -> str:
     """One layer of a scene: "base" (still scenery), "motion" (moving parts, may be "") or "all"."""
     global LAYER
     previous, LAYER = LAYER, layer
+    for hook in RESET_HOOKS:
+        hook()
     try:
         return scene(dark)
     finally:

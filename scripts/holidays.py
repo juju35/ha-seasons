@@ -14,6 +14,7 @@ import math
 import random
 
 import festivals as FE
+import people as PE
 import scenery as SC
 
 lin, cloud, stars, conifer, blend = SC.lin, SC.cloud, SC.stars, SC.conifer, SC._blend
@@ -21,18 +22,14 @@ svg, motion, big = SC.svg, SC.motion, SC.big
 F, sky, ridge, haze, sway, falling, cord, curve_pts = FE.F, FE.sky, FE.ridge, FE.haze, FE.sway, FE.falling, FE.cord, FE.curve_pts
 SKINS, HAIRS, FLAMES, flame, fairy, bunting = FE.SKINS, FE.HAIRS, FE.FLAMES, FE.flame, FE.fairy, FE.bunting
 town_house, street_lamp = FE.town_house, FE.street_lamp
+nightc, figure, shadow, common_defs = PE.nightc, PE.figure, PE.shadow, PE.common_defs
 
 
 
 # --------------------------------------------------------------------------------------- Saint Nicholas
 # Realistic rendering: every figure is lit from the left (low winter sun, or the town lights at
 # night), shaded with gradients for volume, and casts a long blue shadow on the snow to the right.
-GOLD = [(0, "#8a6418"), (.25, "#f2d27a"), (.5, "#c9982e"), (.75, "#f6e2a0"), (1, "#9a7020")]
-
-
-def nightc(c, dark, t=.28):
-    """A color as seen at night: pulled toward the blue of the sky."""
-    return blend(c, "#141a40", t) if dark else c
+GOLD = PE.GOLD
 
 
 def cast_shadow(x, foot, w, ln, dark):
@@ -122,64 +119,11 @@ def paper_lantern(hx, hy, s, lit, i):
 
 
 def kid(x, foot, h, coat, pants, knit, skin, hair, pose, hold=None, dark=False, girl=False):
-    """A child in winter clothes: quilted parka, knitted bonnet with a pompom and a scarf, mittens,
-    snow boots with a fur cuff. Lit from the left. `pose`: up (right hand raised) or out (held out)."""
-    s = h / 70
-    X = lambda v: F(x + v * s)  # noqa: E731
-    Y = lambda v: F(foot + v * s)  # noqa: E731
-    coat_d, pants_d, knit_d = blend(coat, "#000000", .3), blend(pants, "#000000", .3), blend(knit, "#000000", .3)
-    coat_l = blend(coat, "#ffffff", .22)
-    o = cast_shadow(x, foot, 16 * s, 44 * s, dark)
-    # boots, snow trousers
-    for bx in (-6, 2):
-        o += (f'<path d="M{X(bx - 1)} {Y(0)}v{F(-9 * s)}h{F(8 * s)}v{F(6 * s)}q{F(3 * s)} 0 {F(3 * s)} {F(3 * s)}z" fill="#3a2a22"/><path d="M{X(bx - 1.5)} '
-              f'{Y(-9)}h{F(9 * s)}v{F(2.6 * s)}h{F(-9 * s)}z" fill="#ece4d6"/><path d="M{X(bx - 1)} {Y(-.8)}h{F(11 * s)}" stroke="#1a1410" stroke-width="{F(1.6 * s)}"/>')
-    o += f'<path d="M{X(-8)} {Y(-30)}h{F(16 * s)}l{F(.5 * s)} {F(22 * s)}h{F(-7 * s)}l{F(-1.5 * s)} {F(-14 * s)}l{F(-1.5 * s)} {F(14 * s)}h{F(-7 * s)}z" fill="{pants}"/>'
-    o += (f'<path d="M{X(-8)} {Y(-30)}h{F(4 * s)}l{F(-1 * s)} {F(22 * s)}h{F(-3.5 * s)}z" fill="{pants_d}" opacity=".7"/><path d="M{X(-4.5)} '
-          f'{Y(-20)}q{F(2 * s)} {F(1 * s)} {F(3 * s)} 0M{X(2)} {Y(-22)}q{F(2 * s)} {F(1 * s)} {F(3 * s)} 0" stroke="{pants_d}" stroke-width="{F(.6 * s)}" fill="none"/>')
-    # parka: quilted, zipped, with a hem band; shading from the right
-    body = f"M{X(-11)} {Y(-49)}q{F(11 * s)} {F(-4 * s)} {F(22 * s)} 0l{F(3.5 * s)} {F(24 * s)}q{F(-14.5 * s)} {F(4 * s)} {F(-29 * s)} 0z"
-    o += f'<path d="{body}" fill="{coat}"/><path d="M{X(3)} {Y(-51)}q{F(5 * s)} 0 {F(8 * s)} {F(2 * s)}l{F(3.5 * s)} {F(24 * s)}q{F(-5 * s)} {F(2 * s)} {F(-9 * s)} {F(2 * s)}z" fill="{coat_d}" opacity=".45"/>'
-    o += f'<path d="M{X(-9)} {Y(-49)}q{F(3 * s)} {F(10 * s)} {F(-2 * s)} {F(22 * s)}" stroke="{coat_l}" stroke-width="{F(2 * s)}" fill="none" opacity=".6"/>'
-    o += "".join(f'<path d="M{X(-12 + k * .5)} {Y(-43 + k * 6)}q{F((12 - k * .5) * s)} {F(2.5 * s)} {F((24 - k) * s)} 0" stroke="{coat_d}" stroke-width="{F(.7 * s)}" fill="none"/>' for k in range(3))
-    o += f'<path d="M{X(0)} {Y(-50)}v{F(26 * s)}" stroke="{coat_d}" stroke-width="{F(1 * s)}"/><path d="M{X(-13.5)} {Y(-26)}q{F(13.5 * s)} {F(3.6 * s)} {F(27 * s)} 0v{F(2.4 * s)}q{F(-13.5 * s)} {F(3.6 * s)} {F(-27 * s)} 0z" fill="{coat_d}"/>'
-    # arms: puffy sleeves, cuffs, mittens
-    def sleeve(sx, sy, ex, ey):
-        return (f'<path d="M{F(sx)} {F(sy)}L{F(ex)} {F(ey)}" stroke="{coat}" stroke-width="{F(6.4 * s)}" stroke-linecap="round"/><path d="M{F(sx)} {F(sy)}L{F(ex)} {F(ey)}" stroke="{coat_d}" stroke-width="{F(6.4 * s)}" '
-            f'stroke-linecap="round" stroke-dasharray="{F(.6 * s)} {F(5 * s)}" opacity=".6"/><circle cx="{F(ex)}" cy="{F(ey)}" '
-            f'r="{F(3 * s)}" fill="{knit}"/><circle cx="{F(ex - .8 * s)}" cy="{F(ey - .8 * s)}" r="{F(1 * s)}" fill="#fff" opacity=".25"/>')
-    o += sleeve(x - 10 * s, foot - 46 * s, x - 12 * s, foot - 28 * s)
-    hand = (x + 14 * s, foot - 64 * s) if pose == "up" else (x + 19 * s, foot - 46 * s)
-    o += sleeve(x + 10 * s, foot - 46 * s, *hand)
-    if hold:
-        o += hold(*hand, s)
-    # scarf, wrapped with a hanging end and fringe
-    o += (f'<path d="M{X(-7)} {Y(-53)}q{F(7 * s)} {F(4 * s)} {F(14 * s)} 0v{F(4 * s)}q{F(-7 * s)} {F(4 * s)} {F(-14 * s)} 0z" fill="{knit}"/>'
-          f'<path d="M{X(-5)} {Y(-49)}l{F(-2 * s)} {F(13 * s)}h{F(5 * s)}l{F(1 * s)} {F(-12 * s)}z" fill="{knit_d}"/>'
-          f'<path d="M{X(-6.6)} {Y(-38)}h{F(5 * s)}M{X(-6.6)} {Y(-44)}h{F(5 * s)}" stroke="#fff" stroke-width="{F(1 * s)}" opacity=".7"/>'
-          + "".join(f'<path d="M{X(-7 + k * 1.2)} {Y(-36)}v{F(2 * s)}" stroke="{knit_d}" stroke-width="{F(.6 * s)}"/>' for k in range(5)))
-    # head: hair, face, ears under the bonnet
-    hy = foot - 60 * s
-    if girl:
-        o += f'<path d="M{X(-7)} {F(hy - 2 * s)}q{F(-2 * s)} {F(12 * s)} {F(1 * s)} {F(16 * s)}h{F(12 * s)}q{F(3 * s)} {F(-4 * s)} {F(1 * s)} {F(-16 * s)}z" fill="{hair}"/>'
-    o += f'<ellipse cx="{F(x)}" cy="{F(hy)}" rx="{F(7 * s)}" ry="{F(8 * s)}" fill="url(#kskin{SKINS.index(skin)})"/>'
-    o += (f'<ellipse cx="{F(x - 2.6 * s)}" cy="{F(hy + .4 * s)}" rx="{F(1 * s)}" ry="{F(1.1 * s)}" fill="#fff"/><ellipse cx="{F(x + 2.6 * s)}" '
-        f'cy="{F(hy + .4 * s)}" rx="{F(1 * s)}" ry="{F(1.1 * s)}" fill="#fff"/><circle cx="{F(x - 2.4 * s)}" cy="{F(hy + .5 * s)}" r="{F(.75 * s)}" '
-        f'fill="#3a2a1a"/><circle cx="{F(x + 2.8 * s)}" cy="{F(hy + .5 * s)}" r="{F(.75 * s)}" fill="#3a2a1a"/><path d="M{F(x - 3.6 * s)} '
-        f'{F(hy - 1.6 * s)}q{F(1 * s)} {F(-.8 * s)} {F(2.2 * s)} 0M{F(x + 1.6 * s)} {F(hy - 1.6 * s)}q{F(1 * s)} {F(-.8 * s)} {F(2.2 * s)} 0" stroke="{hair}" '
-          f'stroke-width="{F(.6 * s)}" fill="none"/><path d="M{F(x + .2 * s)} {F(hy + 1 * s)}q{F(1 * s)} {F(1.6 * s)} {F(-.4 * s)} {F(2 * s)}" '
-          f'stroke="#000" stroke-width="{F(.5 * s)}" fill="none" opacity=".25"/><path d="M{F(x - 2 * s)} {F(hy + 4.4 * s)}q{F(2 * s)} {F(1.8 * s)} {F(4 * s)} 0" '
-          f'stroke="#9a3a2a" stroke-width="{F(.7 * s)}" fill="#fff" /><ellipse cx="{F(x - 4.2 * s)}" cy="{F(hy + 2.8 * s)}" rx="{F(1.6 * s)}" ry="{F(1 * s)}" '
-          f'fill="#e85a4a" opacity=".35"/><ellipse cx="{F(x + 4.2 * s)}" cy="{F(hy + 2.8 * s)}" rx="{F(1.6 * s)}" ry="{F(1 * s)}" fill="#e85a4a" opacity=".35"/>')
-    # knitted bonnet: ribbed body, turned-up cuff, pompom
-    o += (f'<path d="M{F(x - 7.6 * s)} {F(hy - 2 * s)}q{F(-.4 * s)} {F(-10 * s)} {F(7.6 * s)} {F(-10.5 * s)}q{F(8 * s)} {F(.5 * s)} {F(7.6 * s)} {F(10.5 * s)}z" fill="{knit}"/>'
-          + "".join(f'<path d="M{F(x + (k - 3) * 2.2 * s)} {F(hy - 3 * s)}q{F(.2 * s)} {F(-4 * s)} {F((k - 3) * .5 * s)} {F(-8 * s)}" stroke="{knit_d}" stroke-width="{F(.5 * s)}" fill="none"/>' for k in range(7))
-          + f'<path d="M{F(x - 8 * s)} {F(hy - 4.4 * s)}q{F(8 * s)} {F(-2 * s)} {F(16 * s)} 0v{F(3.4 * s)}q{F(-8 * s)} {F(-2 * s)} {F(-16 * s)} 0z" fill="{knit_d}"/><path d="M{F(x + 2 * s)} {F(hy - 12.5 * s)}m{F(-3.4 * s)} 0a{F(3.4 * s)} '
-              f'{F(3.4 * s)} 0 1 0 {F(6.8 * s)} 0a{F(3.4 * s)} {F(3.4 * s)} 0 1 0 {F(-6.8 * s)} 0z" fill="#f4efe6"/><path '
-              f'd="M{F(x + 2 * s)} {F(hy - 12.5 * s)}m{F(-3.4 * s)} 0a{F(3.4 * s)} {F(3.4 * s)} 0 1 0 {F(6.8 * s)} 0" fill="#000" opacity=".1"/>')
-    if dark:
-        o += f'<path d="{body}" fill="#141a40" opacity=".18"/>'
-    return o
+    """A child in winter clothes, drawn by figure(): a parka, a knitted bonnet with a pompom and a
+    matching scarf, snow boots. `pose`: up (right hand raised) or out (held out)."""
+    held = (lambda hr, hl, u: hold(hr[0], hr[1], u * 100 / 70)) if hold else None
+    return figure(x, foot, h, coat, pants, skin, hair, kind="child", coat=-34, pose=(pose, "down"), hat="bonnet", hat_color=knit, scarf=knit,
+                  hair_style="long" if girl else "short", shoes="#3a2a22", dark=dark, hold=held)
 
 
 def donkey(x, base, dark):
@@ -241,10 +185,12 @@ def donkey(x, base, dark):
             f'<path d="M{X(-76)} {Y(-77)}l10 9M{X(-69)} {Y(-82)}C{X(-62)} {Y(-82)} {X(-56)} {Y(-88)} {X(-52)} {Y(-96)}M{X(-62)} {Y(-71)}l6-8" stroke="#5a2a14" stroke-width="2.2" fill="none"/><circle cx="{X(-66)}" cy="{Y(-78)}" r="1.6" fill="none" '
             f'stroke="#d8b04a" stroke-width="1"/><path d="M{X(-42)} {Y(-52)}q-10-6-18-30" stroke="#a8242c" stroke-width="3" fill="none"/>'
             f'<path d="M{X(-49)} {Y(-63)}q-3 0-3 4h6q0-4-3-4z" fill="#e2b84a"/><circle cx="{X(-49)}" cy="{Y(-58.4)}" r=".9" fill="#7a5a1a"/>')
-    ears = "".join(f'<g><path d="M{X(-52 + k * 6)} {Y(-95)}C{X(-58 + k * 6)} {Y(-108)} {X(-58 + k * 6)} {Y(-122)} {X(-53 + k * 6)} {Y(-130)}C{X(-48 + k * 6)} {Y(-122)} {X(-46 + k * 6)} {Y(-108)} '
-        f'{X(-48 + k * 6)} {Y(-95)}z" fill="{hide_d if k else hide}"/><path d="M{X(-51.4 + k * 6)} {Y(-98)}C{X(-55 + k * 6)} {Y(-108)} {X(-55 + k * 6)} {Y(-118)} {X(-53 + k * 6)} {Y(-124)}C{X(-50 + k * 6)} '
-        f'{Y(-116)} {X(-49 + k * 6)} {Y(-108)} {X(-50 + k * 6)} {Y(-98)}z" fill="{pale}" opacity=".8"/><path d="M{X(-56 + k * 6)} {Y(-124)}C{X(-55 + k * 6)} {Y(-127)} {X(-54 + k * 6)} {Y(-129)} '
-        f'{X(-53 + k * 6)} {Y(-130)}C{X(-51 + k * 6)} {Y(-127)} {X(-50 + k * 6)} {Y(-125)} {X(-50 + k * 6)} {Y(-123)}z" fill="{mane}"/>{sway(x - 51 + k * 6, base - 96, 6, 3.4 + k * .7, k)}</g>' for k in (1, 0))
+    # the ears rise from the poll behind the eye and lean back towards the tail, the far one more
+    ears = "".join(f'<g transform="rotate({24 + k * 12} {X(-50 + k * 2)} {Y(-95)})"><path d="M{X(-52 + k * 3)} {Y(-93)}C{X(-58 + k * 3)} '
+        f'{Y(-108)} {X(-58 + k * 3)} {Y(-122)} {X(-53 + k * 3)} {Y(-130)}C{X(-48 + k * 3)} {Y(-122)} {X(-46 + k * 3)} {Y(-108)} '
+        f'{X(-48 + k * 3)} {Y(-95)}L{X(-52 + k * 3)} {Y(-93)}z" fill="{hide_d if k else hide}"/><path d="M{X(-51.4 + k * 3)} {Y(-98)}C{X(-55 + k * 3)} {Y(-108)} {X(-55 + k * 3)} {Y(-118)} {X(-53 + k * 3)} {Y(-124)}C{X(-50 + k * 3)} '
+        f'{Y(-116)} {X(-49 + k * 3)} {Y(-108)} {X(-50 + k * 3)} {Y(-98)}z" fill="{pale}" opacity=".8"/><path d="M{X(-56 + k * 3)} {Y(-124)}C{X(-55 + k * 3)} {Y(-127)} {X(-54 + k * 3)} {Y(-129)} '
+        f'{X(-53 + k * 3)} {Y(-130)}C{X(-51 + k * 3)} {Y(-127)} {X(-50 + k * 3)} {Y(-125)} {X(-50 + k * 3)} {Y(-123)}z" fill="{mane}"/>{sway(x - 51 + k * 3, base - 96, 6, 3.4 + k * .7, k)}</g>' for k in (1, 0))
     o += motion(f'<g>{sway(x - 30, base - 62, 3.5, 4.2)}{head}{ears}</g>')
     return o
 
@@ -474,398 +420,6 @@ def saint_nicholas(dark):
 
 
 # --------------------------------------------------------------------------------------- common
-def common_defs(dark, shadow="#5a6a8a"):
-    """Gradients shared by the figures: skins, gold, the cast shadow (`shadow` is its color)."""
-    d = (f'<linearGradient id="snshadow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{shadow}" stop-opacity=".55"/>'
-         f'<stop offset="1" stop-color="{shadow}" stop-opacity="0"/></linearGradient>')
-    for k, c in enumerate(SKINS):
-        c = nightc(c, dark, .18)
-        d += lin(f"fskin{k}", [(0, blend(c, "#ffffff", .14)), (.6, c), (1, blend(c, "#000000", .18))], 1, 1)
-    d += lin("goldh", GOLD, 1, 0) + lin("goldd", GOLD, 1, 1)
-    d += lin("glass", [(0, "#ffffff"), (1, "#c8d8e8")], 1, 1) + FE.litgrad()
-    return d
-
-
-def shadow(x, foot, w, ln, dark, op=None):
-    """A long soft shadow cast to the right, tapering with distance."""
-    o = op if op is not None else (.4 if dark else .55)
-    return (f'<path d="M{F(x - w / 2)} {F(foot)}Q{F(x)} {F(foot - 2)} {F(x + w / 2)} {F(foot)}L{F(x + w / 2 + ln)} {F(foot + 4)}'
-            f'Q{F(x + ln * .5)} {F(foot + 8)} {F(x - w / 2)} {F(foot + 2)}z" fill="url(#snshadow)" opacity="{o}"/>')
-
-
-ARMS = {  # hand position per pose, in units of h/100 from the shoulder side, (dx outward, y)
-    "down": (1.5, -46), "up": (3, -114), "out": (16, -74), "wave": (8, -100), "front": (-7, -57),
-    "chest": (-10, -68), "hip": (3, -54), "raise": (11, -92), "forward": (9, -62),
-}
-_SEEN: set[str] = set()
-IRIS = ["#5a3a22", "#3a2a1a", "#4a6a8a", "#5a7a4a", "#7a5a32"]
-
-
-def _grad(c, kind="h"):
-    """A shading gradient for a garment or limb of color `c`, lit from the left: emitted once per
-    scene render, inline, and referenced by id."""
-    gid = f"g{kind}{c[1:]}"
-    if gid in _SEEN:
-        return gid, ""
-    _SEEN.add(gid)
-    lo, hi, dk = blend(c, "#ffffff", .2), c, blend(c, "#000000", .32)
-    if kind == "h":
-        d = (f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{blend(c, "#000000", .12)}"/><stop offset=".22" stop-color="{lo}"/>'
-             f'<stop offset=".5" stop-color="{hi}"/><stop offset="1" stop-color="{dk}"/></linearGradient>')
-    else:  # down a skirt or a coat: lighter at the waist, deeper at the hem
-        d = f'<linearGradient id="{gid}" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="{lo}"/><stop offset=".55" stop-color="{hi}"/><stop offset="1" stop-color="{dk}"/></linearGradient>'
-    return gid, d
-
-
-def scene(fn):
-    """Wrap a scene so that the shading gradients of its figures are emitted afresh at each render."""
-    def run(dark):
-        _SEEN.clear()
-        return fn(dark)
-    run.__name__ = fn.__name__
-    return run
-
-
-def _limb(pts, widths):
-    """A tapered limb along a polyline: the outline of the strip whose half-width varies along it."""
-    left, right = [], []
-    for i, ((px, py), w) in enumerate(zip(pts, widths, strict=True)):
-        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        n = math.hypot(dx, dy) or 1
-        nx, ny = -dy / n, dx / n
-        left.append((px + nx * w, py + ny * w))
-        right.append((px - nx * w, py - ny * w))
-    ring = left + right[::-1]
-    return "M" + "L".join(f"{F(px)} {F(py)}" for px, py in ring) + "Z"
-
-
-def _hand_shape(hx, hy, ang, u, skin_g, edge, open_=False):
-    """A hand at the end of the forearm, pointing along `ang` (degrees): palm, thumb, finger lines."""
-    s = u
-    fingers = "".join(f'<path d="M{F(1.2 * s)} {F(k * .55 * s)}h{F(1.1 * s)}" stroke="{edge}" stroke-width="{F(.22 * s)}" opacity=".7"/>' for k in (-1, 0, 1))
-    spread = (f'<path d="M{F(1.6 * s)} {F(-1.2 * s)}l{F(1.4 * s)} {F(-.7 * s)}M{F(1.8 * s)} {F(1.2 * s)}l{F(1.3 * s)} {F(.6 * s)}" stroke="{edge}" stroke-width="{F(.25 * s)}"/>' if open_ else "")
-    return (f'<g transform="translate({F(hx)} {F(hy)}) rotate({F(ang)})">'
-            f'<path d="M{F(-.8 * s)} {F(-1.4 * s)}h{F(2.6 * s)}q{F(1.4 * s)} {F(.2 * s)} {F(1.4 * s)} {F(1.4 * s)}t{F(-1.4 * s)} {F(1.4 * s)}h{F(-2.6 * s)}z" fill="url(#{skin_g})" stroke="{edge}" stroke-width="{F(.25 * s)}"/>'
-            f'<path d="M{F(.2 * s)} {F(-1.3 * s)}q{F(.8 * s)} {F(-1.4 * s)} {F(1.8 * s)} {F(-1.2 * s)}q{F(.3 * s)} {F(.6 * s)} {F(-.6 * s)} {F(1.2 * s)}z" fill="url(#{skin_g})" stroke="{edge}" stroke-width="{F(.22 * s)}"/>'
-            f'{fingers}{spread}</g>')
-
-
-def figure(x, foot, h, top, bottom, skin, hair, *, kind="adult", dress=None, coat=None, pose=("down", "down"),
-           hold=None, hold_back=None, hat=None, hair_style="short", beard=None, apron=None, shoes="#2a2220",
-           dark=False, scarf=None, smile=True, cast=True, eyes="front", collar=None, belt=None, sleeves=None, seed=0):
-    """A person seen from the front, lit from the left, drawn with real proportions: a head of 1/7.4
-    of the height for an adult (1/5 for a child), shoulders, waist and hips that differ between men
-    and women, tapered limbs bent at the elbow and knee, hands with a thumb and fingers, a face with
-    lids, irises, a nose, lips and brows, hair with volume and strands, clothes shaded by gradients
-    with seams, folds, buttons and cuffs. `dress` is a skirt hem (a y in units, e.g. -18), `coat` a
-    coat hem; `pose` the (right, left) arms, from ARMS or (dx, y); `hold(hr, hl, u)` draws what the
-    hands hold, in front, `hold_back` behind the body. Hats: cap, beret, bonnet, tyrolean, crown,
-    candles, cone, chef, wreath, straw, party, flatcap."""
-    u = h / 100
-    child = kind == "child"
-    female = dress is not None or hair_style in ("long", "bun", "braids", "ponytail")
-    r = random.Random(seed or int(x * 13 + foot * 7 + h))
-    top, bottom = nightc(top, dark), nightc(bottom, dark)
-    sl_c = nightc(sleeves, dark) if sleeves and sleeves != "bare" else top
-    skin_c = nightc(skin, dark, .18)
-    hair = nightc(hair, dark, .15)
-    edge = blend(skin_c, "#000000", .38)
-    sk = SKINS.index(skin) if skin in SKINS else 0
-    skin_g = f"fskin{sk}"
-    defs = []
-
-    def G(c, k="h"):
-        gid, d = _grad(c, k)
-        if d:
-            defs.append(d)
-        return gid
-
-    if child:
-        hy_, hrx, hry = -85, 7.6, 9.2
-        sh_y, sw, ww, hw, wy, hip_y, knee = -71, 9.8, 7.4, 8, -54, -44, -21
-    else:
-        hy_, hrx, hry = -92.5, 5.3, 6.7
-        sh_y, sw, ww, hw = -80, (10.2 if female else 11.6), (6.8 if female else 8.4), (9.4 if female else 8.8)
-        wy, hip_y, knee = -59, -48, -24
-    X = lambda v: x + v * u  # noqa: E731
-    Y = lambda v: foot + v * u  # noqa: E731
-    o = []
-    if cast:
-        o.append(shadow(x, foot, 20 * u, 46 * u, dark))
-    hands = {"right": _hand_pos("right", pose[0], child), "left": _hand_pos("left", pose[1], child)}
-    if hold_back:
-        o.append(hold_back((X(hands["right"][0]), Y(hands["right"][1])), (X(hands["left"][0]), Y(hands["left"][1])), u))
-    # long hair falls behind the shoulders
-    if hair_style in ("long", "braids", "wavy"):
-        o.append(f'<path d="M{F(X(-hrx * 1.12))} {F(Y(hy_ - 1))}C{F(X(-hrx * 1.5))} {F(Y(hy_ + 10))} {F(X(-hrx * 1.3))} {F(Y(hy_ + 18))} {F(X(-hrx * .9))} {F(Y(hy_ + 21))}'
-                 f'H{F(X(hrx * .9))}C{F(X(hrx * 1.3))} {F(Y(hy_ + 18))} {F(X(hrx * 1.5))} {F(Y(hy_ + 10))} {F(X(hrx * 1.12))} {F(Y(hy_ - 1))}z" fill="{blend(hair, "#000000", .15)}"/>')
-    # legs: thigh, knee, calf and ankle, a slight contrapposto; trousers with a crease, or bare legs
-    bare_legs = dress is not None and dress > -26
-    for side in (-1, 1):
-        stance = .8 if side < 0 else -.3
-        top_x, kx, ax = x + side * (hw - 3.6) * u, x + side * (3.4 + stance) * u, x + side * (3.2 + stance * .6) * u
-        pts = [(top_x, Y(hip_y + 2)), (kx, Y(knee)), (ax, Y(-3))]
-        wd = [3.3 * u if not child else 3 * u, 2.3 * u, 1.75 * u]
-        c = skin_c if bare_legs else bottom
-        o.append(f'<path d="{_limb(pts, wd)}" fill="url(#{skin_g if bare_legs else G(c)})" stroke="{blend(c, "#000000", .42)}" stroke-width="{F(.35 * u)}"/>')
-        if not bare_legs:
-            o.append(f'<path d="M{F(top_x + side * .4 * u)} {F(Y(hip_y + 6))}L{F(kx + side * .3 * u)} {F(Y(knee))}L{F(ax + side * .3 * u)} {F(Y(-4))}" stroke="{blend(c, "#000000", .25)}" stroke-width="{F(.3 * u)}" fill="none"/>'
-                     f'<path d="M{F(kx - 1.6 * u)} {F(Y(knee - 1))}q{F(1.6 * u)} {F(1.2 * u)} {F(3.2 * u)} 0M{F(kx - 1.2 * u)} '
-                     f'{F(Y(knee + 2))}q{F(1.2 * u)} {F(.8 * u)} {F(2.4 * u)} 0" stroke="{blend(c, "#000000", .3)}" stroke-width="{F(.3 * u)}" fill="none"/>'
-                     f'<path d="M{F(ax - 2 * u)} {F(Y(-5))}q{F(2 * u)} {F(1 * u)} {F(4 * u)} 0" stroke="{blend(c, "#000000", .35)}" stroke-width="{F(.35 * u)}" fill="none"/>')
-        # shoe: heel, vamp, toe cap and a lighter sole
-        sx = ax + side * .6 * u
-        sc = nightc(shoes, dark, .1)
-        o.append(f'<path d="M{F(sx - 2.2 * u)} {F(foot - 3.4 * u)}h{F(3.4 * u)}q{F(2.6 * u)} {F(.4 * u)} {F(3.2 * u)} {F(2.6 * u)}v{F(.8 * u)}h{F(-6.6 * u)}z" fill="{sc}"/>'
-                 f'<path d="M{F(sx - 2.4 * u)} {F(foot - .5 * u)}h{F(7 * u)}" stroke="{blend(sc, "#ffffff", .35)}" stroke-width="{F(.6 * u)}"/>'
-                 f'<path d="M{F(sx - .6 * u)} {F(foot - 2.9 * u)}q{F(1.6 * u)} {F(-.2 * u)} {F(2.8 * u)} {F(.8 * u)}" stroke="#fff" stroke-width="{F(.35 * u)}" fill="none" opacity=".35"/>')
-    # skirt or coat skirt: flared, folds radiating from the waist, a hem that catches the light
-    hem = dress if dress is not None else coat
-    if hem is not None:
-        c = top if coat is not None or dress is not None else top
-        flare = 5 + (hem - hip_y) * -.18
-        sk_path = (f"M{F(X(-ww - .4))} {F(Y(wy + 1))}H{F(X(ww + .4))}C{F(X(hw + 1))} {F(Y(hip_y))} {F(X(hw + flare * .7))} {F(Y((hip_y + hem) / 2))} {F(X(hw + flare))} {F(Y(hem))}"
-                   f"Q{F(x)} {F(Y(hem + 2.4))} {F(X(-hw - flare))} {F(Y(hem))}C{F(X(-hw - flare * .7))} {F(Y((hip_y + hem) / 2))} {F(X(-hw - 1))} {F(Y(hip_y))} {F(X(-ww - .4))} {F(Y(wy + 1))}z")
-        o.append(f'<path d="{sk_path}" fill="url(#{G(c)})" stroke="{blend(c, "#000000", .42)}" stroke-width="{F(.35 * u)}"/><path d="{sk_path}" fill="url(#{G(c, "v")})" opacity=".55"/>')
-        o.append("".join(f'<path d="M{F(X(k * 2.2))} {F(Y(wy + 4))}Q{F(X(k * 3.4))} {F(Y((wy + hem) / 2))} {F(X(k * (hw + flare) / 3.2))} '
-            f'{F(Y(hem + .8))}" stroke="{blend(c, "#000000", .28 if k > 0 else .18)}" stroke-width="{F(.4 * u)}" fill="none"/>' for k in (-3, -1.5, 0, 1.5, 3)))
-        o.append(f'<path d="M{F(X(-hw - flare + .6))} {F(Y(hem - .4))}Q{F(x)} {F(Y(hem + 2))} {F(X(hw + flare - .6))} {F(Y(hem - .4))}" stroke="{blend(c, "#ffffff", .25)}" stroke-width="{F(.5 * u)}" fill="none"/>')
-    if apron:
-        ac = nightc(apron, dark)
-        ah = (hem if hem is not None else hip_y + 18) - 2
-        o.append(f'<path d="M{F(X(-6.4))} {F(Y(wy - 1))}h{F(12.8 * u)}l{F(2.6 * u)} {F((ah - wy + 1) * u)}q{F(-9 * u)} {F(1.6 * u)} {F(-18 * u)} 0z" fill="url(#{G(ac)})"/>'
-                 f'<path d="M{F(X(-7))} {F(Y(wy - .6))}h{F(14 * u)}" stroke="{blend(ac, "#000000", .25)}" stroke-width="{F(1.6 * u)}"/>'
-                 f'<path d="M{F(X(-3))} {F(Y(wy + 6))}h{F(6 * u)}v{F(5 * u)}h{F(-6 * u)}z" fill="none" stroke="{blend(ac, "#000000", .22)}" stroke-width="{F(.35 * u)}"/>')
-    # torso: rounded shoulders, chest, waist and hips; gradient shading, armpit and waist folds
-    torso = (f"M{F(X(-2.6))} {F(Y(sh_y - 1.4))}C{F(X(-sw + 3))} {F(Y(sh_y - 1))} {F(X(-sw))} {F(Y(sh_y))} {F(X(-sw))} {F(Y(sh_y + 3))}"
-             f"C{F(X(-sw + .4))} {F(Y(sh_y + 8))} {F(X(-ww - 1))} {F(Y(wy - 6))} {F(X(-ww))} {F(Y(wy))}C{F(X(-ww - .2))} {F(Y(wy + 4))} {F(X(-hw))} {F(Y(hip_y - 3))} {F(X(-hw))} {F(Y(hip_y))}"
-             f"Q{F(x)} {F(Y(hip_y + 1.8))} {F(X(hw))} {F(Y(hip_y))}C{F(X(hw))} {F(Y(hip_y - 3))} {F(X(ww + .2))} {F(Y(wy + 4))} {F(X(ww))} {F(Y(wy))}"
-             f"C{F(X(ww + 1))} {F(Y(wy - 6))} {F(X(sw - .4))} {F(Y(sh_y + 8))} {F(X(sw))} {F(Y(sh_y + 3))}C{F(X(sw))} {F(Y(sh_y))} {F(X(sw - 3))} {F(Y(sh_y - 1))} {F(X(2.6))} {F(Y(sh_y - 1.4))}z")
-    o.append(f'<path d="{torso}" fill="url(#{G(top)})" stroke="{blend(top, "#000000", .42)}" stroke-width="{F(.35 * u)}"/>')
-    tl, td = blend(top, "#ffffff", .3), blend(top, "#000000", .3)
-    o.append(f'<path d="M{F(X(-sw + 1.6))} {F(Y(sh_y + 6))}q{F(1.6 * u)} {F(2 * u)} {F(1.4 * u)} {F(5 * u)}M{F(X(sw - 1.6))} {F(Y(sh_y + 6))}q{F(-1.6 * u)} {F(2 * u)} {F(-1.4 * u)} {F(5 * u)}'
-             f'M{F(X(-ww + 1))} {F(Y(wy - 1))}q{F(2 * u)} {F(.8 * u)} {F(4 * u)} {F(.4 * u)}M{F(X(ww - 1))} {F(Y(wy - 1.6))}q{F(-2 * u)} {F(.8 * u)} {F(-3.4 * u)} {F(.2 * u)}" stroke="{td}" stroke-width="{F(.35 * u)}" fill="none"/>')
-    o.append(f'<path d="M{F(X(-sw + .6))} {F(Y(sh_y + 2))}C{F(X(-sw + 1))} {F(Y(sh_y + 10))} {F(X(-ww - .4))} {F(Y(wy - 5))} {F(X(-ww + .4))} {F(Y(wy))}" stroke="{tl}" stroke-width="{F(.7 * u)}" fill="none" opacity=".6"/>')
-    if coat is not None or collar in ("shirt", "coat"):
-        o.append(f'<path d="M{F(x)} {F(Y(sh_y + 3))}V{F(Y(coat if coat is not None else hip_y))}" stroke="{td}" stroke-width="{F(.45 * u)}"/>'
-                 + "".join(f'<circle cx="{F(X(1))}" cy="{F(Y(sh_y + 7 + k * 7))}" r="{F(.65 * u)}" fill="{td}"/><circle cx="{F(X(.8))}" cy="{F(Y(sh_y + 6.8 + k * 7))}" r="{F(.25 * u)}" fill="{tl}"/>' for k in range(4 if not child else 3)))
-    if belt:
-        bc = nightc(belt, dark)
-        o.append(f'<path d="M{F(X(-ww - .2))} {F(Y(wy))}Q{F(x)} {F(Y(wy + 1.4))} {F(X(ww + .2))} {F(Y(wy))}" stroke="{bc}" stroke-width="{F(1.8 * u)}" fill="none"/>'
-                 f'<rect x="{F(X(-1.2))}" y="{F(Y(wy - .6))}" width="{F(2.4 * u)}" height="{F(2 * u)}" fill="none" stroke="#c8a858" stroke-width="{F(.35 * u)}"/>')
-    # neckline: shirt collar, coat lapels, or a crew neck showing the neck
-    o.append(f'<path d="M{F(X(-2.4))} {F(Y(sh_y - 1.4))}q{F(2.4 * u)} {F(3.4 * u)} {F(4.8 * u)} 0z" fill="{blend(skin_c, "#000000", .12)}"/>')
-    if collar:
-        cc = nightc(collar, dark) if collar.startswith("#") else blend(top, "#ffffff", .5)
-        o.append(f'<path d="M{F(X(-3.4))} {F(Y(sh_y - 1.4))}l{F(3.4 * u)} {F(4.4 * u)}l{F(-1.4 * u)} {F(1.6 * u)}l{F(-3 * u)} {F(-4.6 * u)}zM{F(X(3.4))} '
-            f'{F(Y(sh_y - 1.4))}l{F(-3.4 * u)} {F(4.4 * u)}l{F(1.4 * u)} {F(1.6 * u)}l{F(3 * u)} {F(-4.6 * u)}z" fill="{cc}" stroke="{blend(cc, "#000000", .3)}" stroke-width="{F(.25 * u)}"/>')
-    else:
-        o.append(f'<path d="M{F(X(-3))} {F(Y(sh_y - 1.2))}q{F(3 * u)} {F(3 * u)} {F(6 * u)} 0" stroke="{td}" stroke-width="{F(.7 * u)}" fill="none"/>')
-    # arms: tapered upper arm and forearm, bent at the elbow, cuff, hand with thumb and fingers
-    hand_pts = {}
-    for side in ("right", "left"):
-        sg = 1 if side == "right" else -1
-        hx_u, hy_u = hands[side]
-        sx, sy = X(sg * (sw - 1.8)), Y(sh_y + 2.4)
-        hx, hy = X(hx_u), Y(hy_u)
-        # elbow: out from the shoulder-hand line, a little below its middle
-        mx, my = (sx + hx) / 2, (sy + hy) / 2
-        dx, dy = hx - sx, hy - sy
-        ln = math.hypot(dx, dy) or 1
-        bend = min(4.5 * u, max(1.2 * u, (34 * u - ln) * .35 + 1.2 * u))
-        ex, ey = mx + sg * abs(dy) / ln * bend, my + abs(dx) / ln * bend * .6 + 1 * u
-        wx, wy_ = hx - (hx - ex) * .14, hy - (hy - ey) * .14
-        bare = sleeves == "bare"
-        c = skin_c if bare else sl_c
-        o.append(f'<path d="{_limb([(sx, sy), (ex, ey), (wx, wy_)], [2.5 * u, 1.85 * u, 1.45 * u])}" fill="url(#{skin_g if bare else G(c)})" stroke="{blend(c, "#000000", .42)}" stroke-width="{F(.35 * u)}" stroke-linejoin="round"/>')
-        o.append(f'<path d="M{F(ex - 1.2 * u)} {F(ey - .4 * u)}q{F(1.2 * u)} {F(1 * u)} {F(2.4 * u)} 0" stroke="{blend(c, "#000000", .3)}" stroke-width="{F(.3 * u)}" fill="none"/>')
-        if not bare:
-            cx0, cy0 = wx + (ex - wx) * .12, wy_ + (ey - wy_) * .12
-            o.append(f'<path d="{_limb([(wx, wy_), (cx0, cy0)], [1.65 * u, 1.65 * u])}" fill="{blend(c, "#000000", .18)}"/>')
-        ang = math.degrees(math.atan2(hy - wy_, hx - wx))
-        o.append(_hand_shape(wx, wy_, ang, u * .95, skin_g, edge, open_=side == "right" and pose[0] in ("wave", "up")))
-        hand_pts[side] = (hx, hy)
-    if scarf:
-        sc = nightc(scarf, dark)
-        o.append(f'<path d="M{F(X(-5))} {F(Y(sh_y - 2.6))}q{F(5 * u)} {F(3 * u)} {F(10 * u)} 0v{F(3.4 * u)}q{F(-5 * u)} {F(3 * u)} {F(-10 * u)} 0z" fill="url(#{G(sc)})"/>'
-                 f'<path d="M{F(X(-3.4))} {F(Y(sh_y + 1))}l{F(-1.6 * u)} {F(12 * u)}h{F(3.6 * u)}l{F(.6 * u)} {F(-11 * u)}z" fill="{blend(sc, "#000000", .2)}"/>'
-                 + "".join(f'<path d="M{F(X(-4.8 + k * .8))} {F(Y(sh_y + 13))}v{F(1.6 * u)}" stroke="{sc}" stroke-width="{F(.35 * u)}"/>' for k in range(5)))
-    # neck and head
-    hy = Y(hy_)
-    o.append(f'<path d="M{F(X(-1.9))} {F(hy + hry * .62 * u)}L{F(X(-2.3))} {F(Y(sh_y - .6))}h{F(4.6 * u)}L{F(X(1.9))} {F(hy + hry * .62 * u)}z" fill="url(#{skin_g})"/>'
-             f'<path d="M{F(X(-1.9))} {F(hy + hry * .7 * u)}q{F(1.9 * u)} {F(1.6 * u)} {F(3.8 * u)} 0v{F(1 * u)}q{F(-1.9 * u)} {F(1 * u)} {F(-3.8 * u)} 0z" fill="#000" opacity=".18"/>')
-    for sg in (-1, 1):
-        o.append(f'<path d="M{F(x + sg * hrx * .96 * u)} {F(hy - 1.6 * u)}q{F(sg * 1.8 * u)} {F(-.4 * u)} {F(sg * 1.6 * u)} {F(2 * u)}q{F(-sg * .2 * u)} '
-            f'{F(1.8 * u)} {F(-sg * 1.4 * u)} {F(1.6 * u)}z" fill="{skin_c if sg < 0 else blend(skin_c, "#000000", .1)}" stroke="{edge}" stroke-width="{F(.25 * u)}"/>'
-                 f'<path d="M{F(x + sg * hrx * 1.08 * u)} {F(hy - .8 * u)}q{F(sg * .7 * u)} {F(.6 * u)} {F(sg * .2 * u)} {F(1.6 * u)}" stroke="{edge}" stroke-width="{F(.2 * u)}" fill="none"/>')
-    jaw = .78 if female or child else .9
-    face = (f"M{F(x - hrx * u)} {F(hy - hry * .25 * u)}C{F(x - hrx * u)} {F(hy - hry * 1.08 * u)} {F(x + hrx * u)} {F(hy - hry * 1.08 * u)} {F(x + hrx * u)} {F(hy - hry * .25 * u)}"
-            f"C{F(x + hrx * u)} {F(hy + hry * .42 * u)} {F(x + hrx * jaw * .62 * u)} {F(hy + hry * .96 * u)} {F(x)} {F(hy + hry * u)}"
-            f"C{F(x - hrx * jaw * .62 * u)} {F(hy + hry * .96 * u)} {F(x - hrx * u)} {F(hy + hry * .42 * u)} {F(x - hrx * u)} {F(hy - hry * .25 * u)}z")
-    o.append(f'<path d="{face}" fill="url(#{skin_g})" stroke="{edge}" stroke-width="{F(.3 * u)}"/>')
-    o.append(f'<path d="M{F(x + hrx * .55 * u)} {F(hy - hry * .7 * u)}C{F(x + hrx * 1 * u)} {F(hy)} {F(x + hrx * .7 * u)} {F(hy + hry * .7 * u)} {F(x + hrx * .1 * u)} {F(hy + hry * .98 * u)}'
-             f'C{F(x + hrx * .8 * u)} {F(hy + hry * .6 * u)} {F(x + hrx * u)} {F(hy)} {F(x + hrx * .95 * u)} {F(hy - hry * .5 * u)}z" fill="#000" opacity=".08"/>')
-    # eyes: almond whites, coloured irises with pupils and catch-lights, upper lids and lashes
-    iris = IRIS[r.randrange(len(IRIS))] if sk < 3 else IRIS[r.choice((0, 1, 4))]
-    ey = hy + (.6 if child else .1) * u
-    e = hrx * .4 * u
-    ew = (1.5 if child else 1.25) * u
-    for sg in (-1, 1):
-        ex = x + sg * e
-        o.append(f'<path d="M{F(ex - ew)} {F(ey)}Q{F(ex)} {F(ey - ew * .85)} {F(ex + ew)} {F(ey)}Q{F(ex)} {F(ey + ew * .55)} {F(ex - ew)} {F(ey)}z" fill="#fbf8f4"/>'
-                 f'<circle cx="{F(ex + .1 * u)}" cy="{F(ey - .05 * u)}" r="{F(ew * .52)}" fill="{iris}"/><circle cx="{F(ex + .1 * u)}" cy="{F(ey - .05 * u)}" r="{F(ew * .26)}" fill="#120c08"/>'
-                 f'<circle cx="{F(ex - .15 * u)}" cy="{F(ey - .3 * u)}" r="{F(ew * .14)}" fill="#fff"/>'
-                 f'<path d="M{F(ex - ew * 1.1)} {F(ey + .05 * u)}Q{F(ex)} {F(ey - ew * 1.05)} {F(ex + ew * 1.1)} {F(ey - .1 * u)}" stroke="#2a1a12" stroke-width="{F(.42 * u)}" fill="none" stroke-linecap="round"/>'
-                 f'<path d="M{F(ex - ew * .9)} {F(ey - ew * .9)}Q{F(ex)} {F(ey - ew * 1.5)} {F(ex + ew * .9)} {F(ey - ew * .85)}" stroke="{blend(skin_c, "#000000", .25)}" stroke-width="{F(.2 * u)}" fill="none"/>')
-        bx = ex + sg * .2 * u
-        o.append(f'<path d="M{F(bx - sg * ew * 1.1)} {F(ey - ew * 1.55)}Q{F(bx)} {F(ey - ew * 2.25)} {F(bx + sg * ew * 1.25)} {F(ey - ew * 1.6)}" '
-            f'stroke="{blend(hair, "#000000", .1)}" stroke-width="{F((.55 if not female else .42) * u)}" fill="none" stroke-linecap="round"/>')
-    # nose: the bridge shaded on the right, the tip lit, nostrils
-    ny = hy + hry * (.36 if child else .32) * u
-    o.append(f'<path d="M{F(x + .5 * u)} {F(ey - .4 * u)}Q{F(x + 1.1 * u)} {F(ny - 1.6 * u)} {F(x + 1.3 * u)} {F(ny)}" stroke="{blend(skin_c, "#000000", .22)}" stroke-width="{F(.35 * u)}" fill="none"/>'
-             f'<path d="M{F(x - 1.2 * u)} {F(ny + .2 * u)}q{F(.5 * u)} {F(.6 * u)} {F(1.1 * u)} {F(.2 * u)}M{F(x + .1 * u)} '
-             f'{F(ny + .4 * u)}q{F(.6 * u)} {F(.2 * u)} {F(1.1 * u)} {F(-.2 * u)}" stroke="{blend(skin_c, "#000000", .38)}" stroke-width="{F(.3 * u)}" fill="none"/>'
-             f'<ellipse cx="{F(x - .3 * u)}" cy="{F(ny - .5 * u)}" rx="{F(.5 * u)}" ry="{F(.35 * u)}" fill="#fff" opacity=".25"/>')
-    # mouth: lips with a darker upper lip, a smile line, teeth for a broad smile
-    my = hy + hry * (.6 if child else .58) * u
-    mw = (2 if female or child else 2.2) * u
-    lip = blend(skin_c, "#b03a3a", .45 if female else .3)
-    if smile:
-        o.append(f'<path d="M{F(x - mw)} {F(my)}Q{F(x)} {F(my + 1.9 * u)} {F(x + mw)} {F(my)}Q{F(x)} {F(my + .5 * u)} {F(x - mw)} {F(my)}z" fill="#6a2a24"/>'
-                 f'<path d="M{F(x - mw * .7)} {F(my + .35 * u)}Q{F(x)} {F(my + .9 * u)} {F(x + mw * .7)} {F(my + .35 * u)}" stroke="#fbf8f2" stroke-width="{F(.45 * u)}" fill="none"/>'
-                 f'<path d="M{F(x - mw * .8)} {F(my + 1.3 * u)}Q{F(x)} {F(my + 2.3 * u)} {F(x + mw * .8)} {F(my + 1.3 * u)}" stroke="{lip}" stroke-width="{F(.45 * u)}" fill="none"/>'
-                 f'<path d="M{F(x - mw - .6 * u)} {F(my - .5 * u)}q{F(.4 * u)} {F(.4 * u)} {F(.6 * u)} {F(.5 * u)}M{F(x + mw + .6 * u)} '
-                 f'{F(my - .5 * u)}q{F(-.4 * u)} {F(.4 * u)} {F(-.6 * u)} {F(.5 * u)}" stroke="{blend(skin_c, "#000000", .25)}" stroke-width="{F(.25 * u)}" fill="none"/>')
-    else:
-        o.append(f'<path d="M{F(x - mw * .85)} {F(my)}Q{F(x - mw * .3)} {F(my - .6 * u)} {F(x)} {F(my - .2 * u)}Q{F(x + mw * .3)} '
-            f'{F(my - .6 * u)} {F(x + mw * .85)} {F(my)}Q{F(x)} {F(my + .4 * u)} {F(x - mw * .85)} {F(my)}z" fill="{blend(lip, "#000000", .15)}"/>'
-                 f'<path d="M{F(x - mw * .7)} {F(my + .1 * u)}Q{F(x)} {F(my + 1.4 * u)} {F(x + mw * .7)} {F(my + .1 * u)}z" fill="{lip}"/>')
-    o.append(f'<ellipse cx="{F(x - hrx * .58 * u)}" cy="{F(hy + hry * .32 * u)}" rx="{F(1.5 * u)}" ry="{F(.95 * u)}" fill="#e0604a" opacity="{.28 if child or female else .14}"/>'
-             f'<ellipse cx="{F(x + hrx * .58 * u)}" cy="{F(hy + hry * .32 * u)}" rx="{F(1.5 * u)}" ry="{F(.95 * u)}" fill="#e0604a" opacity="{.28 if child or female else .14}"/>')
-    if beard:
-        b = nightc(beard, dark, .15)
-        o.append(f'<path d="M{F(x - hrx * .98 * u)} {F(hy)}C{F(x - hrx * u)} {F(hy + hry * .8 * u)} {F(x - hrx * .5 * u)} {F(hy + hry * 1.25 * u)} {F(x)} {F(hy + hry * 1.3 * u)}'
-                 f'C{F(x + hrx * .5 * u)} {F(hy + hry * 1.25 * u)} {F(x + hrx * u)} {F(hy + hry * .8 * u)} {F(x + hrx * .98 * u)} {F(hy)}'
-                 f'C{F(x + hrx * .7 * u)} {F(hy + hry * .5 * u)} {F(x + mw)} {F(my + 2.4 * u)} {F(x)} {F(my + 2.2 * u)}C{F(x - mw)} {F(my + 2.4 * u)} {F(x - hrx * .7 * u)} {F(hy + hry * .5 * u)} {F(x - hrx * .98 * u)} {F(hy)}z" fill="{b}"/>'
-                 + "".join(f'<path d="M{F(x + k * .9 * u)} {F(my + 2.6 * u)}q{F(k * .2 * u)} {F(2 * u)} {F(k * .35 * u)} {F(3.4 * u)}" stroke="{blend(b, "#000000", .3)}" stroke-width="{F(.2 * u)}" fill="none"/>' for k in range(-3, 4))
-                 + f'<path d="M{F(x - mw - .4 * u)} {F(my + .2 * u)}Q{F(x)} {F(my - 1.8 * u)} {F(x + mw + .4 * u)} {F(my + .2 * u)}Q{F(x)} {F(my - .6 * u)} {F(x - mw - .4 * u)} {F(my + .2 * u)}z" fill="{b}"/>')
-    o.append(_hair(x, hy, hrx * u, hry * u, hair, hair_style, u, r))
-    if hat:
-        o.append(_hat(x, hy, hrx * u, hry * u, hat, u, dark))
-    if hold:
-        o.append(hold(hand_pts["right"], hand_pts["left"], u))
-    return "".join(defs) + "".join(o)
-
-
-def _hand_pos(side, pose, child):
-    if isinstance(pose, tuple):
-        dx, y = pose
-    else:
-        dx, y = ARMS[pose]
-        if child:
-            y = y * .9 + 2
-    sg = 1 if side == "right" else -1
-    return (sg * (11 + dx), y)
-
-
-def _hair(x, hy, rx, ry, c, style, u, r=None):
-    """Hair with volume: a darker mass, lighter locks combed from a parting, strands and a sheen."""
-    r = r or random.Random(int(x))
-    hi, lo = blend(c, "#ffffff", .28), blend(c, "#000000", .25)
-    if style == "bald":
-        return (f'<path d="M{F(x - rx * 1.02)} {F(hy + ry * .1)}q{F(-.4 * u)} {F(-ry * .45)} {F(rx * .2)} {F(-ry * .6)}l{F(.6 * u)} '
-            f'{F(ry * .6)}zM{F(x + rx * 1.02)} {F(hy + ry * .1)}q{F(.4 * u)} {F(-ry * .45)} {F(-rx * .2)} {F(-ry * .6)}l{F(-.6 * u)} {F(ry * .6)}z" fill="{c}"/>'
-                f'<ellipse cx="{F(x - rx * .3)}" cy="{F(hy - ry * .72)}" rx="{F(rx * .38)}" ry="{F(ry * .14)}" fill="#fff" opacity=".22"/>')
-    if style == "curly":
-        mass = "".join(f'<circle cx="{F(x + rx * math.cos(a) * 1.05)}" cy="{F(hy - ry * .28 + ry * math.sin(a) * 1.0)}" r="{F(rx * .36)}" fill="{lo}"/>' for a in [math.pi * (1 + k / 10) for k in range(11)])
-        mass += "".join(f'<circle cx="{F(x + rx * math.cos(a) * .9)}" cy="{F(hy - ry * .32 + ry * math.sin(a) * .88)}" r="{F(rx * .28)}" fill="{c}"/>' for a in [math.pi * (1.05 + k / 11) for k in range(10)])
-        mass += "".join(f'<circle cx="{F(x + rx * math.cos(a) * .85 - .4 * u)}" cy="{F(hy - ry * .45 + ry * math.sin(a) * .8)}" r="{F(rx * .12)}" fill="{hi}" opacity=".7"/>' for a in [math.pi * (1.1 + k / 8) for k in range(7)])
-        return mass
-    # the mass over the skull, then a hairline that frames the forehead
-    cap = (f'<path d="M{F(x - rx * 1.1)} {F(hy + ry * .15)}C{F(x - rx * 1.25)} {F(hy - ry * 1.05)} {F(x - rx * .2)} {F(hy - ry * 1.32)} {F(x + rx * .3)} {F(hy - ry * 1.2)}'
-           f'C{F(x + rx * 1.2)} {F(hy - ry * 1.1)} {F(x + rx * 1.28)} {F(hy - ry * .3)} {F(x + rx * 1.1)} {F(hy + ry * .15)}'
-           f'C{F(x + rx * .95)} {F(hy - ry * .35)} {F(x + rx * .6)} {F(hy - ry * .62)} {F(x - rx * .1)} {F(hy - ry * .66)}'
-           f'C{F(x - rx * .6)} {F(hy - ry * .62)} {F(x - rx * .95)} {F(hy - ry * .35)} {F(x - rx * 1.1)} {F(hy + ry * .15)}z" fill="{c}"/>')
-    locks = "".join(f'<path d="M{F(x - rx * .2)} {F(hy - ry * 1.2)}Q{F(x + k * rx * .3)} {F(hy - ry * 1.05)} {F(x + k * rx * .45)} '
-        f'{F(hy - ry * .7)}" stroke="{hi if k < 0 else lo}" stroke-width="{F(.3 * u)}" fill="none" opacity=".7"/>' for k in (-2.4, -1.6, -.8, .6, 1.4, 2.2))
-    shine = f'<path d="M{F(x - rx * .8)} {F(hy - ry * .8)}Q{F(x - rx * .4)} {F(hy - ry * 1.15)} {F(x + rx * .1)} {F(hy - ry * 1.12)}" stroke="#fff" stroke-width="{F(.5 * u)}" fill="none" opacity=".22"/>'
-    extra = ""
-    if style == "bun":
-        extra = (f'<circle cx="{F(x + rx * .15)}" cy="{F(hy - ry * 1.3)}" r="{F(rx * .5)}" fill="{c}"/><path d="M{F(x - rx * .25)} '
-            f'{F(hy - ry * 1.35)}q{F(rx * .4)} {F(-ry * .3)} {F(rx * .8)} {F(-.1 * u)}" stroke="{hi}" stroke-width="{F(.3 * u)}" fill="none"/>')
-    elif style == "ponytail":
-        extra = (f'<path d="M{F(x + rx * .85)} {F(hy - ry * .7)}C{F(x + rx * 1.9)} {F(hy - ry * .2)} {F(x + rx * 1.6)} {F(hy + ry * 1.2)} {F(x + rx * 1.1)} '
-            f'{F(hy + ry * 1.8)}C{F(x + rx * 1.2)} {F(hy + ry * .8)} {F(x + rx * 1.1)} {F(hy - ry * .1)} {F(x + rx * .7)} {F(hy - ry * .4)}z" fill="{c}"/>'
-                 f'<path d="M{F(x + rx * 1.1)} {F(hy - ry * .5)}C{F(x + rx * 1.6)} {F(hy)} {F(x + rx * 1.4)} {F(hy + ry)} {F(x + rx * 1.15)} {F(hy + ry * 1.6)}" stroke="{lo}" stroke-width="{F(.3 * u)}" fill="none"/>')
-    elif style in ("long", "wavy"):
-        extra = "".join(f'<path d="M{F(x + s * rx * 1.05)} {F(hy - ry * .2)}C{F(x + s * rx * 1.3)} {F(hy + ry * .6)} {F(x + s * rx * 1.1)} {F(hy + ry * 1.4)} {F(x + s * rx * 1.25)} {F(hy + ry * 2.2)}'
-                        f'L{F(x + s * rx * .85)} {F(hy + ry * 2.1)}C{F(x + s * rx * .9)} {F(hy + ry * 1.2)} {F(x + s * rx * .95)} {F(hy + ry * .4)} {F(x + s * rx * .9)} {F(hy - ry * .1)}z" fill="{c}"/>'
-                        f'<path d="M{F(x + s * rx * 1.05)} {F(hy + ry * .2)}C{F(x + s * rx * 1.15)} {F(hy + ry)} {F(x + s * rx * 1.02)} '
-                        f'{F(hy + ry * 1.6)} {F(x + s * rx * 1.08)} {F(hy + ry * 2.1)}" stroke="{lo if s > 0 else hi}" stroke-width="{F(.3 * u)}" fill="none"/>' for s in (-1, 1))
-    elif style == "braids":
-        extra = "".join(f'<path d="M{F(x + s * rx * .95)} {F(hy)}v{F(ry * 1.8)}" stroke="{c}" stroke-width="{F(rx * .4)}" stroke-linecap="round"/>'
-                        + "".join(f'<path d="M{F(x + s * rx * .95 - rx * .2)} {F(hy + k * ry * .3)}l{F(rx * .4)} {F(ry * .2)}" stroke="{lo}" stroke-width="{F(.25 * u)}"/>' for k in range(1, 6))
-                        + f'<circle cx="{F(x + s * rx * .95)}" cy="{F(hy + ry * 1.85)}" r="{F(rx * .18)}" fill="#d83a5a"/>' for s in (-1, 1))
-    else:  # short: a side parting and a fringe brushed across
-        extra = (f'<path d="M{F(x - rx * .9)} {F(hy - ry * .45)}C{F(x - rx * .4)} {F(hy - ry * .95)} {F(x + rx * .5)} {F(hy - ry * .85)} {F(x + rx * .95)} {F(hy - ry * .35)}'
-                 f'C{F(x + rx * .4)} {F(hy - ry * .7)} {F(x - rx * .3)} {F(hy - ry * .62)} {F(x - rx * .9)} {F(hy - ry * .45)}z" fill="{c}"/>'
-                 f'<path d="M{F(x - rx * .5)} {F(hy - ry * 1.18)}l{F(-.3 * u)} {F(ry * .5)}" stroke="{lo}" stroke-width="{F(.3 * u)}"/>')
-        if r.random() < .5:
-            extra += f'<path d="M{F(x + rx * 1.04)} {F(hy - ry * .2)}v{F(ry * .35)}M{F(x - rx * 1.04)} {F(hy - ry * .2)}v{F(ry * .35)}" stroke="{c}" stroke-width="{F(.6 * u)}"/>'
-    return cap + extra + locks + shine
-
-
-def _hat(x, hy, rx, ry, kind, u, dark):
-    t = hy - ry * .7
-    if kind == "cap":
-        return (f'<path d="M{F(x - rx * 1.08)} {F(t + 1 * u)}q{F(rx * 1.08)} {F(-ry * 1.1)} {F(rx * 2.16)} 0z" fill="{nightc("#2a4a8a", dark)}"/>'
-            f'<path d="M{F(x + rx * .2)} {F(t + 1 * u)}h{F(rx * 1.6)}q{F(-.3 * u)} {F(1.4 * u)} {F(-rx * 1.6)} {F(1 * u)}z" fill="{nightc("#1a3466", dark)}"/>')
-    if kind == "beret":
-        return (f'<path d="M{F(x - rx * 1.25)} {F(t + 1.4 * u)}q{F(-.5 * u)} {F(-ry * .9)} {F(rx * 1.3)} {F(-ry * .75)}q{F(rx * 1.3)} {F(.3 * u)} {F(rx * 1.1)} {F(ry * .75)}q{F(-rx * 1.2)} '
-            f'{F(-.8 * u)} {F(-rx * 2.4)} 0z" fill="{nightc("#1e2028", dark)}"/><path d="M{F(x)} {F(t - ry * .55)}v{F(-1.2 * u)}" stroke="#1e2028" stroke-width="{F(.6 * u)}"/>')
-    if kind == "bonnet":
-        return (f'<path d="M{F(x - rx * 1.1)} {F(t + 1.8 * u)}q{F(-.2 * u)} {F(-ry * 1.25)} {F(rx * 1.1)} {F(-ry * 1.3)}q{F(rx * 1.3)} 0 {F(rx * 1.1)} {F(ry * 1.3)}z" fill="{nightc("#c83a3a", dark)}"/><path d="M{F(x - rx * 1.15)} '
-            f'{F(t + .2 * u)}q{F(rx * 1.15)} {F(-1.4 * u)} {F(rx * 2.3)} 0v{F(2.4 * u)}q{F(-rx * 1.15)} {F(-1.4 * u)} {F(-rx * 2.3)} 0z" fill="{nightc("#9a2626", dark)}"/><circle cx="{F(x)}" cy="{F(t - ry * 1.2)}" r="{F(rx * .38)}" fill="#f4efe6"/>')
-    if kind == "tyrolean":
-        g = nightc("#3a4a2a", dark)
-        return (f'<path d="M{F(x - rx * 1.7)} {F(t + 1 * u)}q{F(rx * 1.7)} {F(-1.6 * u)} {F(rx * 3.4)} 0q{F(-rx * 1.7)} {F(1.6 * u)} {F(-rx * 3.4)} 0z" '
-            f'fill="{g}"/><path d="M{F(x - rx * .95)} {F(t + .4 * u)}l{F(.6 * u)} {F(-ry * .9)}q{F(rx * .35)} {F(-1 * u)} {F(rx * .7)} {F(.6 * u)}q{F(rx * .35)} {F(-1.6 * u)} '
-            f'{F(rx * .7)} {F(-.6 * u)}l{F(.6 * u)} {F(ry * .9)}z" fill="{g}"/><path d="M{F(x - rx * .95)} {F(t - .4 * u)}h{F(rx * 1.9)}" stroke="#a8241e" '
-            f'stroke-width="{F(.9 * u)}"/><path d="M{F(x + rx * .7)} {F(t - .6 * u)}q{F(2 * u)} {F(-4 * u)} {F(1 * u)} {F(-8 * u)}" stroke="#6a5a3a" stroke-width="{F(.8 * u)}" fill="none"/>')
-    if kind == "crown":
-        pts = "".join(f"l{F(rx * .4)} {F(-3.4 * u)}l{F(rx * .4)} {F(3.4 * u)}" for _ in range(3))
-        return (f'<path d="M{F(x - rx * 1.2)} {F(t + 1.6 * u)}v{F(-3 * u)}{pts}v{F(3 * u)}z" fill="url(#goldh)"/>'
-                f'<path d="M{F(x - rx * 1.2)} {F(t + .2 * u)}h{F(rx * 2.4)}" stroke="#a87e22" stroke-width="{F(.4 * u)}"/>'
-                + "".join(f'<circle cx="{F(x - rx * .8 + k * rx * .8)}" cy="{F(t - 2.2 * u)}" r="{F(.6 * u)}" fill="{c}"/>' for k, c in enumerate(("#c8202a", "#2a7ac8", "#2a9a4a"))))
-    if kind == "candles":
-        o = (f'<path d="M{F(x - rx * 1.25)} {F(t + 1.2 * u)}q{F(rx * 1.25)} {F(-2 * u)} {F(rx * 2.5)} 0q{F(-rx * 1.25)} {F(1 * u)} {F(-rx * 2.5)} 0z" fill="#2f6a3a"/>'
-             + "".join(f'<path d="M{F(x - rx * 1.2 + k * rx * .4)} {F(t + .4 * u)}l{F(.8 * u)} {F(-.8 * u)}l{F(.8 * u)} {F(.8 * u)}" stroke="#4a8a4a" stroke-width="{F(.6 * u)}" fill="none"/>' for k in range(6)))
-        for k in range(5):
-            cx = x - rx * .9 + k * rx * .45
-            o += f'<rect x="{F(cx - .6 * u)}" y="{F(t - 6 * u)}" width="{F(1.2 * u)}" height="{F(6 * u)}" fill="#fbf6e6"/>'
-            o += flame(cx, t - 6 * u, .45 * u, k)
-        return o
-    if kind == "cone":
-        return (f'<path d="M{F(x - rx * 1.05)} {F(t + 1.4 * u)}l{F(rx * 1.05)} {F(-16 * u)}l{F(rx * 1.05)} {F(16 * u)}z" fill="#f6f4ee"/>'
-                f'<path d="M{F(x)} {F(t - 14.6 * u)}l{F(rx * 1.05)} {F(16 * u)}h{F(-rx * .6)}z" fill="#000" opacity=".1"/>'
-                + "".join(f'<path d="M{F(x + dx * u)} {F(t + dy * u)}l.6-1.4.6 1.4-1.5-.9h1.8z" fill="#e2b84a" transform="scale(1)"/>' for dx, dy in ((-1, -4), (1.4, -8), (-.4, -11.5))))
-    if kind == "chef":
-        return (f'<rect x="{F(x - rx * .95)}" y="{F(t - 3 * u)}" width="{F(rx * 1.9)}" height="{F(3.6 * u)}" fill="#f4f4f0"/><path d="M{F(x - rx * 1.1)} '
-            f'{F(t - 2.6 * u)}q{F(-rx * .3)} {F(-6 * u)} {F(rx * .6)} {F(-6 * u)}q{F(rx * .5)} {F(-3 * u)} {F(rx)} 0q{F(rx * .9)} {F(-1 * u)} {F(rx * .6)} {F(6 * u)}z" fill="#fbfbf8"/>')
-    if kind == "wreath":
-        return "".join(f'<circle cx="{F(x - rx * 1.05 + k * rx * .3)}" cy="{F(t + 1 * u - math.sin(k / 7 * math.pi) * 1.6 * u)}" r="{F(1 * u)}" fill="{["#f2f2f2", "#f6c8d8", "#ffd86a", "#c8a8e8"][k % 4]}"/>' for k in range(8))
-    if kind == "straw":
-        return (f'<path d="M{F(x - rx * 1.9)} {F(t + 1.4 * u)}q{F(rx * 1.9)} {F(-2.4 * u)} {F(rx * 3.8)} 0q{F(-rx * 1.9)} {F(1.6 * u)} {F(-rx * 3.8)} 0z" fill="#e2c27a"/><path d="M{F(x - rx * .9)} '
-            f'{F(t + .4 * u)}q{F(rx * .9)} {F(-ry * 1.3)} {F(rx * 1.8)} 0z" fill="#d8b468"/><path d="M{F(x - rx * .9)} {F(t - .2 * u)}h{F(rx * 1.8)}" stroke="#2a4a8a" stroke-width="{F(.9 * u)}"/>')
-    if kind == "flatcap":
-        return (f'<path d="M{F(x - rx * 1.1)} {F(t + 1 * u)}q{F(rx * .4)} {F(-ry * .9)} {F(rx * 1.4)} {F(-ry * .8)}q{F(rx * .9)} {F(.2 * u)} {F(rx * .9)} {F(ry * .5)}l{F(rx * .5)} {F(ry * .35)}z" fill="{nightc("#5a5048", dark)}"/>')
-    if kind == "party":
-        return (f'<path d="M{F(x - rx * .7)} {F(t + .4 * u)}l{F(rx * .7)} {F(-12 * u)}l{F(rx * .7)} {F(12 * u)}z" fill="#e8437a"/><path d="M{F(x - rx * .35)} '
-            f'{F(t - 5 * u)}l{F(rx * .7)} {F(-1 * u)}M{F(x - rx * .5)} {F(t - 2 * u)}l{F(rx)} {F(-1.4 * u)}" stroke="#ffd86a" stroke-width="{F(.8 * u)}"/>')
-    return ""
-
-
 def room(dark, wall, wall2, floor, floor2, wx=-10, wy=110, ww=160, wh=170, outside=None, stripes=True):
     """An interior: papered wall, a window on the outside (`outside(wx, wy, ww, wh)` draws the
     view), curtains, wooden floor with boards and a skirting board."""
@@ -1360,11 +914,22 @@ def fathers_day(dark):
     o += f'<path d="M420 386L720 360" stroke="{blend(deck, "#ffffff", .25)}" stroke-width="1.4"/>' + "".join(f'<path d="M{x} {420 - (x - 420) * .066:.0f}v26" stroke="{blend(deck, "#000000", .35)}" stroke-width="5"/>' for x in (430, 560, 690))
     o += '<path d="M420 420L720 400V404L420 424z" fill="#000" opacity=".2"/>'
     # father casting a line, child with a landing net and a bucket; a lantern on the jetty
-    rod = lambda hr, hl, u: (f'<path d="M{F(hr[0])} {F(hr[1])}L{F(hr[0] - 70)} {F(hr[1] - 90)}" stroke="#3a2a1a" stroke-width="1.6"/>'  # noqa: E731
-                             f'<path d="M{F(hr[0] - 70)} {F(hr[1] - 90)}Q{F(hr[0] - 130)} {F(hr[1] - 40)} 330 330" stroke="#e8e8e8" stroke-width=".5" fill="none" opacity=".8"/>'
-                             f'<circle cx="{F(hr[0] - 2)}" cy="{F(hr[1] + 4)}" r="3" fill="#2a2a2a"/>'
-                             '<path d="M330 330v-4" stroke="#d83a3a" stroke-width="2"/><circle cx="330" cy="331" r="1.6" fill="#fff"/>')
-    o += figure(540, 394, 196, "#4a6a8a", "#5a5040", SKINS[1], HAIRS[2], pose=((-2, -76), (-4, -70)), hat="straw", beard="#4a3424", dark=dark, cast=False, hold=rod)
+    def rod(hr, hl, u):
+        """The rod held at the reel by the right hand, the butt against the hip, the left hand up
+        the blank, the tip out over the water; the line falls to the float."""
+        dx, dy = hl[0] - hr[0], hl[1] - hr[1]
+        n = math.hypot(dx, dy) or 1
+        ux, uy = dx / n, dy / n
+        bx, by = hr[0] - ux * 14, hr[1] - uy * 14
+        tx, ty = hr[0] + ux * 150, hr[1] + uy * 150
+        mx, my = hr[0] + ux * 75, hr[1] + uy * 75 + 4
+        return (f'<path d="M{F(bx)} {F(by)}Q{F(mx)} {F(my)} {F(tx)} {F(ty)}" stroke="#2a2018" stroke-width="2" fill="none" stroke-linecap="round"/>'
+                f'<path d="M{F(bx)} {F(by)}L{F(hr[0] + ux * 10)} {F(hr[1] + uy * 10)}" stroke="#7a5a3a" stroke-width="3.4" stroke-linecap="round"/>'
+                f'<circle cx="{F(hr[0] + ux * 3)}" cy="{F(hr[1] + uy * 3 + 4)}" r="3.4" fill="#3a3a40"/><path d="M{F(hr[0] + ux * 3)} {F(hr[1] + uy * 3 + 4)}l3 2" stroke="#8a8a90" stroke-width="1"/>'
+                + "".join(f'<circle cx="{F(hr[0] + ux * d)}" cy="{F(hr[1] + uy * d + 2.6 * (d / 150) ** 2 * 6)}" r="1" fill="none" stroke="#8a8a90" stroke-width=".6"/>' for d in (40, 70, 100, 130))
+                + f'<path d="M{F(tx)} {F(ty)}Q{F(tx - 30)} {F(ty + 60)} 330 330" stroke="#e8e8e8" stroke-width=".5" fill="none" opacity=".8"/>'
+                '<path d="M330 330v-4" stroke="#d83a3a" stroke-width="2"/><circle cx="330" cy="331" r="1.6" fill="#fff"/>')
+    o += figure(540, 394, 196, "#4a6a8a", "#5a5040", SKINS[1], HAIRS[2], pose=((-8, -56), (6, -74)), hat="straw", beard="#4a3424", dark=dark, cast=False, hold=rod)
     net = lambda hr, hl, u: (f'<path d="M{F(hr[0])} {F(hr[1])}l{F(16 * u)} {F(-22 * u)}" stroke="#7a5a3a" stroke-width="{F(1 * u)}"/>'  # noqa: E731
                              f'<ellipse cx="{F(hr[0] + 19 * u)}" cy="{F(hr[1] - 26 * u)}" rx="{F(5 * u)}" ry="{F(4 * u)}" fill="none" stroke="#3a3a3a" stroke-width="{F(.7 * u)}"/>'
                              f'<path d="M{F(hr[0] + 14 * u)} {F(hr[1] - 26 * u)}q{F(5 * u)} {F(10 * u)} {F(10 * u)} 0" stroke="#5a5a5a" stroke-width="{F(.4 * u)}" fill="#fff" fill-opacity=".15"/>')
@@ -1905,14 +1470,24 @@ def splash(x, y, s, cols, seed):
 
 
 def bonfire(x, base, s):
-    """The Holika Dahan pyre: crossed logs and tall licking flames (no round glow)."""
-    o = "".join(f'<path d="M{F(x + dx * s)} {F(base)}L{F(x + dx * .2 * s)} {F(base - 40 * s)}" stroke="#4a2a14" stroke-width="{F(5 * s)}" stroke-linecap="round"/>' for dx in (-30, -16, 0, 16, 30))
-    for k, (c, h, w) in enumerate((("#e8401a", 80, 30), ("#ff8a1a", 62, 22), ("#ffd24a", 40, 12))):
-        d = (f"M{F(x - w * s)} {F(base - 10 * s)}C{F(x - w * s)} {F(base - h * .5 * s)} {F(x - 4 * s)} {F(base - h * .6 * s)} {F(x)} "
-             f"{F(base - h * s)}C{F(x + 6 * s)} {F(base - h * .6 * s)} {F(x + w * s)} {F(base - h * .4 * s)} {F(x + w * s)} {F(base - 10 * s)}z")
-        o += motion(f'<path d="{d}" fill="{c}"><animateTransform attributeName="transform" type="skewX" values="0;4;-3;2;0" dur="{1.2 + k * .3:.1f}s" repeatCount="indefinite"/></path>') if k else f'<path d="{d}" fill="{c}"/>'
-    o += "".join(motion(f'<circle cx="{F(x + dx * s)}" cy="{F(base - 60 * s)}" r="1.2" fill="#ffd24a"><animate attributeName="cy" values="{F(base - 60 * s)};{F(base - 140 * s)}" dur="{1.6 + k * .4:.1f}s" '
-        f'begin="-{k * .5:.1f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="{1.6 + k * .4:.1f}s" begin="-{k * .5:.1f}s" repeatCount="indefinite"/></circle>') for k, dx in enumerate((-10, 4, 14, -4)))
+    """The Holika Dahan pyre: a teepee of logs with bark and cut ends, glowing embers, and tongues of
+    flame that lick and flicker about the fire's own base (no round glow), sparks rising."""
+    o = f'<g transform="translate({F(x)} {F(base)}) scale({F(s)})">'
+    o += '<ellipse cx="0" cy="2" rx="40" ry="5" fill="#2a1a10" opacity=".35"/>'
+    for dx in (-34, -22, -10, 6, 18, 32):
+        o += f'<path d="M{dx} 0L{F(dx * .18)} -46" stroke="#4a2a14" stroke-width="6" stroke-linecap="round"/><path d="M{dx - 1} -2L{F(dx * .18 - 1)} -44" stroke="#7a4a24" stroke-width="1.4"/>'
+    o += '<path d="M-38 -6h76" stroke="#5a3418" stroke-width="7" stroke-linecap="round"/><ellipse cx="-38" cy="-6" rx="3.4" ry="3.6" fill="#c8965a"/><ellipse cx="38" cy="-6" rx="3.4" ry="3.6" fill="#c8965a"/>'
+    o += '<path d="M-26 -2q26 -10 52 0z" fill="#e8401a"/><path d="M-18 -3q18 -6 36 0z" fill="#ffb01a"/>'
+    o += "</g>"
+    flames = ""
+    for k, (c, hh, w, dx) in enumerate((("#d8301a", 92, 30, 0), ("#ff7a1a", 70, 22, -4), ("#ffb82a", 50, 14, 3), ("#fff0a0", 26, 7, 0))):
+        d = (f"M{-w} -6C{-w} {F(-hh * .45)} {F(-w * .3)} {F(-hh * .6)} {dx} {-hh}C{F(w * .2)} {F(-hh * .7)} {F(w * .6)} {F(-hh * .55)} {F(w * .35)} {F(-hh * .85)}"
+             f"C{F(w * 1.1)} {F(-hh * .5)} {w} {F(-hh * .3)} {w} -6z")
+        flames += (f'<path d="{d}" fill="{c}"><animateTransform attributeName="transform" type="scale" values="1 1;.94 1.08;1.04 .94;1 1" dur="{.9 + k * .25:.2f}s" repeatCount="indefinite"/></path>')
+    o += motion(f'<g transform="translate({F(x)} {F(base)}) scale({F(s)})"><g><animateTransform attributeName="transform" type="skewX" values="0;5;-4;2;0" dur="1.7s" repeatCount="indefinite"/>{flames}</g></g>')
+    o += "".join(motion(f'<circle cx="{F(x + dx * s)}" cy="{F(base - 70 * s)}" r="1.2" fill="#ffd24a"><animate attributeName="cy" values="{F(base - 70 * s)};{F(base - 150 * s)}" dur="{1.6 + k * .4:.1f}s" '
+                         f'begin="-{k * .5:.1f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" '
+                         f'dur="{1.6 + k * .4:.1f}s" begin="-{k * .5:.1f}s" repeatCount="indefinite"/></circle>') for k, dx in enumerate((-10, 4, 14, -4, 8)))
     return o
 
 
@@ -1931,7 +1506,7 @@ def holi(dark):
     o += "".join(f'<ellipse cx="{F(r.uniform(-340, 720))}" cy="{F(r.uniform(372, 476))}" rx="{F(r.uniform(4, 16))}" ry="{F(r.uniform(1.6, 4))}" fill="{nightc(r.choice(cols), dark, .3)}" opacity=".55"/>' for _ in range(40))
     o += bunting(-360, 130, 720, 140, 22, 40, ["#f2b11a", "#e8306a", "#2a9a4a", "#f06a1a"], "#5a5a5a", 11, 5, "tri")
     if dark:
-        o += bonfire(470, 380, .9)
+        o += bonfire(250, 392, 1)
     # brass plates heaped with powder
     for (px, c) in ((470, cols[0]), (500, cols[1]), (530, cols[3])):
         o += f'<ellipse cx="{px}" cy="452" rx="14" ry="4" fill="#c8a040"/><path d="M{px - 10} 451q10-14 20 0z" fill="{c}"/>'
@@ -2030,7 +1605,7 @@ def day_of_the_dead(dark):
     o += "".join(marigold(x, 384, 4) for x in range(486, 706, 14))
     # a woman sets marigolds on the altar, a child holds a candle; monarch butterflies
     flowers = lambda hr, hl, u: "".join(marigold(hr[0] + dx * u, hr[1] - 3 * u + abs(dx) * .3 * u, 2 * u) for dx in (-3, 0, 3))  # noqa: E731
-    o += copal(466, 470, dark)
+    o += copal(500, 472, dark)
     for (fx, fy, c) in ((506, 248, "#e8306a"), (684, 248, "#f2b11a"), (488, 298, "#9a3ac8"), (702, 298, "#2a9a8a"), (522, 206, "#f06a1a"), (668, 206, "#3a6ae8")):
         o += "".join(f'<ellipse cx="{F(fx + 5 * math.cos(a))}" cy="{F(fy + 5 * math.sin(a))}" rx="4" ry="2.4" transform="rotate({F(math.degrees(a))} {F(fx + 5 * math.cos(a))} '
             f'{F(fy + 5 * math.sin(a))})" fill="{nightc(c, dark, .25)}"/>' for a in [j * math.pi / 3 for j in range(6)]) + f'<circle cx="{fx}" cy="{fy}" r="2.6" fill="#fff6c0"/>'
@@ -2186,11 +1761,20 @@ def cornucopia(x, base, dark):
 
 
 def copal(x, base, dark):
-    """A clay incense burner with a thin trail of copal smoke rising and drifting."""
-    o = f'<path d="M{x - 8} {base}l2-10h12l2 10z" fill="{nightc("#a8643a", dark)}"/><path d="M{x - 10} {base - 10}h20q-2-6-10-6t-10 6z" fill="{nightc("#c8744a", dark)}"/>'
-    smoke = (f'<path d="M{x} {base - 14}c-6-10 6-16 0-26s6-16 0-26" stroke="#e8e4dc" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round">'
-             f'<animateTransform attributeName="transform" type="skewX" values="0;6;-4;0" dur="5s" repeatCount="indefinite"/></path>')
-    return o + motion(smoke)
+    """A popoxcomitl, the clay incense burner of the ofrenda: a footed bowl with incised bands and
+    glowing embers of copal, three wisps of smoke curling up from it and thinning as they rise."""
+    clay, clay_d = nightc("#b8643a", dark), nightc("#7a3a1e", dark)
+    o = (f'<ellipse cx="{x}" cy="{base + 1}" rx="13" ry="2.4" fill="#000" opacity=".2"/><path d="M{x - 7} {base}l2-8h10l2 8z" fill="{clay_d}"/>'
+         f'<path d="M{x - 13} {base - 8}q0 -12 13 -13q13 1 13 13z" fill="{clay}"/><path d="M{x - 12} {base - 13}h24M{x - 11} {base - 16}h22" stroke="{clay_d}" stroke-width=".8"/>'
+         + "".join(f'<path d="M{x - 10 + k * 4} {base - 13}l2 -3 2 3" stroke="#e8c890" stroke-width=".6" fill="none"/>' for k in range(6))
+         + f'<ellipse cx="{x}" cy="{base - 20}" rx="12" ry="2.6" fill="{clay_d}"/><ellipse cx="{x}" cy="{base - 20.4}" rx="9" ry="1.8" fill="#e8501a"/>'
+         f'<circle cx="{x - 3}" cy="{base - 20.6}" r="1.4" fill="#ffd24a"/><circle cx="{x + 3}" cy="{base - 20.2}" r="1" fill="#ffb02a"/>')
+    o += ('<linearGradient id="copalsmoke" x1="0" y1="0" x2="0" y2="-100" gradientUnits="userSpaceOnUse">'
+          '<stop offset="0" stop-color="#f2eee6" stop-opacity=".75"/><stop offset="1" stop-color="#f2eee6" stop-opacity="0"/></linearGradient>')
+    wisps = "".join(f'<path d="M{dx} 0c{-4 + k * 2} -12 {6 - k} -20 {1 + k} -32s{-7 + k} -22 {-1 + k * 2} -40s{6 - k} -18 {2 - k} -28" stroke="url(#copalsmoke)" stroke-width="{2.6 - k * .6:.1f}" fill="none" stroke-linecap="round"/>'
+                    for k, dx in enumerate((0, -3, 3)))
+    o += motion(f'<g transform="translate({x} {base - 22})"><g><animateTransform attributeName="transform" type="skewX" values="0;7;-5;0" dur="6s" repeatCount="indefinite"/>{wisps}</g></g>')
+    return o
 
 
 def straw_goat(x, base, s):
@@ -2212,7 +1796,7 @@ def dhol(hx, hy, u):
             + "</g>")
 
 
-SCENES = {k: scene(v) for k, v in {
+SCENES = {
     "saint-nicholas": saint_nicholas,
     "saint-lucy": saint_lucy,
     "epiphany": epiphany,
@@ -2228,4 +1812,4 @@ SCENES = {k: scene(v) for k, v in {
     "thanksgiving": thanksgiving,
     "day-of-the-dead": day_of_the_dead,
     "holi": holi,
-}.items()}
+}
