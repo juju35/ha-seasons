@@ -5,7 +5,7 @@
     python scripts/screenshots.py
 
 Captures: spring, summer, autumn, winter, valentine, st-patrick, easter, halloween, christmas,
-new-year and birthday, each -light and
+new-year, birthday, lunar-new-year, diwali, ramadan, hanukkah, kings-day, pride and wedding, each -light and
 -dark (screenshots/*.png). They render the still « Lite » version of each theme (same scenery, no
 animation), so a capture only changes when the theme does.
 
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import unquote
@@ -39,6 +40,13 @@ THEMES = {
     "christmas": "Seasons Christmas",
     "new-year": "Seasons New Year",
     "birthday": "Seasons Birthday",
+    "lunar-new-year": "Seasons Lunar New Year",
+    "diwali": "Seasons Diwali",
+    "ramadan": "Seasons Ramadan",
+    "hanukkah": "Seasons Hanukkah",
+    "kings-day": "Seasons Kings Day",
+    "pride": "Seasons Pride",
+    "wedding": "Seasons Wedding",
 }
 
 FPS, SECONDS, GIF_WIDTH = 8, 6, 560
@@ -172,7 +180,10 @@ def main() -> None:
         browser = p.chromium.launch(args=["--disable-partial-raster"])
         ctx = browser.new_context(viewport={"width": 1280, "height": 800})
         tab = ctx.new_page()
+        only = sys.argv[1:]
         for slug, name in THEMES.items():
+            if only and slug not in only:
+                continue
             for mode in ("light", "dark"):
                 tab.set_content(page(variables(name, mode)))
                 tab.wait_for_timeout(300)

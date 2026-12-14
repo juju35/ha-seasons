@@ -5,7 +5,8 @@ blueprint:
     autumn or winter, or a special period that takes precedence — birthdays, New Year
     (31 December – 1 January), Christmas (1 – 30 December), Easter (Holy Saturday to Easter
     Monday), Halloween (24 – 31 October), St Patrick's Day (17 March) and Valentine's Day
-    (14 February). Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
+    (14 February). Optional holidays, off until you switch them on: wedding anniversaries,
+    Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month. Runs at midnight, when Home Assistant starts and when automations are reloaded (so a
     new or edited automation applies right away).
 
 
@@ -49,6 +50,19 @@ blueprint:
           selector:
             text:
               multiple: true
+    wedding_section:
+      name: Wedding anniversaries
+      icon: mdi:ring
+      input:
+        weddings:
+          name: Wedding dates
+          description: >-
+            One date per line, as MM-DD (for example 06-21). A full date (YYYY-MM-DD) works too;
+            the year is ignored. Leave empty to never use the wedding theme.
+          default: []
+          selector:
+            text:
+              multiple: true
     periods_section:
       name: Special periods
       icon: mdi:calendar-star
@@ -84,6 +98,44 @@ blueprint:
           default: true
           selector:
             boolean:
+    holidays_section:
+      name: More holidays
+      icon: mdi:party-popper
+      description: >-
+        Holidays of other calendars, off by default. Their dates come from astronomical tables
+        for 2027 – 2045: local observance can differ by a day.
+      input:
+        lunar_new_year:
+          name: Lunar New Year (eve to the third day)
+          default: false
+          selector:
+            boolean:
+        diwali:
+          name: Diwali (the five days, Dhanteras to Bhai Dooj)
+          default: false
+          selector:
+            boolean:
+        ramadan:
+          name: Ramadan and Eid al-Fitr (1 Ramadan to the third day of Eid)
+          default: false
+          selector:
+            boolean:
+        hanukkah:
+          name: Hanukkah (the eight nights, from the first candle)
+          description: Takes precedence over Christmas on the days they share.
+          default: false
+          selector:
+            boolean:
+        kings_day:
+          name: King's Day (27 April, or 26 April when the 27th is a Sunday)
+          default: false
+          selector:
+            boolean:
+        pride:
+          name: Pride month (June)
+          default: false
+          selector:
+            boolean:
     display_section:
       name: Display
       icon: mdi:palette
@@ -117,7 +169,19 @@ variables:
   use_halloween: !input halloween
   use_st_patrick: !input st_patrick
   use_valentine: !input valentine
+  weddings: !input weddings
+  use_lunar_new_year: !input lunar_new_year
+  use_diwali: !input diwali
+  use_ramadan: !input ramadan
+  use_hanukkah: !input hanukkah
+  use_kings_day: !input kings_day
+  use_pride: !input pride
   lite: !input lite
+  # First and last day of each moving holiday, 2027 – 2045 (lunisolar and lunar calendars)
+  lunar_new_year_days: [['2027-02-05', '2027-02-08'], ['2028-01-25', '2028-01-28'], ['2029-02-12', '2029-02-15'], ['2030-02-02', '2030-02-05'], ['2031-01-22', '2031-01-25'], ['2032-02-10', '2032-02-13'], ['2033-01-30', '2033-02-02'], ['2034-02-18', '2034-02-21'], ['2035-02-07', '2035-02-10'], ['2036-01-27', '2036-01-30'], ['2037-02-14', '2037-02-17'], ['2038-02-03', '2038-02-06'], ['2039-01-23', '2039-01-26'], ['2040-02-11', '2040-02-14'], ['2041-01-31', '2041-02-03'], ['2042-01-21', '2042-01-24'], ['2043-02-09', '2043-02-12'], ['2044-01-29', '2044-02-01'], ['2045-02-16', '2045-02-19']]
+  diwali_days: [['2027-10-27', '2027-10-31'], ['2028-10-15', '2028-10-19'], ['2029-11-03', '2029-11-07'], ['2030-10-24', '2030-10-28'], ['2031-11-12', '2031-11-16'], ['2032-10-31', '2032-11-04'], ['2033-10-20', '2033-10-24'], ['2034-11-08', '2034-11-12'], ['2035-10-28', '2035-11-01'], ['2036-10-16', '2036-10-20'], ['2037-11-04', '2037-11-08'], ['2038-10-25', '2038-10-29'], ['2039-11-13', '2039-11-17'], ['2040-11-02', '2040-11-06'], ['2041-10-22', '2041-10-26'], ['2042-11-10', '2042-11-14'], ['2043-10-30', '2043-11-03'], ['2044-10-18', '2044-10-22'], ['2045-11-06', '2045-11-10']]
+  ramadan_days: [['2027-02-08', '2027-03-11'], ['2028-01-28', '2028-02-28'], ['2029-01-16', '2029-02-16'], ['2030-01-05', '2030-02-06'], ['2030-12-26', '2031-01-26'], ['2031-12-15', '2032-01-16'], ['2032-12-04', '2033-01-04'], ['2033-11-23', '2033-12-25'], ['2034-11-12', '2034-12-14'], ['2035-11-01', '2035-12-03'], ['2036-10-20', '2036-11-21'], ['2037-10-10', '2037-11-10'], ['2038-09-30', '2038-10-31'], ['2039-09-19', '2039-10-21'], ['2040-09-07', '2040-10-09'], ['2041-08-28', '2041-09-28'], ['2042-08-17', '2042-09-17'], ['2043-08-06', '2043-09-06'], ['2044-07-26', '2044-08-26'], ['2045-07-15', '2045-08-16']]
+  hanukkah_days: [['2027-12-24', '2027-12-31'], ['2028-12-12', '2028-12-19'], ['2029-12-01', '2029-12-08'], ['2030-12-20', '2030-12-27'], ['2031-12-09', '2031-12-16'], ['2032-11-27', '2032-12-04'], ['2033-12-16', '2033-12-23'], ['2034-12-06', '2034-12-13'], ['2035-12-25', '2036-01-01'], ['2036-12-13', '2036-12-20'], ['2037-12-02', '2037-12-09'], ['2038-12-21', '2038-12-28'], ['2039-12-11', '2039-12-18'], ['2040-11-29', '2040-12-06'], ['2041-12-17', '2041-12-24'], ['2042-12-07', '2042-12-14'], ['2043-12-26', '2044-01-02'], ['2044-12-14', '2044-12-21'], ['2045-12-03', '2045-12-10']]
 
 actions:
   - variables:
@@ -156,13 +220,28 @@ actions:
         {%- set m = (a + 11 * h + 22 * l) // 451 -%}
         {%- set easter = today.replace(month=(h + l - 7 * m + 114) // 31, day=((h + l - 7 * m + 114) % 31) + 1) -%}
         {%- set from_easter = (today.date() - easter.date()).days -%}
+        {%- set iso = today.strftime('%Y-%m-%d') -%}
+        {%- set wedding_dates = weddings | map('trim') | map('regex_replace', '^\d{4}-', '') | list -%}
+        {%- set ns = namespace(lunar=false, diwali=false, ramadan=false, hanukkah=false) -%}
+        {%- for r in lunar_new_year_days if r[0] <= iso <= r[1] -%}{%- set ns.lunar = true -%}{%- endfor -%}
+        {%- for r in diwali_days if r[0] <= iso <= r[1] -%}{%- set ns.diwali = true -%}{%- endfor -%}
+        {%- for r in ramadan_days if r[0] <= iso <= r[1] -%}{%- set ns.ramadan = true -%}{%- endfor -%}
+        {%- for r in hanukkah_days if r[0] <= iso <= r[1] -%}{%- set ns.hanukkah = true -%}{%- endfor -%}
+        {%- set kings_day = md == '04-27' and today.weekday() != 6 or md == '04-26' and today.weekday() == 5 -%}
         {%- if calendar_birthday | bool or md in dates -%}Birthday
+        {%- elif md in wedding_dates -%}Wedding
         {%- elif use_new_year and md in ['12-31', '01-01'] -%}New Year
+        {%- elif use_hanukkah and ns.hanukkah -%}Hanukkah
         {%- elif use_christmas and '12-01' <= md <= '12-30' -%}Christmas
         {%- elif use_easter and -1 <= from_easter <= 1 -%}Easter
+        {%- elif use_lunar_new_year and ns.lunar -%}Lunar New Year
+        {%- elif use_diwali and ns.diwali -%}Diwali
         {%- elif use_halloween and '10-24' <= md <= '10-31' -%}Halloween
         {%- elif use_st_patrick and md == '03-17' -%}St Patrick
         {%- elif use_valentine and md == '02-14' -%}Valentine
+        {%- elif use_kings_day and kings_day -%}Kings Day
+        {%- elif use_ramadan and ns.ramadan -%}Ramadan
+        {%- elif use_pride and md[:2] == '06' -%}Pride
         {%- elif '03-20' <= md < '06-21' -%}Spring
         {%- elif '06-21' <= md < '09-23' -%}Summer
         {%- elif '09-23' <= md < '12-21' -%}Autumn

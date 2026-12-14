@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 - 2026-12-14
+
+### Features
+- Seven new themes, each light and dark, animated and Lite, for the holidays of Spook's set: **Seasons Lunar New Year** (pagoda, lanterns, plum blossom and a dragon dance), **Seasons Diwali** (haveli, diyas, rangoli, kandils, fireworks and sky lanterns), **Seasons Ramadan** (mosque, fanous lanterns, fountain and an iftar table), **Seasons Hanukkah** (the lit hanukkiah in a window, a snowy street, dreidels and gelt), **Seasons Kings Day** (canal houses in orange, a flea market and a party boat), **Seasons Pride** (a parade with a float, a rainbow crosswalk and a balloon arch) and **Seasons Wedding** (a garden ceremony under a flower arch).
+- Blueprint: wedding anniversaries (a list of dates), and optional Lunar New Year, Diwali, Ramadan and Eid al-Fitr, Hanukkah, King's Day and Pride month, off by default. The moving dates come from astronomical tables for 2027 – 2045; Hanukkah takes precedence over Christmas on the days they share.
+
+### Performance
+- Lighter theme file, with no visible change: a paint worn by many shapes (fill, stroke, width, opacity…) is written once in each scene as a CSS class, and numbers lose their leading zero — every theme, the new ones included (about −12 %).
+
 ## 1.6.0 - 2026-12-13
 
 ### Features
