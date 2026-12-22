@@ -20,7 +20,8 @@ STARRY_NIGHT = {
         "tree": {"trunk": "#6b3f1f",
                  "garland": "#e9b949", "lights": ["#ffc61a", "#e8344a", "#2b8ae6"],
                  "balls": ["#c8102e", "#e0a526"], "star": "#f2b51d", "drift": "#ffffff"},
-        "ground": {"back": "#f1f5fc", "front": "#ffffff", "fence": False},
+        "ground": {"far": "#d9e4f5", "back": "#eaf0fb", "front": "#ffffff", "shade": "#c3d2ec",
+                   "hollow": "#9fb5dc", "wood": "#93abc9", "fir": "#2f5d4c"},
     },
     "dark": {
         "sky": {"stars": True, "moon": "#fdf3c6", "moon_opacity": 1, "snow": "#ffffff",
@@ -28,7 +29,8 @@ STARRY_NIGHT = {
         "tree": {"trunk": "#6b3f1f",
                  "garland": "#f6d36b", "lights": ["#ffd34d", "#ff5a5a", "#7dd3fc"],
                  "balls": ["#d62839", "#e9b949"], "star": "#ffd34d", "drift": "#dfe6f4"},
-        "ground": {"back": "#aebbd8", "front": "#d4dcee", "fence": False},
+        "ground": {"far": "#6f80ad", "back": "#a3b2d5", "front": "#dbe3f3", "shade": "#7f90bd",
+                   "hollow": "#5f71a3", "wood": "#2a3a66", "fir": "#1b3a3c"},
     },
 }
 
@@ -520,31 +522,106 @@ def tree_svg(t: dict, animated: bool = True, part: str = "all") -> str:
     return "".join(p)
 
 
-def ground_svg(g: dict, animated: bool = True) -> str:
-    """Snowy hills, 1600 x 220 units; the Chalet adds a chalet and a fence strung with lights."""
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 220">',
-         f'<path d="M0 110Q260 40 560 96T1100 84T1600 72V220H0Z" fill="{g["back"]}"/>']
-    if g.get("chalet"):
-        c = g["chalet"]
-        p.append(
-            '<g transform="translate(120 34)">'
-            f'<rect x="20" y="58" width="120" height="58" fill="{c["wall"]}"/>'
-            f'<path d="M4 62L80 8L156 62Z" fill="{c["roof"]}"/>'
-            '<path d="M2 62L80 6L158 62" stroke="#ffffff" stroke-width="7" fill="none" stroke-linejoin="round"/>'
-            f'<rect x="38" y="72" width="22" height="18" fill="{c["window"]}"/><rect x="100" y="72" width="22" height="18" fill="{c["window"]}"/>'
-            '<rect x="70" y="80" width="18" height="36" fill="#4a2a18"/><rect x="118" y="14" width="12" height="24" fill="#6b3420"/></g>'
-        )
-    if g.get("fence"):
-        posts = "".join(f'<rect x="{x}" y="96" width="8" height="44" rx="2"/>' for x in range(330, 760, 70))
-        p.append(f'<g fill="{g["wood"]}">{posts}</g>')
-        wire = "".join(f"Q{x + 35} 128 {x + 70} 102" for x in range(334, 734, 70))
-        p.append(f'<path d="M334 102{wire}" stroke="#2b3a2e" stroke-width="2" fill="none"/>')
-        bulbs = [(x + 35, 116) for x in range(334, 734, 70)] + [(x + 18, 110) for x in range(334, 734, 70)] + [(x + 52, 110) for x in range(334, 734, 70)]
-        for k in range(3):
-            dots = "".join(f'<circle cx="{x}" cy="{y}" r="6" fill="{g["bulbs"][(k + i) % 3]}"/>' for i, (x, y) in enumerate(bulbs[k::3]))
-            p.append(f"<g>{dots}{twinkle(k * 0.45, 1.4, animated)}</g>")
-    p.append(f'<path d="M0 160Q380 110 820 150T1600 140V220H0Z" fill="{g["front"]}"/>')
-    p.append("</svg>")
+def _crest(kind: str, x: float) -> float:
+    """Height of the snow at x: the wooded far ridge, the middle hill, the near field."""
+    if kind == "far":
+        return 62 + 15 * math.sin(x / 190 + 0.6) + 7 * math.sin(x / 71)
+    if kind == "mid":
+        return 100 - 24 * math.sin(x / 255 - 0.35) - 6 * math.sin(x / 97 + 1)
+    return 158 - 11 * math.sin(x / 330 + 0.5) - 4 * math.sin(x / 120)
+
+
+def _slope(kind: str, close: bool = True) -> str:
+    pts = [(x, _crest(kind, x)) for x in range(-40, 1681, 40)]
+    d = f"M{pts[0][0]} {pts[0][1]:.0f}"
+    for (x0, y0), (x1, y1) in pairwise(pts):
+        d += f"Q{x0} {y0:.1f} {(x0 + x1) / 2:g} {(y0 + y1) / 2:.1f}"
+    return d + (f"L1640 {GROUND_BOTTOM}H-40Z" if close else "")
+
+
+GROUND_TOP, GROUND_BOTTOM = -60, 220
+
+
+def _far_wood(rnd: random.Random) -> str:
+    """The fir wood on the far ridge, one jagged silhouette thinning out in clearings."""
+    d, x = "", -10.0
+    while x < 1610:
+        density = min(1, (math.sin(x / 130 + 2) + 0.8) * 1.3)  # the firs get smaller towards a clearing
+        if density > 0.1:
+            h, w = rnd.uniform(17, 38) * (0.35 + 0.65 * density), rnd.uniform(5.5, 8.5) * (0.5 + 0.5 * density)
+            y = _crest("far", x) + 4
+            d += (f"M{x:.0f} {y - h:.0f}l{w * .5:.1f} {h * .36:.1f}h{-w * .2:.1f}l{w * .4:.1f} {h * .3:.1f}h{-w * .2:.1f}l{w * .5:.1f} {h * .34:.1f}"
+                  f"h{-w * 2:.1f}l{w * .5:.1f} {-h * .34:.1f}h{-w * .2:.1f}l{w * .4:.1f} {-h * .3:.1f}h{-w * .2:.1f}z")
+        x += rnd.uniform(6, 14)
+    return d
+
+
+def _snowy_firs(rnd: random.Random) -> tuple[str, str, str]:
+    """Firs loaded with snow on the middle hill: (boughs, snow lying on them, shadows on the slope)."""
+    boughs, snow, shadows = "", "", ""
+    for x, h in ((62, 78), (104, 56), (142, 88), (196, 50), (402, 46), (436, 66), (478, 42), (742, 60), (784, 84),
+                 (822, 52), (1010, 44), (1046, 62), (1236, 54), (1530, 70), (1572, 92)):
+        y = _crest("mid", x) + 7
+        shadows += f"M{x - 5} {y:.0f}q{h * .5:.0f} {h * .04:.0f} {h * .95:.0f} {h * .3:.0f}q{-h * .55:.0f} {-h * .06:.0f} {-h * .95 + 8:.0f} {-h * .24:.0f}z"
+        boughs += f"M{x - 2} {y - 8:.0f}h4v9h-4z"
+        for k in range(5, -1, -1):  # from the foot up
+            top, w = y - h + h * 0.135 * k, h * (0.075 + 0.05 * k)
+            low = top + h * 0.25
+            boughs += f"M{x} {top:.1f}"
+            for i in range(7):  # the ragged edge, right to left
+                u = 1 - i / 3
+                boughs += f"L{x + w * u:.1f} {low + (2.4 if i % 2 else 0) - abs(u) * 1.5 + rnd.uniform(-.7, .7):.1f}"
+            boughs += "z"
+            # the snow lies on the upper side, hanging in lobes over the edge
+            snow += (f"M{x} {top:.1f}L{x - w * .92:.1f} {low - 2.6:.1f}q{w * .22:.1f} 2 {w * .42:.1f} {-h * .035:.1f}q{w * .2:.1f} {h * .05:.1f} {w * .5:.1f} {-h * .03:.1f}"
+                     f"q{w * .2:.1f} {h * .03:.1f} {w * .5:.1f} {-h * .01:.1f}z")
+    return boughs, snow, shadows
+
+
+# Wind-blown drifts of the near field: (x, y, width, height).
+DRIFTS = [(-60, 186, 330, 17), (180, 204, 380, 15), (420, 180, 300, 12), (640, 207, 420, 17), (800, 184, 280, 11),
+          (1010, 198, 330, 15), (1220, 184, 300, 12), (1330, 209, 330, 14)]
+
+
+def _prints() -> str:
+    """Boot prints crossing the field towards the presents, larger as they come nearer."""
+    d = ""
+    for i in range(30):
+        u = i / 29
+        x, y = 470 + 720 * u, 166 + 40 * u ** 1.3 + 4 * math.sin(u * 7)
+        r = 3 + 2.4 * u
+        y += r * 0.75 * (1 if i % 2 else -1)
+        d += f"M{x:.0f} {y:.1f}a{r:.1f} {r * .42:.1f} 0 1 0 {r * 2:.1f} 0a{r:.1f} {r * .42:.1f} 0 1 0 {-r * 2:.1f} 0z"
+    return d
+
+
+def ground_svg(g: dict) -> str:
+    """Snowy country, 1600 x 280 units: a misty fir wood on the far ridge, a hill with firs loaded with
+    snow, and a near field of wind-blown drifts, blue in their hollows, crossed by boot prints."""
+    rnd = random.Random(4)
+    boughs, snow, shadows = _snowy_firs(rnd)
+
+    def fade(name: str, top: str, bottom: str) -> str:
+        return (f'<linearGradient id="{name}" x2="0" y2="1"><stop stop-color="{top}"/>'
+                f'<stop offset="1" stop-color="{bottom}"/></linearGradient>')
+
+    p = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {GROUND_TOP} 1600 {GROUND_BOTTOM - GROUND_TOP}">',
+         fade("far", g["far"], g["back"]), fade("mid", g["back"], g["shade"]), fade("near", g["front"], g["back"]),
+         *(f'<radialGradient id="{name}"><stop offset="0.25" stop-color="{c}" stop-opacity="{o}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
+           for name, c, o in (("lit", g["front"], 1), ("lee", g["shade"], 0.9))),
+         f'<path d="{_far_wood(rnd)}" fill="{g["wood"]}"/><path d="{_slope("far")}" fill="url(#far)"/>',
+         f'<path d="{_slope("mid")}" fill="url(#mid)"/><path d="{_slope("mid", False)}" stroke="{g["front"]}" stroke-width="2" fill="none" opacity="0.5"/>',
+         f'<path d="{shadows}" fill="{g["hollow"]}" opacity="0.5"/><path d="{boughs}" fill="{g["fir"]}"/><path d="{snow}" fill="{g["front"]}"/>',
+         f'<path d="{_slope("near")}" fill="url(#near)"/>']
+    for x, y, w, h in DRIFTS:  # a soft hollow in the lee of each drift, then its rounded, lit back
+        p.append(f'<ellipse cx="{x + w * .62:.0f}" cy="{y + h * .7:.0f}" rx="{w * .6:.0f}" ry="{h * 1.1:.0f}" fill="url(#lee)"/>'
+                 f'<ellipse cx="{x + w * .45:.0f}" cy="{y - h * .25:.0f}" rx="{w * .55:.0f}" ry="{h * .85:.0f}" fill="url(#lit)"/>')
+    ripples = "".join(f"M{x} {_crest('near', x) + dy:.0f}q{w / 2:g} {-rnd.randint(2, 5)} {w} 1" for x, dy, w in
+                      ((rnd.randint(0, 1540), rnd.randint(8, 50), rnd.randint(26, 80)) for _ in range(30)))
+    glints = "".join(f"M{x} {_crest('near', x) + rnd.randint(5, 55):.0f}h0" for x in (rnd.randint(0, 1600) for _ in range(110)))
+    p.append(f'<path d="{ripples}" stroke="{g["shade"]}" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>'
+             f'<path d="{_prints()}" fill="{g["front"]}" transform="translate(1 1.6)"/><path d="{_prints()}" fill="{g["hollow"]}"/>'
+             f'<path d="{glints}" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></svg>')
     return "".join(p)
 
 
@@ -560,10 +637,10 @@ def layers(mode: str, animated: bool = True) -> list[str]:
     Animated, the twinkling lights are a layer of their own over the still tree: the browser redraws
     only them."""
     v = STARRY_NIGHT[mode]
-    tree, ground = "min(46vh, 440px)", "13.75vw"
+    tree, ground = "min(46vh, 440px)", "17.5vw"
     return [
         *(f'right 4vw top calc(98vh - {tree}) / auto {tree} no-repeat fixed url("{data_uri(tree_svg(v["tree"], animated, part))}")'
           for part in (("motion", "base") if animated else ("all",))),
-        f'left top calc(100vh - {ground}) / 100vw auto no-repeat fixed url("{data_uri(ground_svg(v["ground"], animated))}")',
+        f'left top calc(100vh - {ground}) / 100vw auto no-repeat fixed url("{data_uri(ground_svg(v["ground"]))}")',
         f'center top / max(100vw, 177.78vh) auto no-repeat fixed url("{data_uri(sky_svg(v["sky"], animated))}")',
     ]
