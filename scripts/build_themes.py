@@ -287,7 +287,7 @@ def large_shapes(name: str, mode: str) -> list[str]:
     if scene is not None:
         return scenery.large_shapes(scene, mode == "dark")
     v = christmas.STARRY_NIGHT[mode]
-    return [v["sky"]["moon"], v["ground"]["back"], v["ground"]["front"], v["tree"]["needles"]]
+    return [v["sky"]["moon"], *(v["ground"][k] for k in ("far", "back", "front", "shade")), christmas.GREENS["mid"]]
 
 
 def scenery_errors() -> list[str]:
