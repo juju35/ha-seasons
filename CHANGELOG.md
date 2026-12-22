@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 - 2026-12-22
+
+### Features
+- Christmas: the tree is redrawn as a real fir — drooping boughs edged with needles, in light and shade, their tips frosted — with bushy gold tinsel wound around it, fairy lights on their wire (lit glass instead of round halos), shaded glass baubles, candy canes, and presents in patterned paper standing in the snow. The star is unchanged.
+
+### Performance
+- Christmas: the twinkling lights are a small layer of their own over the still tree, so the browser no longer redraws the whole tree as they blink.
+
 ## 1.8.5 - 2026-12-15
 
 ### Fixes

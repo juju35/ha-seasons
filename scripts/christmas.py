@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import random
+from itertools import pairwise
 from urllib.parse import quote
 
 # Christmas Starry Night, as in ha-christmas.
@@ -16,19 +17,17 @@ STARRY_NIGHT = {
     "light": {
         "sky": {"stars": False, "moon": "#ffffff", "moon_opacity": 0.6, "snow": "#ffffff",
                 "snow_opacity": 0.9, "sleigh": "color"},
-        "tree": {"needles": "#1f7a3e", "shade": "#17602f", "trunk": "#6b3f1f",
+        "tree": {"trunk": "#6b3f1f",
                  "garland": "#e9b949", "lights": ["#ffc61a", "#e8344a", "#2b8ae6"],
-                 "balls": ["#c8102e", "#e0a526"], "star": "#f2b51d", "snow": False,
-                 "gifts": True},
+                 "balls": ["#c8102e", "#e0a526"], "star": "#f2b51d", "drift": "#ffffff"},
         "ground": {"back": "#f1f5fc", "front": "#ffffff", "fence": False},
     },
     "dark": {
         "sky": {"stars": True, "moon": "#fdf3c6", "moon_opacity": 1, "snow": "#ffffff",
                 "snow_opacity": 0.6, "sleigh": "color"},
-        "tree": {"needles": "#1f7a3e", "shade": "#17602f", "trunk": "#6b3f1f",
+        "tree": {"trunk": "#6b3f1f",
                  "garland": "#f6d36b", "lights": ["#ffd34d", "#ff5a5a", "#7dd3fc"],
-                 "balls": ["#d62839", "#e9b949"], "star": "#ffd34d", "snow": False,
-                 "gifts": True},
+                 "balls": ["#d62839", "#e9b949"], "star": "#ffd34d", "drift": "#dfe6f4"},
         "ground": {"back": "#aebbd8", "front": "#d4dcee", "fence": False},
     },
 }
@@ -246,99 +245,257 @@ def sky_svg(s: dict, animated: bool = True) -> str:
     return "".join(parts)
 
 
-def _tier(cx: float, top: float, bottom: float, w: float, scallops: int) -> tuple[str, str]:
-    """A tier of fir boughs: sides sagging under their weight, the tips drooping at both ends and a
-    ragged lower edge of needle tufts; returns (outline, lower edge) paths."""
-    r = random.Random(int(top * 7 + w))
-    h = bottom - top
-    left = (f"M{cx} {top}C{cx - w * 0.25:.1f} {top + h * 0.5:.1f} {cx - w * 0.7:.1f} {bottom - h * 0.12:.1f} {cx - w * 1.04:.1f} {bottom + 3:.1f}")
-    teeth = scallops * 4
-    step = 2.08 * w / teeth
-    edge = ""
-    for i in range(teeth):
-        x0 = cx - w * 1.04 + step * i
-        sag = 6 * math.sin(math.pi * (i + .5) / teeth)  # the middle of the edge hangs lower
-        edge += f"L{x0 + step * .5:.1f} {bottom + sag + r.uniform(3, 8):.1f}L{x0 + step:.1f} {bottom + sag * .6 + r.uniform(-1, 2):.1f}"
-    right = f"C{cx + w * 0.7:.1f} {bottom - h * 0.12:.1f} {cx + w * 0.25:.1f} {top + h * 0.5:.1f} {cx} {top}Z"
-    return left + edge + right, f"M{cx - w * 1.04:.1f} {bottom + 3:.1f}" + edge
+# The tree is drawn in tenths of a unit (integers keep the paths short) inside a scale(.1) group.
+GREENS = {"deep": "#0c3a20", "shade": "#15552d", "mid": "#1f7040", "light": "#3f9a58"}
+WHORLS = 15
 
 
-# Presents under the tree: (x, y, width, height, box, ribbon), back row first.
-GIFTS = [(26, 262, 38, 34, "#2f8f5b", "#f2c14e"), (136, 258, 40, 38, "#c8102e", "#f2c14e"),
-         (60, 272, 30, 24, "#2b6fd6", "#ffffff"), (110, 270, 32, 26, "#e9b949", "#c8102e"),
-         (88, 280, 26, 16, "#8e3fbf", "#f2c14e"), (6, 280, 22, 16, "#c8102e", "#ffffff")]
+def _rel(points: list[tuple[float, float]]) -> str:
+    """A path through whole-unit points in relative coordinates, the shortest way to write needles."""
+    pts = [(round(x), round(y)) for x, y in points]
+    d, (px, py) = f"M{pts[0][0]} {pts[0][1]}l", pts[0]
+    for x, y in pts[1:]:
+        d += f"{x - px} {y - py} "
+        px, py = x, y
+    return d.rstrip()
 
 
-def _gifts() -> str:
-    """Wrapped presents: shaded side, lid, crossed ribbon and a bow on top."""
-    out = ""
-    for x, y, w, h, box, rib in GIFTS:
-        cx, lid = x + w / 2, min(7, h * 0.28)
-        out += (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{box}"/>'
-                f'<rect x="{x + w * 0.72:.1f}" y="{y}" width="{w * 0.28:.1f}" height="{h}" fill="#000000" opacity="0.15"/>'
-                f'<rect x="{x - 2}" y="{y}" width="{w + 4}" height="{lid:.1f}" rx="1.5" fill="{box}"/>'
-                f'<rect x="{x - 2}" y="{y + lid - 1.5:.1f}" width="{w + 4}" height="1.5" fill="#000000" opacity="0.2"/>'
-                f'<rect x="{cx - 2.5:.1f}" y="{y}" width="5" height="{h}" fill="{rib}"/>'
-                f'<rect x="{x}" y="{y + h * 0.58:.1f}" width="{w}" height="4" fill="{rib}"/>'
-                f'<path d="M{cx:.1f} {y}C{cx - 11:.1f} {y - 12} {cx - 13:.1f} {y - 1} {cx:.1f} {y}C{cx + 13:.1f} {y - 1} {cx + 11:.1f} {y - 12} {cx:.1f} {y}Z" fill="{rib}"/>'
-                f'<path d="M{cx:.1f} {y}L{cx - 5:.1f} {y + 7}M{cx:.1f} {y}L{cx + 5:.1f} {y + 7}" stroke="{rib}" stroke-width="2.4" stroke-linecap="round"/>'
-                f'<circle cx="{cx:.1f}" cy="{y - 0.5}" r="2.4" fill="{rib}"/>')
+def _bough(rnd: random.Random, y: float, length: float, phi: float) -> tuple[str, str, str]:
+    """A fir bough leaving the trunk at height y towards phi (0: at the viewer, +-90 degrees: sideways):
+    a drooping, pointed frond whose edge is all needles; returns (outline, lit needles, frosted tip)."""
+    s, c = math.sin(math.radians(phi)), math.cos(math.radians(phi))
+    dx, dy = length * s, length * (0.2 + 0.32 * c)
+    qx, qy = dx * 0.55, dy * 0.3 - length * 0.05
+    width = 40 + length * (0.085 + 0.04 * c)
+    n = max(5, round(math.hypot(dx, dy) / 42))
+
+    def at(u: float, side: float, ahead: float = 0) -> tuple[float, float]:
+        x = 2 * (1 - u) * u * qx + u * u * dx
+        yy = 2 * (1 - u) * u * qy + u * u * dy - 60 * abs(s) * max(0, u - 0.6)
+        tx, ty = (1 - u) * qx + u * (dx - qx), (1 - u) * qy + u * (dy - qy)
+        d = math.hypot(tx, ty) or 1
+        w = side * width * min(1, 0.5 + u) * (1 - max(0, u - 0.35) / 0.65 * 0.82)
+        return 1000 + x - ty / d * w + tx / d * ahead, y + yy + tx / d * w + ty / d * ahead
+
+    left, right, lit, frost = [], [], "", ""
+    for i in range(n):
+        u = (i + 0.6) / n
+        for side, pts in ((-1, left), (1, right)):
+            pts.append(at(u - 0.3 / n, side * 0.5))
+            pts.append(at(u, side * rnd.uniform(0.9, 1.25), rnd.uniform(26, 40)))
+        for side in (-1, 1):
+            needle = _rel([at(u - 0.2 / n, side * 0.06), at(u, side * rnd.uniform(0.55, 0.9), 30)])
+            if u > 0.78 and side * s <= 0.2:
+                frost += needle
+            elif i % 2 or side * s < 0:
+                lit += needle
+    return _rel([(1000.0, y - 10), *left, at(1, 0, 34), *right[::-1]]) + "z", lit, frost
+
+
+def _boughs() -> str:
+    """The fir, whorl by whorl from the foot to the crown: each one a ring of boughs over its own
+    shadow, darker on the side away from the light, with lit needles and frosted tips."""
+    rnd = random.Random(12)
+    out = f'<path d="M1000 260L1400 2400Q1000 2660 600 2400Z" fill="{GREENS["deep"]}"/>'
+    for k in range(WHORLS):
+        t = k / (WHORLS - 1)
+        y, length = 2225 - 1835 * t ** 0.95, 800 * (1 - t) ** 0.95 + 105
+        count = 6 + round(7 * (1 - t))
+        shade, mid, dim, lit, frost = "", "", "", "", ""
+        phis = [-88 + 176 * i / (count - 1) + rnd.uniform(-6, 6) for i in range(count)]
+        for phi in sorted(phis, key=abs, reverse=True):
+            shape, needles, white = _bough(rnd, y + rnd.uniform(-22, 22), length * rnd.uniform(0.92, 1.08), phi)
+            frost += white
+            if phi > 30:
+                shade, dim = shade + shape, dim + needles
+            else:
+                mid, lit = mid + shape, lit + needles
+        out += (f'<path d="{shade}{mid}" fill="{GREENS["deep"]}" transform="translate(0 42)"/>'
+                f'<path d="{shade}" fill="{GREENS["shade"]}"/><path d="{mid}" fill="{GREENS["mid"]}"/>'
+                f'<g fill="none" stroke-width="8"><path d="{dim}" stroke="{GREENS["mid"]}"/><path d="{lit}" stroke="{GREENS["light"]}"/>'
+                f'<path d="{frost}" stroke="#e6f1f5" opacity="0.75"/></g>')
+    # the leader, up into the star
+    leader = "".join(_rel([(1000, v), (1000 + sx * (22 + (v - 280) * 0.32), v - 26)]) for v in range(300, 460, 14) for sx in (-1, 1))
+    return out + (f'<path d="M1000 240L1040 440H960Z" fill="{GREENS["shade"]}"/>'
+                  f'<path d="{leader}" stroke="{GREENS["light"]}" stroke-width="9" stroke-linecap="round"/>')
+
+
+def _half(y: float) -> float:
+    """Half width of the tree at height y, a little inside its silhouette."""
+    return max(0, (y - 26) * 0.375)
+
+
+def _swags() -> list[list[tuple[float, float]]]:
+    """The turns of a garland wound around the cone: slanted, sagging in front."""
+    turns = []
+    for y in (78, 112, 148, 186, 222):
+        pts = []
+        for i in range(25):
+            a = math.pi * (i / 24 - 0.5)
+            yy = y - 7 * math.sin(a) + (y * 0.085) * math.cos(a)
+            pts.append((100 + _half(yy) * math.sin(a), yy))
+        turns.append(pts)
+    return turns
+
+
+def _tinsel(gold: str) -> str:
+    """A bushy gold garland: a dark core, bristles all around it and bright glints."""
+    rnd = random.Random(5)
+    core, hair, glint = "", "", ""
+    for pts in _swags():
+        core += "M" + "L".join(f"{x * 10:.0f} {y * 10:.0f}" for x, y in pts)
+        for (x0, y0), (x1, y1) in pairwise(pts):
+            for _ in range(max(2, round(math.hypot(x1 - x0, y1 - y0) / 1.1))):
+                u, a, r = rnd.random(), rnd.uniform(0, math.tau), rnd.uniform(22, 42)
+                x, y = (x0 + (x1 - x0) * u) * 10, (y0 + (y1 - y0) * u) * 10
+                line = f"M{x:.0f} {y:.0f}l{r * math.cos(a):.0f} {r * math.sin(a):.0f}"
+                if rnd.random() < 0.22:
+                    glint += line
+                else:
+                    hair += line
+    return (f'<path d="{core}" stroke="#8a5a10" stroke-width="34" fill="none" stroke-linecap="round"/>'
+            f'<path d="{hair}" stroke="{gold}" stroke-width="7"/><path d="{glint}" stroke="#fff6cf" stroke-width="7"/>')
+
+
+def _bulbs() -> list[tuple[float, float, int]]:
+    """Fairy lights between the turns of tinsel: (x, y, colour index)."""
+    out, k = [], 0
+    for y, n in ((62, 2), (96, 4), (131, 5), (168, 7), (205, 8), (238, 9)):
+        for i in range(n):
+            a = math.pi * ((i + 0.5) / n - 0.5) * 0.94
+            yy = y + 6 * math.sin(a) + y * 0.07 * math.cos(a)
+            x = 100 + _half(yy) * math.sin(a)
+            # none over a bauble or behind a present: the lit bulbs are drawn above the whole tree
+            if (all(math.hypot(x - bx, yy - by) > r + 5 for bx, by, r, _ in BAUBLES)
+                    and not any(gx - 5 < x < gx + w + 5 and yy > gy - 16 for gx, gy, w, *_ in GIFTS)):
+                out.append((x, yy, k % 3))
+            k += 1
     return out
 
 
-def tree_svg(t: dict, animated: bool = True) -> str:
-    """Decorated Christmas tree, 200 x 300 units: four soft tiers, tinsel garlands with glowing
-    bulbs, shiny baubles, a glowing star, and a wooden tub (or presents)."""
-    op = t.get("needles_opacity", 1)
-    outline = f' stroke="{t["outline"]}" stroke-width="1.6"' if t.get("outline") else ""
-    tiers = [(186, 256, 98, 7), (148, 222, 86, 6), (112, 186, 72, 6), (80, 150, 58, 5), (52, 116, 44, 4), (26, 82, 30, 3)]
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><defs>'
-         + "".join(f'<radialGradient id="bulb{i}"><stop offset="0" stop-color="{c}" stop-opacity="0.6"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
-                   for i, c in enumerate(t["lights"]))
-         + '<radialGradient id="ball" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>'
-           '<stop offset="0.35" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></radialGradient></defs>']
-    # trunk and tub
-    p.append(f'<rect x="90" y="250" width="20" height="24" fill="{t["trunk"]}"/>')
-    if not t.get("gifts"):
-        p.append(f'<path d="M70 268H130L124 296H76Z" fill="{t["trunk"]}"/>'
-                 f'<path d="M71 274H129M73 286H127" stroke="{t["garland"]}" stroke-width="2.4"/>')
-    for top, bottom, w, n in tiers:
-        body, edge = _tier(100, top, bottom, w, n)
-        p.append(f'<path d="{body}" fill="{t["needles"]}" fill-opacity="{op}"{outline}/>')
-        if t.get("shade"):
-            h = bottom - top
-            # the side away from the light in shade, the boughs' undersides darker, needle strokes
-            p.append(f'<path d="M100 {top}C{100 + w * 0.25:.1f} {top + h * 0.5:.1f} {100 + w * 0.7:.1f} {bottom - h * 0.12:.1f} {100 + w * 1.04:.1f} {bottom + 3:.1f}'
-                     f'L{100 + w * 0.5:.1f} {bottom + 8:.1f}L{100 + w * 0.1:.1f} {bottom + 6:.1f}Q{100 + w * 0.2:.1f} {top + h * 0.5:.1f} 100 {top}Z" fill="{t["shade"]}"/>')
-            p.append(f'<path d="M{100 - w * 0.9:.1f} {bottom + 2:.1f}Q100 {bottom - h * 0.25:.1f} {100 + w * 0.9:.1f} {bottom + 2:.1f}" stroke="{t["shade"]}" stroke-width="{h * 0.16:.1f}" fill="none" opacity="0.5"/>')
-            rr = random.Random(top)
-            hi = "".join(f"M{100 - w * u:.1f} {top + h * (0.3 + u * 0.55) + rr.uniform(-3, 3):.1f}l{-rr.uniform(4, 8):.1f} {rr.uniform(2, 4):.1f}"
-                         for u in [k / 7 for k in range(1, 8)])
-            p.append(f'<path d="{hi}" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.18"/>')
-        if t.get("snow"):
-            p.append(f'<path d="{edge}" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round"/>')
-    # tinsel garlands with bulbs
-    lights, groups = t["lights"], ["", "", ""]
-    for k, (top, bottom, w, _) in enumerate(tiers[::-1]):
-        y0, x0, x1 = top + (bottom - top) * 0.62, 100 - w * 0.62, 100 + w * 0.62
-        y1, ctrl = y0 + 8, y0 + 24
-        p.append(f'<path d="M{x0:.1f} {y0:.1f}Q100 {ctrl:.1f} {x1:.1f} {y1:.1f}" stroke="{t["garland"]}" stroke-width="2" fill="none" stroke-dasharray="1 2.4" stroke-linecap="round"/>')
-        count = 4 + k
-        for i in range(count):
-            u = (i + 0.5) / count
-            bx = (1 - u) ** 2 * x0 + 2 * (1 - u) * u * 100 + u * u * x1
-            by = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * ctrl + u * u * y1
-            col = lights[(i + k) % len(lights)]
-            groups[(i + k) % 3] += (f'<circle cx="{bx:.1f}" cy="{by + 3:.1f}" r="8" fill="url(#bulb{lights.index(col)})"/>'
-                                    f'<circle cx="{bx:.1f}" cy="{by + 3:.1f}" r="3.2" fill="{col}"/><circle cx="{bx - 1:.1f}" cy="{by + 2:.1f}" r="1" fill="#ffffff" opacity="0.7"/>')
-    for k, g in enumerate(groups):
-        p.append(f"<g>{g}{twinkle(k * 0.5, 1.6, animated)}</g>")
-    # baubles with a highlight
-    balls = t["balls"]
-    for i, (x, y, r) in enumerate([(84, 80, 6), (114, 128, 7.5), (78, 176, 7.5), (126, 186, 6.5), (98, 232, 8), (60, 238, 7), (142, 240, 7), (104, 160, 5.5)]):
-        p.append(f'<rect x="{x - 2}" y="{y - r - 3}" width="4" height="3" fill="{t["garland"]}"/>'
-                 f'<circle cx="{x}" cy="{y}" r="{r}" fill="{balls[i % len(balls)]}"/><circle cx="{x}" cy="{y}" r="{r}" fill="url(#ball)"/>'
-                 f'<circle cx="{x - r * 0.38:.1f}" cy="{y - r * 0.38:.1f}" r="{r * 0.2:.1f}" fill="#ffffff" opacity="0.85"/>')
+def _wire() -> str:
+    rows: dict[int, list] = {}
+    row, last = 0, -1.0
+    for x, y, _ in _bulbs():
+        if x < last:
+            row += 1
+        last = x
+        rows.setdefault(row, []).append((x, y))
+    d = ""
+    for pts in rows.values():
+        d += f"M{pts[0][0] * 10:.0f} {pts[0][1] * 10 - 30:.0f}"
+        for (x0, y0), (x1, y1) in pairwise(pts):
+            d += f"Q{(x0 + x1) * 5:.0f} {(y0 + y1) * 5 + 25:.0f} {x1 * 10:.0f} {y1 * 10 - 30:.0f}"
+    return f'<path d="{d}" stroke="#08240f" stroke-width="9" fill="none"/>'
+
+
+def _lights(colors: list[str], lit: bool, animated: bool = False) -> str:
+    """The bulbs, unlit (dark glass) or lit: a white-hot heart and the needles around catching the
+    colour, rather than a round halo."""
+    rnd = random.Random(9)
+    out = ""
+    for k, col in enumerate(colors):
+        glass, heart, rays = "", "", ""
+        for x, y, i in _bulbs():
+            if i != k:
+                continue
+            x, y = x * 10, y * 10
+            glass += f"M{x:.0f} {y - 40:.0f}q34 26 29 58q-9 28 -29 37q-20 -9 -29 -37q-5 -32 29 -58z"
+            heart += f"M{x:.0f} {y + 2:.0f}v20"
+            for j in range(9):
+                a = math.tau * (j + rnd.uniform(-0.3, 0.3)) / 9
+                r = rnd.uniform(78, 104)
+                rays += (f"M{x + 46 * math.cos(a):.0f} {y + 50 * math.sin(a):.0f}"
+                         f"L{x + r * math.cos(a + 0.12):.0f} {y + r * math.sin(a + 0.12):.0f}")
+        if lit:
+            out += (f'<g><path d="{rays}" stroke="{col}" stroke-width="13" stroke-linecap="round" opacity="0.55"/>'
+                    f'<path d="{glass}" fill="{col}"/><path d="{heart}" stroke="#ffffff" stroke-width="22" stroke-linecap="round" opacity="0.9"/>'
+                    f'{twinkle(k * 0.8, 2.4, animated)}</g>')
+        else:
+            out += f'<path d="{glass}" fill="{col}"/><path d="{glass}" fill="#000000" opacity="0.35"/>'
+    return out
+
+
+# Baubles between the garlands: (x, y, radius, colour index).
+BAUBLES = [(94, 73, 5, 0), (112, 92, 5.5, 1), (85, 106, 6, 1), (103, 119, 6, 0), (128, 128, 6, 1), (72, 136, 6.5, 0),
+           (96, 155, 7, 1), (122, 163, 7, 0), (60, 172, 7, 1), (148, 174, 6.5, 1), (86, 191, 7.5, 0), (112, 200, 7.5, 1),
+           (142, 208, 7.5, 0), (47, 208, 7.5, 0), (66, 229, 8, 1), (100, 236, 8, 0), (164, 226, 7, 1), (131, 240, 8, 1)]
+CANES = [(110, 139, 14), (78, 158, -12), (134, 187, 12), (66, 199, -14), (153, 243, 10), (82, 243, -10)]
+
+
+def _ornaments(t: dict) -> str:
+    """Glass baubles hanging under their gold cap, shaded to a dark rim with a window reflection and
+    a rim light, and striped candy canes."""
+    out = ""
+    for x, y, tilt in CANES:
+        cane = "M0 13V-3a4 4 0 0 1 8 0v1.6"
+        out += (f'<g transform="translate({x} {y}) rotate({tilt})" fill="none"><path d="{cane}" stroke="#7d1020" stroke-width="4" stroke-linecap="round"/>'
+                f'<path d="{cane}" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>'
+                f'<path d="{cane}" stroke="#d3152f" stroke-width="3" stroke-dasharray="2 2.2"/></g>')
+    for x, y, r, i in BAUBLES:
+        out += (f'<circle cx="{x + 1}" cy="{y + 2.4}" r="{r}" fill="#04190c" opacity="0.45"/>'
+                f'<path d="M{x} {y - r - 5}v3" stroke="#e8d08a" stroke-width=".7"/><path d="M{x - 1.7} {y - r - 2.2}h3.4v3h-3.4z" fill="#d9a93a"/>'
+                f'<circle cx="{x}" cy="{y}" r="{r}" fill="{t["balls"][i]}"/><circle cx="{x}" cy="{y}" r="{r}" fill="url(#ball)"/>'
+                f'<path d="M{x - r * .6:.1f} {y - r * .1:.1f}q{r * .05:.1f} {-r * .5:.1f} {r * .5:.1f} {-r * .58:.1f}l{r * .12:.1f} {r * .34:.1f}q{-r * .3:.1f} {r * .08:.1f} {-r * .34:.1f} {r * .34:.1f}z" fill="#ffffff" opacity="0.75"/>'
+                f'<path d="M{x + r * .1:.1f} {y + r * .8:.1f}q{r * .6:.1f} {-r * .1:.1f} {r * .7:.1f} {-r * .8:.1f}" stroke="#ffffff" stroke-width=".8" fill="none" stroke-linecap="round" opacity="0.4"/>')
+    return out
+
+
+# Presents under the tree: (x, y, width, height, paper, ribbon, pattern), back row first; y is the
+# front top edge, the lid is seen from slightly above.
+GIFTS = [(30, 260, 36, 31, "#2f8f5b", "#f2c14e", "dots"), (134, 257, 38, 34, "#c8102e", "#f2c14e", "stripes"),
+         (108, 266, 27, 27, "#e9b949", "#c8102e", "dots"), (62, 270, 30, 24, "#2b6fd6", "#ffffff", "stripes"),
+         (90, 280, 27, 16, "#7d3fb0", "#f2c14e", "dots"), (10, 279, 25, 16, "#c8102e", "#ffffff", "stripes"),
+         (160, 281, 26, 15, "#1f7f86", "#ffffff", "dots")]
+
+
+def _gifts(snow: str) -> str:
+    """Wrapped presents standing in the snow: a lit lid, a front in patterned paper, a shaded side,
+    satin ribbon crossing over the lid and a looped bow."""
+    out = ('<radialGradient id="under"><stop offset="0" stop-color="#1b2b55" stop-opacity="0.5"/>'
+           '<stop offset="1" stop-color="#1b2b55" stop-opacity="0"/></radialGradient>'
+           '<ellipse cx="100" cy="290" rx="100" ry="10" fill="url(#under)"/>')
+    for x, y, w, h, box, rib, pattern in GIFTS:
+        d, side = 5, 6  # depth of the lid, width of the side
+        f = w - side
+        cx, top = x + f / 2, y - d
+        if pattern == "dots":
+            deco = "".join(f"M{x + 3.5 + i * 5 + (j % 2) * 2.5:g} {y + 4 + j * 4.6:g}h0"
+                           for j in range(int((h - 3) / 4.6)) for i in range(int((f - 5) / 5) + 1))
+            paint = 'stroke-width="1.5" stroke-linecap="round"'
+        else:
+            deco = "".join(f"M{x + i:g} {y}v{h}" for i in range(3, int(f), 5))
+            paint = 'stroke-width="1.3"'
+        out += (f'<path d="M{x} {y}h{f}v{h}h{-f}z" fill="{box}"/><path d="{deco}" stroke="#ffffff" {paint} opacity="0.35"/>'
+                f'<path d="M{x + f} {y}l{side} {-d}v{h - 1}l{-side} {d + 1}z" fill="{box}"/><path d="M{x + f} {y}l{side} {-d}v{h - 1}l{-side} {d + 1}z" fill="#000000" opacity="0.32"/>'
+                f'<path d="M{x} {y}l{side} {-d}h{f}l{-side} {d}z" fill="{box}"/><path d="M{x} {y}l{side} {-d}h{f}l{-side} {d}z" fill="#ffffff" opacity="0.22"/>'
+                f'<path d="M{cx - 2:g} {y + h}v{-h}l{side} {-d}h4l{-side} {d}v{h}z" fill="{rib}"/>'
+                f'<path d="M{x} {y + h * .5:g}h{f}l{side} {-d}v3.4l{-side} {d}h{-f}z" fill="{rib}"/>'
+                f'<path d="M{cx + 1.2:g} {y}v{h}" stroke="#000000" stroke-width="1" opacity="0.14"/>'
+                f'<path d="M{x} {y + h - 1.5:g}h{f}v1.5h{-f}z" fill="#000000" opacity="0.16"/>')
+        bx, by = cx + side / 2, top + d / 2
+        out += (f'<path d="M{bx:g} {by:g}c-3 -9 -13 -8 -11 -2c1 3 7 3 11 2c4 1 10 1 11 -2c2 -6 -8 -7 -11 2z" fill="{rib}"/>'
+                f'<path d="M{bx:g} {by:g}c-2 -4 -8 -5 -8 -2c1 2 5 2 8 2c3 0 7 0 8 -2c0 -3 -6 -2 -8 2z" fill="#000000" opacity="0.2"/>'
+                f'<path d="M{bx:g} {by:g}l-6 6M{bx:g} {by:g}l5 6.4" stroke="{rib}" stroke-width="2" stroke-linecap="round"/>'
+                f'<circle cx="{bx:g}" cy="{by:g}" r="2" fill="{rib}"/>')
+    # drifts of snow against the foot of the presents
+    return out + ('<path d="M2 297Q12 290 24 294Q40 289 58 294Q74 290 90 295Q112 291 130 294Q150 288 166 294Q184 290 198 297Q150 301 100 300Q40 301 2 297Z" fill="' + snow + '"/>'
+                  '<path d="M8 297.6Q60 294.6 100 297.6T192 297.4" stroke="#b9c8e6" stroke-width="1" fill="none" opacity="0.7"/>')
+
+
+def tree_svg(t: dict, animated: bool = True, part: str = "all") -> str:
+    """Decorated Christmas tree, 200 x 300 units: a fir drawn bough by bough, tinsel, fairy lights,
+    glass baubles, candy canes, a faceted star and presents in the snow. `part`: "base" (the still
+    tree, bulbs unlit), "motion" (lit bulbs and sparkles, twinkling) or "all" (still, everything)."""
+    p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">']
+    if part != "motion":
+        p.append('<radialGradient id="ball" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>'
+                 '<stop offset="0.35" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.7" stop-color="#000000" stop-opacity="0.12"/>'
+                 '<stop offset="1" stop-color="#000000" stop-opacity="0.5"/></radialGradient>'
+                 f'<path d="M91 236h18l3 58h-24z" fill="{t["trunk"]}"/><path d="M102 236h7l3 58h-9zM94 250l-1 40M98 256v34" fill="#000000" stroke="#000000" stroke-width=".8" opacity="0.3"/>'
+                 f'<g transform="scale(.1)">{_boughs()}{_tinsel(t["garland"])}{_wire()}{_lights(t["lights"], False)}</g>{_ornaments(t)}')
+    if part != "base":
+        p.append(f'<g transform="scale(.1)">{_lights(t["lights"], True, animated)}</g>')
     # faceted star with twinkling sparkles around it: light and dark facets, thin golden rim
     pts = [(100, 0), (105.3, 11.7), (118, 13), (108.5, 21.6), (111.2, 34),
            (100, 27.6), (88.8, 34), (91.5, 21.6), (82, 13), (94.7, 11.7)]
@@ -351,12 +508,14 @@ def tree_svg(t: dict, animated: bool = True) -> str:
         sparkles += (f'<path d="M{x} {y - r}Q{x + w:.1f} {y - w:.1f} {x + r} {y}Q{x + w:.1f} {y + w:.1f} {x} {y + r}'
                      f'Q{x - w:.1f} {y + w:.1f} {x - r} {y}Q{x - w:.1f} {y - w:.1f} {x} {y - r}Z" fill="{t["star"]}" opacity="{op}">'
                      f'{twinkle(i * 0.6, 2.4, animated)}</path>')
-    p.append(sparkles +
-             f'<path d="{star}" fill="{t["star"]}"/><path d="{light}" fill="#ffffff" opacity="0.35"/>'
-             f'<path d="{dark}" fill="#b07a00" opacity="0.3"/>'
-             f'<path d="{star}" fill="none" stroke="#a86f00" stroke-width="0.8" stroke-linejoin="round"/>')
-    if t.get("gifts"):
-        p.append(_gifts())
+    if part != "base":
+        p.append(sparkles)
+    if part != "motion":
+        p.append(f'<path d="{star}" fill="{t["star"]}"/><path d="{light}" fill="#ffffff" opacity="0.35"/>'
+                 f'<path d="{dark}" fill="#b07a00" opacity="0.3"/>'
+                 f'<path d="{star}" fill="none" stroke="#a86f00" stroke-width="0.8" stroke-linejoin="round"/>')
+    if part != "motion":
+        p.append(_gifts(t["drift"]))
     p.append("</svg>")
     return "".join(p)
 
@@ -396,12 +555,15 @@ def data_uri(svg: str) -> str:
 
 
 def layers(mode: str, animated: bool = True) -> list[str]:
-    """The three scenery layers of ha-panel-background (tree, snowy ground, sky), sized as in
-    ha-christmas: viewport units measured from the top, so they stay put behind every page."""
+    """The scenery layers of ha-panel-background (tree, snowy ground, sky), sized as in
+    ha-christmas: viewport units measured from the top, so they stay put behind every page.
+    Animated, the twinkling lights are a layer of their own over the still tree: the browser redraws
+    only them."""
     v = STARRY_NIGHT[mode]
     tree, ground = "min(46vh, 440px)", "13.75vw"
     return [
-        f'right 4vw top calc(98vh - {tree}) / auto {tree} no-repeat fixed url("{data_uri(tree_svg(v["tree"], animated))}")',
+        *(f'right 4vw top calc(98vh - {tree}) / auto {tree} no-repeat fixed url("{data_uri(tree_svg(v["tree"], animated, part))}")'
+          for part in (("motion", "base") if animated else ("all",))),
         f'left top calc(100vh - {ground}) / 100vw auto no-repeat fixed url("{data_uri(ground_svg(v["ground"], animated))}")',
         f'center top / max(100vw, 177.78vh) auto no-repeat fixed url("{data_uri(sky_svg(v["sky"], animated))}")',
     ]
