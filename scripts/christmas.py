@@ -42,11 +42,9 @@ def twinkle(delay: float, dur: float = 1.6, animated: bool = True) -> str:
             f'begin="{delay}s" repeatCount="indefinite"/>')
 
 
-# Coats of the team: the near reindeer, and their mates running behind them, in shade.
-NEAR = {"top": "#a8754a", "fur": "#875433", "low": "#5c3720", "leg": "#6f4429", "leg_far": "#4c2d1a", "cream": "#ead9bd",
+# The reindeer: coat from the back to the belly, ruff, antlers, harness.
+REINDEER = {"top": "#a8754a", "fur": "#875433", "low": "#5c3720", "leg": "#6f4429", "leg_far": "#4c2d1a", "cream": "#ead9bd",
         "cream_low": "#c9b08a", "antler": "#c9a46c", "antler_dark": "#8a6a3e", "hoof": "#24170f", "red": "#c4162e", "gold": "#f2c14e"}
-MATE = {"top": "#74492c", "fur": "#5f3b24", "low": "#402515", "leg": "#4d2f1c", "leg_far": "#382113", "cream": "#b8a588",
-        "cream_low": "#947e60", "antler": "#94764b", "antler_dark": "#66502f", "hoof": "#1a100a", "red": "#8c1022", "gold": "#b98f38"}
 
 
 def _limb(pts: list[tuple[float, float]], widths: list[float]) -> str:
@@ -69,11 +67,11 @@ def _limb(pts: list[tuple[float, float]], widths: list[float]) -> str:
     return f"M{smooth(left)}L{smooth(right[::-1])}Z"
 
 
-def _reindeer(c: dict, coat: str, x: float, y: float, rudolph: bool, animated: bool, phase: float) -> str:
+def _reindeer(x: float, y: float, rudolph: bool, animated: bool, phase: float) -> str:
     """A flying reindeer facing right, about 90 x 85 units: a deep chest and high withers, a shaggy cream
     ruff under the neck, a long head with a bridle, branching antlers, slender legs with pale socks
-    and split hooves (a galloping stride when animated), a red harness with a blanket and gold bells.
-    `coat` names its gradients."""
+    and split hooves (a galloping stride when animated), a red harness with a blanket and gold bells."""
+    c = REINDEER
 
     def stride(near: list, far: list) -> str:
         """Two pairs of legs, each one (fore, hind), as joints from the shoulder or hip to the hoof."""
@@ -92,17 +90,20 @@ def _reindeer(c: dict, coat: str, x: float, y: float, rudolph: bool, animated: b
                     f'<path d="{hooves}" fill="{c["hoof"]}"/>')
         return out
 
-    reach = stride([[(49, 28), (59, 35), (68, 33), (76, 37)], [(16, 25), (10, 36), (-2, 38), (-11, 45)]],
-                   [[(47, 29), (57, 39), (65, 40), (72, 46)], [(20, 26), (16, 38), (5, 43), (-3, 51)]])
-    gather = stride([[(49, 28), (56, 38), (49, 45), (42, 45)], [(16, 25), (21, 37), (14, 44), (20, 53)]],
-                    [[(47, 29), (50, 40), (43, 47), (36, 49)], [(20, 26), (27, 38), (21, 46), (28, 54)]])
-    if animated:
-        def frame(legs: str, values: str, rest: str = "") -> str:
-            return (f'<g{rest}>{legs}<animate attributeName="opacity" values="{values}" dur="0.7s" begin="{phase}s" '
-                    'calcMode="discrete" repeatCount="indefinite"/></g>')
-        gait = frame(reach, "1;0") + frame(gather, "0;1", ' opacity="0"')
+    # joints of the near then the far pair of legs, stretched out and gathered under the body
+    reach = [[[(49, 28), (59, 35), (68, 33), (76, 37)], [(16, 25), (10, 36), (-2, 38), (-11, 45)]],
+             [[(47, 29), (57, 39), (65, 40), (72, 46)], [(20, 26), (16, 38), (5, 43), (-3, 51)]]]
+    gather = [[[(49, 28), (56, 38), (49, 45), (42, 45)], [(16, 25), (21, 37), (14, 44), (20, 53)]],
+              [[(47, 29), (50, 40), (43, 47), (36, 49)], [(20, 26), (27, 38), (21, 46), (28, 54)]]]
+    if animated:  # stretched, halfway, gathered, halfway: one pose at a time
+        half = [[[((x0 + x1) / 2, (y0 + y1) / 2 + 1) for (x0, y0), (x1, y1) in zip(a, b, strict=True)]
+                 for a, b in zip(la, lb, strict=True)] for la, lb in zip(reach, gather, strict=True)]
+        gait = "".join(
+            f'<g opacity="{values[0]}">{stride(*pose)}<animate attributeName="opacity" values="{values}" dur="0.8s" '
+            f'begin="{phase}s" calcMode="discrete" repeatCount="indefinite"/></g>'
+            for pose, values in ((reach, "1;0;0;0"), (half, "0;1;0;1"), (gather, "0;0;1;0")))
     else:
-        gait = reach
+        gait = stride(*reach)
     beam = "M60 -9C58 -16 51 -20 48 -28C46 -34 48 -40 53 -44"
     tines = "M56.6 -15C53 -16 50 -15.6 47 -17.6M50.6 -22.6C46 -23 43 -26 41.4 -30M47.4 -32C44.6 -34 43.4 -37 43.4 -40.6M49 -39.6C48 -42 48 -44.6 49 -47"
     near_beam = "M63 -9C63 -17 60 -22 61 -30C62 -37 67 -41 73 -43"
@@ -118,18 +119,18 @@ def _reindeer(c: dict, coat: str, x: float, y: float, rudolph: bool, animated: b
         f'<g fill="none" stroke="{c["antler_dark"]}"><path d="{beam}" stroke-width="2.4"/><path d="{tines}" stroke-width="1.6"/></g>{gait}'
         # tail, body, haunch and shoulder muscles, pale belly
         f'<path d="M10 17C5 13 1 14 .4 18C3 18.4 5 20.6 8.6 23Z" fill="{c["cream"]}"/><path d="M10 16.4C6 12.6 2.6 12.6 .8 15.8C4 15.4 7 17.4 9 20Z" fill="{c["low"]}"/>'
-        f'<path d="M7.6 24C6.6 16 13 12 21 12.6C28 13.4 33 14.4 39.6 12C46 9.6 52.6 11.4 55.4 17C58.4 24 56 32 49.6 34.6C44 36.4 38 34.6 32 33C26 31.8 22 33.6 17 33.4C11 33 8.4 30 7.6 24Z" fill="url(#{coat})"/>'
+        f'<path d="M7.6 24C6.6 16 13 12 21 12.6C28 13.4 33 14.4 39.6 12C46 9.6 52.6 11.4 55.4 17C58.4 24 56 32 49.6 34.6C44 36.4 38 34.6 32 33C26 31.8 22 33.6 17 33.4C11 33 8.4 30 7.6 24Z" fill="url(#hide)"/>'
         f'<path d="M22 32.2C28 30.6 38 32.6 46 33.2C50 33 53 31 55 28C53.6 33 50 36 45 36C38 36 31 32.8 22 33.4Z" fill="{c["cream_low"]}"/>'
         f'<path d="M9 19C16 17 24 21 24 30C23 33 19 35 15 34C10 32.6 7 26 9 19Z" fill="{c["top"]}" opacity="0.35"/>'
         f'<path d="M24.4 20C26.4 24 25.4 29 21.6 32.4M42 17C39.6 23 41 30 46 34" stroke="{c["low"]}" stroke-width="1.3" fill="none" opacity="0.55"/>'
         f'<path d="M12 15.4C18 12.6 25 14 31 14.4C35 14.6 38 13.4 41 12.2" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.28"/>'
         f'<path d="M13 22l3 1.4M12.6 26l3 1.2M29 18l3.4 .6M30 23l3.4 .4M31 28l3 .2M18 18.6l3 1" stroke="{c["low"]}" stroke-width=".7" opacity="0.5"/>'
         # neck and shaggy ruff
-        f'<path d="M40.6 13C47 7 51 -1 56 -8L67 0C64 8 62 18 58 27C50 29 43 23 40.6 13Z" fill="url(#{coat})"/>'
+        f'<path d="M40.6 13C47 7 51 -1 56 -8L67 0C64 8 62 18 58 27C50 29 43 23 40.6 13Z" fill="url(#hide)"/>'
         f'<path d="M66 .6C65 8 63 15 61.6 20l-1.2 -1.4l-.6 5.6l-1.8 -2l-.6 6l-2.2 -2.2l-1.6 6.2l-2 -3l-2.6 4.4C48 27 50 20 54 14C57 9 59.6 5 61 1.6Z" fill="{c["cream"]}"/>'
         f'<path d="M62.6 6C60 12 57.6 17 54.6 22M60 5.6C57 11 53.6 16 51.6 22M55.6 24l-2.4 5M51 24.6l-1 5" stroke="{c["cream_low"]}" stroke-width="1" fill="none"/>'
         # head: brow, long muzzle, paler round the eye and the lips, ear laid back
-        f'<path d="M55.4 -4C55.6 -10.4 61 -12.6 66 -10C70.6 -7.4 75 -3 79.6 -.6C82.4 1 82.4 5.4 79.6 6.8C76.6 8 73.6 7.4 70.4 6.4C65.4 5 59.6 3.4 56.4 -.4Z" fill="url(#{coat})"/>'
+        f'<path d="M55.4 -4C55.6 -10.4 61 -12.6 66 -10C70.6 -7.4 75 -3 79.6 -.6C82.4 1 82.4 5.4 79.6 6.8C76.6 8 73.6 7.4 70.4 6.4C65.4 5 59.6 3.4 56.4 -.4Z" fill="url(#hide)"/>'
         f'<path d="M72 6.8C75 4.6 79 5 82 3.6C82 6.2 80 7.6 77.6 7.8C75.6 7.9 73.6 7.4 72 6.8Z" fill="{c["cream"]}"/><path d="M74.4 5.4q3.2 .6 6 -.6" stroke="{c["low"]}" stroke-width=".7" fill="none"/>'
         f'<ellipse cx="66.4" cy="-4.4" rx="3.2" ry="2.5" fill="{c["cream_low"]}" opacity="0.6"/><ellipse cx="66.6" cy="-4.4" rx="1.7" ry="1.9" fill="#1c0f08"/><circle cx="67.1" cy="-5.1" r=".6" fill="#ffffff"/>'
         f'<path d="M63.8 -5.8q2.4 -2 5 -.2" stroke="{c["low"]}" stroke-width=".9" fill="none"/>'
@@ -284,12 +285,12 @@ def _sleigh_body() -> str:
 
 
 def sleigh(animated: bool = True) -> str:
-    """Santa in his sleigh pulled by a team of four, flying right; about 340 x 110 units."""
+    """Santa in his sleigh pulled by two reindeer, flying right; about 340 x 110 units."""
 
     def fade(name: str, *stops: str, across: str = 'x2="0" y2="1"') -> str:
         return (f'<linearGradient id="{name}" {across}>' + "".join(f'<stop offset="{i / (len(stops) - 1):g}" stop-color="{c}"/>' for i, c in enumerate(stops))
                 + "</linearGradient>")
-    defs = (fade("hide", NEAR["top"], NEAR["fur"], NEAR["low"]) + fade("mate", MATE["top"], MATE["fur"], MATE["low"])
+    defs = (fade("hide", REINDEER["top"], REINDEER["fur"], REINDEER["low"])
             + fade("coat", "#8f1226", "#cf1c34", "#e2354a", "#b81a30", across='x2="1" y2=".25"') + fade("skin", "#f8d3b4", "#eeb08c")
             + fade("beard", "#ffffff", "#f4f7fc", "#d3dbea") + fade("sack", "#b98558", "#8f603b", "#5f3c22", across='x2=".6" y2="1"')
             + fade("lacquer", "#e83a4c", "#c4162e", "#7a0a1c") + fade("flame", "#ffe9a0", "#ffb83d"))
@@ -301,17 +302,17 @@ def sleigh(animated: bool = True) -> str:
         w = r * .16
         sparkles += (f'<path d="M{sx} {sy - r}Q{sx + w:.1f} {sy - w:.1f} {sx + r} {sy}Q{sx + w:.1f} {sy + w:.1f} {sx} {sy + r}Q{sx - w:.1f} {sy + w:.1f} {sx - r} {sy}Q{sx - w:.1f} {sy - w:.1f} {sx} {sy - r}Z" '
                      f'fill="#ffe08a" opacity="{1 - i * 0.1:.1f}">{twinkle(i * 0.25, 1.2, animated)}</path>')
-    team = "".join(_reindeer(c, coat, x, y, rudolph, animated, phase) for c, coat, x, y, rudolph, phase in (
-        (MATE, "mate", 186, 42, False, 0.2), (NEAR, "hide", 174, 50, False, 0.35), (MATE, "mate", 268, 28, False, 0.55), (NEAR, "hide", 256, 36, True, 0)))
+    # one behind the other, well apart: side by side they would look like a ghost image at this size
+    team = _reindeer(172, 50, False, animated, 0.4) + _reindeer(264, 36, True, animated, 0)
     return (
         f"<defs>{defs}</defs>{sparkles}"
         # the far side of the sleigh and its padded seat
         '<path d="M10 40C18 34 26 44 32 52L120 56C128 48 136 36 146 34L150 42L120 76H30Z" fill="#5c0a18"/>'
         # traces from the sleigh to the harnesses
-        '<path d="M140 78C164 84 186 80 204 74M204 74C232 78 262 70 286 60" stroke="#7a4a22" stroke-width="2" fill="none"/>'
+        '<path d="M140 78C164 84 186 80 202 74M202 74C232 78 266 70 294 60" stroke="#7a4a22" stroke-width="2" fill="none"/>'
         f"{_sack()}{_santa()}{_sleigh_body()}{team}"
-        '<path d="M119 52C150 66 180 66 204 63C222 60 238 56 247 52M119 53C154 58 230 58 286 49C304 46 320 42 329 38" stroke="#5a2f14" stroke-width="1.7" fill="none"/>'
-        '<path d="M119 51.6C150 65.6 180 65.6 204 62.6C222 59.6 238 55.6 247 51.6M119 52.6C154 57.6 230 57.6 286 48.6C304 45.6 320 41.6 329 37.6" stroke="#c98a45" stroke-width=".9" fill="none"/>'
+        '<path d="M119 52C150 66 180 66 202 63C220 60 236 56 245 54M119 53C154 58 236 58 294 49C312 46 328 42 337 38" stroke="#5a2f14" stroke-width="1.7" fill="none"/>'
+        '<path d="M119 51.6C150 65.6 180 65.6 202 62.6C220 59.6 236 55.6 245 53.6M119 52.6C154 57.6 236 57.6 294 48.6C312 45.6 328 41.6 337 37.6" stroke="#c98a45" stroke-width=".9" fill="none"/>'
     )
 
 
