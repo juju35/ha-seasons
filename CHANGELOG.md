@@ -5,6 +5,7 @@
 ### Features
 - Christmas: the tree is redrawn as a real fir — drooping boughs edged with needles, in light and shade, their tips frosted — with bushy gold tinsel wound around it, fairy lights on their wire (lit glass instead of round halos), shaded glass baubles, candy canes, and presents in patterned paper standing in the snow. The star is unchanged.
 - Christmas: the flat snow becomes a snowy country — a misty fir wood on the far ridge, firs loaded with snow and their blue shadows on the hill, wind-blown drifts in the near field and boot prints leading to the presents.
+- Christmas: Santa, his sleigh and the reindeer are redrawn — a laughing Santa who waves, a lacquered sleigh with gold scrollwork, a fir swag and a brass lantern, a sack of toys with a teddy bear, and a team of four reindeer with branching antlers, shaggy ruffs and belled harnesses, Rudolph in the lead.
 
 ### Performance
 - Christmas: the twinkling lights are a small layer of their own over the still tree, so the browser no longer redraws the whole tree as they blink.

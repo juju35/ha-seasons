@@ -90,7 +90,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Christmas
 
-*1 – 30 December* — The Starry Night scenery of ha-christmas: Santa's sleigh crossing the sky, a frosted fir with tinsel, baubles, candy canes and twinkling lights, falling snow over snow-laden firs and drifts.
+*1 – 30 December* — The Starry Night scenery of ha-christmas: Santa waving from his sleigh and its four reindeer crossing the sky, a frosted fir with tinsel, baubles, candy canes and twinkling lights, falling snow over snow-laden firs and drifts.
 
 | Light | Dark |
 |---|---|
