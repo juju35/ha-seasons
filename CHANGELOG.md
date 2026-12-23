@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.1 - 2026-12-23
+
+### Fixes
+- Summer: the foam at the water's edge no longer passes over the parasol, the sandcastle and the children.
+- Father's Day: redrawn ducks swim across the whole lake, behind the fishermen, instead of drifting backwards; the gulls of Summer and the party boat of Kings Day cross the whole screen too, and the float of Pride stays behind the crowd.
+
 ## 1.10.0 - 2026-12-23
 
 ### Features

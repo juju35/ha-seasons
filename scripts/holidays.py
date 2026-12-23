@@ -817,6 +817,10 @@ def fathers_day(dark):
     o += f'<path d="M420 386L720 360V400L420 420z" fill="{deck}"/>' + "".join(f'<path d="M{420 + k * 25} {386 - k * 2.1:.0f}v{34 - k * .9:.0f}" stroke="{blend(deck, "#000000", .3)}" stroke-width="1"/>' for k in range(12))
     o += f'<path d="M420 386L720 360" stroke="{blend(deck, "#ffffff", .25)}" stroke-width="1.4"/>' + "".join(f'<path d="M{x} {420 - (x - 420) * .066:.0f}v26" stroke="{blend(deck, "#000000", .35)}" stroke-width="5"/>' for x in (430, 560, 690))
     o += '<path d="M420 420L720 400V404L420 424z" fill="#000" opacity=".2"/>'
+    # a pair of ducks far out swims to the left, a family nearer to the right, behind whoever stands on the jetty
+    o += swim(duck(0, 0, .62, dark) + duck(-26, 1, .6, dark, "hen", 1), 279, 60, 95, 45, left=True)
+    o += swim(duck(0, 0, 1, dark, "hen") + "".join(duck(-30 - k * 17, (k % 2) * 1.5, .55, dark, "duckling", k * .5) for k in range(4)) + duck(-112, 0, 1, dark, "drake", 1.2),
+              323, 262, 85, 150)
     # father casting a line, child with a landing net and a bucket; a lantern on the jetty
     def rod(hr, hl, u):
         """The rod held at the reel by the right hand, the butt against the hip, the left hand up
@@ -833,18 +837,19 @@ def fathers_day(dark):
                 + "".join(f'<circle cx="{F(hr[0] + ux * d)}" cy="{F(hr[1] + uy * d + 2.6 * (d / 150) ** 2 * 6)}" r="1" fill="none" stroke="#8a8a90" stroke-width=".6"/>' for d in (40, 70, 100, 130))
                 + f'<path d="M{F(tx)} {F(ty)}Q{F(tx - 30)} {F(ty + 60)} 330 330" stroke="#e8e8e8" stroke-width=".5" fill="none" opacity=".8"/>'
                 '<path d="M330 330v-4" stroke="#d83a3a" stroke-width="2"/><circle cx="330" cy="331" r="1.6" fill="#fff"/>')
-    o += figure(540, 394, 196, "#4a6a8a", "#5a5040", SKINS[1], HAIRS[2], pose=((-8, -56), (6, -74)), hat="straw", beard="#4a3424", dark=dark, cast=False, hold=rod)
+    # the ducks pass behind these: they belong to the moving layer too, drawn over it
+    front = figure(540, 394, 196, "#4a6a8a", "#5a5040", SKINS[1], HAIRS[2], pose=((-8, -56), (6, -74)), hat="straw", beard="#4a3424", dark=dark, cast=False, hold=rod)
     net = lambda hr, hl, u: (f'<path d="M{F(hr[0])} {F(hr[1])}l{F(16 * u)} {F(-22 * u)}" stroke="#7a5a3a" stroke-width="{F(1 * u)}"/>'  # noqa: E731
                              f'<ellipse cx="{F(hr[0] + 19 * u)}" cy="{F(hr[1] - 26 * u)}" rx="{F(5 * u)}" ry="{F(4 * u)}" fill="none" stroke="#3a3a3a" stroke-width="{F(.7 * u)}"/>'
                              f'<path d="M{F(hr[0] + 14 * u)} {F(hr[1] - 26 * u)}q{F(5 * u)} {F(10 * u)} {F(10 * u)} 0" stroke="#5a5a5a" stroke-width="{F(.4 * u)}" fill="#fff" fill-opacity=".15"/>')
-    o += dog(596, 388, 1.15, "#c8944a", dark, 1)
+    front += dog(596, 388, 1.15, "#c8944a", dark, 1)
     o += (f'<rect x="488" y="378" width="22" height="12" rx="1.5" fill="{nightc("#3a7a4a", dark)}"/><path d="M488 382h22" stroke="#2a5a3a" stroke-width="1"/><rect x="496" y="375" width="6" height="3" fill="#2a2a2a"/>'
           f'<path d="M672 380l12-14M684 380l-12-14" stroke="{nightc("#5a5a62", dark)}" stroke-width="1.6"/><path d="M670 366h16" stroke="{nightc("#3a5a8a", dark)}" stroke-width="3"/>')
-    o += duck(260, 330, 1.2, dark, 30, 0, -80) + duck(240, 340, .9, dark, 30, 1, -80) + duck(90, 380, 1.1, dark, 26, 5, 70)
     if dark:  # the child is in bed: the landing net lies on the jetty
         o += (f'<path d="M618 380L652 372" stroke="{nightc("#7a5a3a", dark)}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="660" cy="370" rx="9" ry="4.5" fill="#fff" fill-opacity=".12" stroke="#3a3a3a" stroke-width="1.4"/>')
     else:
-        o += figure(636, 384, 120, "#e8642a", "#3a4a6a", SKINS[1], HAIRS[3], kind="child", pose=("hip", "down"), hat="cap", dark=dark, cast=False, hold=net)
+        front += figure(636, 384, 120, "#e8642a", "#3a4a6a", SKINS[1], HAIRS[3], kind="child", pose=("hip", "down"), hat="cap", dark=dark, cast=False, hold=net)
+    o += motion(front)
     o += f'<path d="M676 380l-3-16h16l-3 16z" fill="{nightc("#7a8a9a", dark)}"/><path d="M673 364q8-8 16 0" stroke="#5a5a5a" stroke-width="1" fill="none"/>'
     o += (f'<rect x="460" y="372" width="12" height="16" fill="{"#2a2a2a"}"/><rect x="462" y="375" width="8" height="10" '
           f'fill="{"#ffd98a" if dark else "#d8e0e8"}"/><path d="M466 372v-4M462 368h8" stroke="#2a2a2a" stroke-width="1.4"/>' + (flame(466, 384, .5, 1) if dark else ""))
@@ -1673,11 +1678,32 @@ def dog(x, base, s, coat, dark, facing=1):
             f'<path d="M12-4q8-2 9-8" stroke="{c}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>')
 
 
-def duck(x, y, s, dark, dur=20, delay=0, dx=-60):
-    body = (f'<ellipse cx="0" cy="0" rx="{F(7 * s)}" ry="{F(3 * s)}" fill="{nightc("#8a7a5a", dark)}"/><path d="M{F(-7 * s)} 0q{F(-2 * s)} {F(-2 * s)} 0 {F(-2.4 * s)}" fill="{nightc("#5a4a32", dark)}"/>'
-            f'<circle cx="{F(5 * s)}" cy="{F(-3 * s)}" r="{F(2.2 * s)}" fill="{nightc("#2a6a3a", dark)}"/><path d="M{F(7 * s)} {F(-3 * s)}l{F(2.4 * s)} {F(.6 * s)}l{F(-2.4 * s)} {F(.6 * s)}z" fill="#e8a82a"/>'
-            f'<path d="M{F(-8 * s)} {F(1.6 * s)}h{F(16 * s)}" stroke="#fff" stroke-width=".6" opacity=".3"/>')
-    return motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x + dx} {y};{x} {y}" dur="{dur}s" begin="-{delay}s" repeatCount="indefinite"/>{body}</g>')
+def duck(x, y, s, dark, kind="drake", bob=0.0):
+    """A mallard afloat, facing right: "drake", "hen" or "duckling"; it bobs on its own ripples."""
+    N = lambda c: nightc(c, dark)  # noqa: E731
+    body, wing, head, tail = {"drake": ("#b9b2a4", "#8a8274", "#1f6b45", "#2a2a2a"), "hen": ("#a57f52", "#7d5c38", "#94703f", "#7d5c38"),
+                              "duckling": ("#e8c860", "#c9a03c", "#e8c860", "#c9a03c")}[kind]
+    o = (f'<path d="M-10-3.400q-3-1.600-4-4q5 .6 8 1.400z" fill="{N(tail)}"/>'
+         f'<path d="M-11-3.500Q-6-7.500 1-6.500Q4-6 5.500-8L10-7Q11.500-2 8 .8H-7Q-10.500-.6-11-3.500z" fill="{N(body)}"/>')
+    if kind == "drake":
+        o += f'<path d="M4.500-7.500L10-6.500Q11.500-2 8 .8H3Q6.500-3 4.500-7.500z" fill="{N("#6e4430")}"/>'
+    o += (f'<path d="M-9-4Q-4-7.200 2-5Q3-1.500-2-1.200Q-7-1-9-4z" fill="{N(wing)}"/>'
+          f'<path d="M4.600-7Q5.500-10 5-12Q5-15.500 8.300-15.500T11.600-12.200Q11.600-9.800 10-7z" fill="{N(head)}"/>')
+    if kind == "drake":
+        o += f'<path d="M4.900-8.600L10.600-7.900" stroke="{N("#f4f0e6")}" stroke-width="1.200"/>'
+    o += (f'<path d="M11.200-13.200L15.600-11.800Q15.600-10.600 11.400-10.900z" fill="{N("#e8a82a")}"/><circle cx="9.300" cy="-12.900" r=".7" fill="#111"/>')
+    return (f'<g transform="translate({F(x)} {F(y)}) scale({F(s)})"><path d="M-30 3.500L-9 .8H9M-24 .2L-10 .2M11 1.600h5" stroke="#fff" stroke-width=".8" stroke-linecap="round" fill="none" opacity=".4"/>'
+            f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 .9;0 0" dur="2.4s" begin="-{F(bob)}s" repeatCount="indefinite"/>{o}</g></g>')
+
+
+def swim(family, y, rest, dur, length, left=False):
+    """Ducks swimming across the whole lake at a steady speed, from beyond one edge to beyond the other."""
+    a, b = -390, 745 + length
+    if left:
+        a, b = 745, -390 - length
+    k = (rest - a) / (b - a)
+    flip = f'<g transform="scale(-1 1)">{family}</g>' if left else family
+    return motion(f'<g transform="translate({rest} {y})"><animateTransform attributeName="transform" type="translate" values="{a} {y};{b} {y}" dur="{dur}s" begin="-{F(k * dur)}s" repeatCount="indefinite"/>{flip}</g>')
 
 
 def parasol(x, base, c, dark):

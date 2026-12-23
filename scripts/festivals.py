@@ -1173,7 +1173,7 @@ def nl_flag(x, y, s, i):
 
 def boat(x, y, dark):
     hull = "#ff7a00" if not dark else "#e0670a"
-    o = '<g><animateTransform attributeName="transform" type="translate" values="0 0;-70 1;0 0" dur="30s" repeatCount="indefinite"/>'
+    o = '<g><animateTransform attributeName="transform" type="translate" values="300 0;-1060 0" dur="80s" begin="-17.6s" repeatCount="indefinite"/>'
     o += f'<path d="M{x - 104} {y}h208q-6 22-30 24h-150q-22-4-28-24z" fill="{hull}"/><path d="M{x - 104} {y}h208" stroke="#fff" stroke-width="2.4"/>'
     o += f'<path d="M{x - 98} {y + 8}h196" stroke="#000" stroke-width="1" opacity=".2"/><path d="M{x - 96} {y + 13}h190" stroke="#fff" stroke-width=".8" opacity=".35"/>'
     o += "".join(f'<rect x="{x - 90 + k * 26}" y="{y + 3}" width="10" height="4" rx="2" fill="#fff" opacity=".9"/>' for k in range(7))
@@ -1265,12 +1265,14 @@ def kingsday(dark):
     stone = "#a59a8c" if not dark else "#3a3338"
     o += f'<path d="M-360 464H720V480H-360z" fill="{stone}"/><path d="M-360 464H720" stroke="#fff" stroke-width="2" opacity=".35"/><path d="{"".join(f"M{x} 465v15" for x in range(-350, 720, 38))}" stroke="#000" stroke-width="1" opacity=".3"/>'
     r = random.Random(12)
+    planters = ""  # the boat passes behind them: drawn over it, in the moving layer
     for px in (-250, 20, 330, 714):
-        o += f'<path d="M{px - 40} 474h80l-5-18h-70z" fill="{"#7a5434" if not dark else "#3e2a1e"}"/><path d="M{px - 38} 462h76M{px - 39} 468h78" stroke="#000" stroke-width="1" opacity=".3"/>'
+        planters += f'<path d="M{px - 40} 474h80l-5-18h-70z" fill="{"#7a5434" if not dark else "#3e2a1e"}"/><path d="M{px - 38} 462h76M{px - 39} 468h78" stroke="#000" stroke-width="1" opacity=".3"/>'
         stems = [(px - 34 + k * 5.6 + r.uniform(-1.5, 1.5), 456 - r.uniform(14, 25)) for k in range(13)]
-        o += f'<path d="{"".join(f"M{F(x)} 457V{F(y)}M{F(x)} 457q{F(-5 + i % 3 * 5)}-6 {F(-6 + i % 3 * 6)}-13" for i, (x, y) in enumerate(stems))}" stroke="{"#3f8a3f" if not dark else "#1e3a24"}" stroke-width="2.2" fill="none"/>'
+        planters += f'<path d="{"".join(f"M{F(x)} 457V{F(y)}M{F(x)} 457q{F(-5 + i % 3 * 5)}-6 {F(-6 + i % 3 * 6)}-13" for i, (x, y) in enumerate(stems))}" stroke="{"#3f8a3f" if not dark else "#1e3a24"}" stroke-width="2.2" fill="none"/>'
         for tone, shade in (("#ff7a00", 0), ("#ffa63a", 1)):
-            o += f'<path d="{"".join(f"M{F(x - 4)} {F(y)}q-1-8 1-10l3 3 3-3q2 2 1 10q-4 3-8 0z" for i, (x, y) in enumerate(stems) if i % 2 == shade)}" fill="{tone if not dark else blend(tone, "#100818", .35)}"/>'
+            planters += f'<path d="{"".join(f"M{F(x - 4)} {F(y)}q-1-8 1-10l3 3 3-3q2 2 1 10q-4 3-8 0z" for i, (x, y) in enumerate(stems) if i % 2 == shade)}" fill="{tone if not dark else blend(tone, "#100818", .35)}"/>'
+    o += motion(planters)
     for px in (-110, 160, 420, 560):
         o += f'<path d="M{px - 5} 478v-16q-3-1-3-4t8-3 8 3-3 4v16z" fill="#23242c"/><path d="M{px - 3} 476v-13" stroke="#fff" stroke-width="1.4" opacity=".25"/>'
     o += SC.veil(dark)
@@ -1328,8 +1330,7 @@ def balloon_arch(cx, base, rad):
 
 
 def float_truck(x, y, dark):
-    o = '<g><animateTransform attributeName="transform" type="translate" values="0 0;-24 0;0 0" dur="24s" repeatCount="indefinite"/>'
-    o += f'<rect x="{x}" y="{y - 36}" width="150" height="30" fill="#f4f4f4"/>'
+    o = f'<rect x="{x}" y="{y - 36}" width="150" height="30" fill="#f4f4f4"/>'
     for k, c in enumerate(RAINBOW):
         o += f'<rect x="{x}" y="{y - 36 + k * 5}" width="150" height="5" fill="{c}"/>'
     o += "".join(f'<path d="M{x + k * 10} {y - 6}q5 6 10 0" fill="{RAINBOW[k % 6]}"/>' for k in range(15))
@@ -1341,8 +1342,7 @@ def float_truck(x, y, dark):
         o += person(x + 14 + k * 28, y - 36, 38, RAINBOW[(k * 2) % 6], ["#1a1a2a", "#f4f4f4"][k % 2], SKINS[(k + 2) % 6], HAIRS[(k + 1) % 6],
                     arm=["both", "up", "wave", "both", "up"][k], hair_style=["long", "short", "bun", "cap", "short"][k], accent="#ff4fa0", dress=(k == 2))
     o += f'<rect x="{x + 2}" y="{y - 56}" width="10" height="20" fill="#1a1a1a"/><circle cx="{x + 7}" cy="{y - 49}" r="3" fill="#4a4a4a"/>'
-    o += "</g>"
-    return motion(o)
+    return o
 
 
 def crowd_sign(hx, hy, s, c, txt_col):

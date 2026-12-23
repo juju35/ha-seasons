@@ -1047,6 +1047,7 @@ def towel(dark: bool) -> str:
     return "".join(out)
 
 
+FRONT = [(70, 224, 350, 410), (478, 536, 370, 410), (536, 700, 370, 410)]  # x0, x1, y0, y1 of the parasol, the girl, the castle and its builders: nothing moves over them
 BOATS = [(452, 552, 250, 386), (326, 362, 290, 324), (-145, -115, 294, 320)]  # x0, x1, y0, y1 of the sailboats and their reflections
 
 
@@ -1104,11 +1105,12 @@ def summer(dark: bool) -> str:
     r = random.Random(71)
     spots = [(r.uniform(X0, W), r.uniform(306, 384), r.uniform(6, 18)) for _ in range(56)]
     glints = "".join(f'<path d="M{f(x)} {f(y)}h{f(w)}" stroke-width="1.2" opacity="0.5">{twinkle(r.uniform(2, 4), r.uniform(0, 4), .05)}</path>'
-                     for x, y, w in spots if not any(bx0 < x + w and x < bx1 and by0 < y < by1 for bx0, bx1, by0, by1 in BOATS))  # glints sit on open water
+                     for x, y, w in spots if not any(bx0 < x + w and x < bx1 and by0 < y < by1 for bx0, bx1, by0, by1 in BOATS + FRONT))  # glints sit on open water
     p.append(motion(f'<g stroke="#ffffff" stroke-linecap="round">{glints}</g>'))
     rc = "#fff3b8" if not dark else "#f7eccb"
-    p.append(motion("".join(f'<ellipse cx="600" cy="{306 + i * 9}" rx="{f(22 - i * 1.4 + (i % 2) * 6)}" ry="1.6" fill="{rc}" opacity="{f(.7 - i * .05)}">'
-                            f'{twinkle(1.8, i * .3, .3)}</ellipse>' for i in range(10))))
+    path = [f'<ellipse cx="600" cy="{306 + i * 9}" rx="{f(22 - i * 1.4 + (i % 2) * 6)}" ry="1.6" fill="{rc}" opacity="{f(.7 - i * .05)}">'
+            + (twinkle(1.8, i * .3, .3) if i < 7 else "") + '</ellipse>' for i in range(10)]
+    p.append(motion("".join(path[:7])) + "".join(path[7:]))  # the nearest ones stay still, behind the castle
     # swell: long low crests, closer and more marked towards the beach
     r = random.Random(74)
     swell = []
@@ -1156,9 +1158,15 @@ def summer(dark: bool) -> str:
     shore = f"M{X0} 402C-240 396 -120 410 0 404C150 392 300 410 450 400C560 393 640 404 720 398"
     p.append(f'<path d="{shore}V480H{X0}Z" fill="url(#sand{k})"/>')
     p.append(f'<path d="{shore}" stroke="{_blend(sand[0], "#6a4a2a", .25)}" stroke-width="7" fill="none" opacity="0.35"/>')
-    p.append(motion(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="5s" repeatCount="indefinite"/>'
-                    f'<path d="{shore}" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8" stroke-dasharray="14 3 6 3" stroke-linecap="round"/>'
-                    f'<path d="{shore}" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.5" transform="translate(0 3)" stroke-dasharray="3 5"/></g>'))
+    lace = (f'<path d="{shore}" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8" stroke-dasharray="14 3 6 3" stroke-linecap="round"/>'
+            f'<path d="{shore}" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.5" transform="translate(0 3)" stroke-dasharray="3 5"/>')
+    p.append(lace)
+    # a thin sheet of foam runs up the sand and fades, on the open stretches only: never over the parasol, the castle or the children
+    open_shore = f"M{X0} 380H{FRONT[0][0]}V430H{X0}zM{FRONT[0][1]} 380H{FRONT[1][0]}V430H{FRONT[0][1]}zM{FRONT[2][1]} 380H{W}V430H{FRONT[2][1]}z"
+    p.append(motion(f'<clipPath id="open"><path d="{open_shore}"/></clipPath><g clip-path="url(#open)"><g opacity="0">'
+                    '<animateTransform attributeName="transform" type="translate" values="0 0;0 6;0 7" dur="5s" repeatCount="indefinite"/>'
+                    '<animate attributeName="opacity" values="0;.8;0" dur="5s" repeatCount="indefinite"/>'
+                    f'<path d="{shore}" stroke="#ffffff" stroke-width="2" fill="none" stroke-dasharray="22 4 9 5" stroke-linecap="round"/></g></g>'))
     r = random.Random(73)
     p.append('<g fill="#000" opacity="0.10">' + "".join(f'<circle cx="{_n(r.uniform(X0, W))}" cy="{_n(r.uniform(414, 476))}" r="{f(r.uniform(.6, 1.4))}"/>' for _ in range(110)) + "</g>")
     # parasol, towel, ball
@@ -1179,8 +1187,9 @@ def summer(dark: bool) -> str:
 
     p.append(beach.beach(dark))
     if not dark:
-        for (x, y, dur) in [(560, 176, 26), (640, 150, 32)]:
-            p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x - 120} {y + 10};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
+        for (x, y, dur) in [(560, 176, 48), (640, 150, 56)]:  # gulls gliding over the whole bay, to the left as they face
+            p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
+                            f'values="760 {y - 6};180 {y + 14};-400 {y - 10}" dur="{dur}s" begin="-{f((760 - x) / 1160 * dur)}s" repeatCount="indefinite"/>'
                             + gull() + '</g>'))
     return svg("".join(p), "".join(defs))
 
