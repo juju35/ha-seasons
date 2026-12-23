@@ -12,7 +12,7 @@
 - Fuller trees, and softly shaded clouds in every daytime sky.
 
 ### Fixes
-- Phones: the cherry tree of Spring and the maple of Autumn are in view, and a light mist behind the cards keeps section titles readable over the houses.
+- Phones: the cherry tree of Spring and the maple of Autumn are in view beside the house, which they no longer hide, and a light mist behind the cards keeps section titles readable over the houses.
 
 ## 1.9.0 - 2026-12-22
 

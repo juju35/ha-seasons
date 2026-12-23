@@ -829,15 +829,15 @@ def spring(dark: bool, easter: bool = False) -> str:
     p.append(f'<path d="{ridge(392, 10, 6, 10)}" fill="{near_hi}" opacity="0.6"/>')
     p.append(f'<path d="M350 480C400 446 540 434 646 400L672 400C620 436 500 452 450 480Z" fill="{"#d9c9a0" if not dark else "#4a4535"}" opacity="0.8"/>')
     if not easter:
-        p.append(art("cypress", 704, 388, .9, dark) + art("cypress", 722, 392, 1.1, dark) + art("green", 600, 384, .62, dark))
-        p.append('<ellipse cx="656" cy="400" rx="110" ry="7" fill="#0b2239" opacity="0.12"/>')
-        p.append(art("farmhouse", 546, 398-333*.33, .33, dark))
-        p.append(art("lavender", 676, 412, .62, dark) + art("lavender", 590, 412, .5, dark))
-        p.append(art("cherry", 524, 440, 1.02, dark))
+        p.append(art("cypress", 690, 384, .8, dark) + art("cypress", 706, 386, 1.0, dark) + art("green", 610, 384, .6, dark))
+        p.append('<ellipse cx="640" cy="400" rx="92" ry="7" fill="#0b2239" opacity="0.12"/>')
+        p.append(art("farmhouse", 549, 398 - 333 * .255, .255, dark))
+        p.append(art("lavender", 672, 408, .5, dark) + art("lavender", 582, 408, .4, dark))
+        p.append(art("cherry", 484, 438, .8, dark))
         pr = random.Random(12)
         pet = {blossoms[0]: [], blossoms[1]: [], blossoms[3]: []}
         for _ in range(150):
-            px, py = pr.gauss(528, 52), 440 + pr.gauss(0, 7)
+            px, py = pr.gauss(486, 44), 438 + pr.gauss(0, 7)
             pr.choice(list(pet.values())).append(f"M{_n(px)} {f(py)}h{f(pr.uniform(.6, 2.2))}")
         p.append("".join(f'<path d="{"".join(d)}" stroke="{c}" stroke-width="2.2" stroke-linecap="round"/>' for c, d in pet.items()))
         r = random.Random(31)
@@ -848,7 +848,7 @@ def spring(dark: bool, easter: bool = False) -> str:
     fl = []
     for _ in range(64):
         x, y = r.uniform(X0, W), r.uniform(408, 474)
-        if (380 < x < 680 and y < 448) or 470 < x < 575:
+        if (380 < x < 680 and y < 448) or 440 < x < 530:
             continue
         fl.append(spring_flower(x, y, .6 + (y - 400) / 90, r, dark))
     p.append(grass(43, 400, 480, 150, grassc))
@@ -1189,10 +1189,10 @@ def autumn(dark: bool) -> str:
     p.append(grove(lambda x: ridge_y(*line, x), X0 - 10, 730, dark, sky, 85, pal))
     p.append(f'<path d="{ridge(380, 10, 5, 86)}" fill="{big(field)}"/>')
     p.append(f'<path d="{ridge(398, 8, 6, 87)}" fill="{field2}" opacity="0.7"/>')
-    p.append(art("gold", 690, 388, 1.12, dark))
+    p.append(art("gold", 676, 386, .9, dark))
     p.append('<ellipse cx="616" cy="401" rx="116" ry="7" fill="#0b2239" opacity="0.14"/>')
-    p.append(art("farm", 616, 398, .325, dark))
-    p.append(art("maple", 522, 440, .98, dark))
+    p.append(art("farm", 628, 398, .27, dark))
+    p.append(art("maple", 466, 440, .8, dark))
     # leaves on the ground
     r = random.Random(89)
     gl = {c: [] for c in leaves}
@@ -1203,7 +1203,10 @@ def autumn(dark: bool) -> str:
         nx, ny = -dy * .32, dx * .32  # a fallen leaf: a pointed lens, its two halves bulging either side of the vein
         gl[r.choice(leaves)].append(f"M{f(x)} {f(y)}q{f(dx / 2 + nx)} {f(dy / 2 + ny)} {f(dx)} {f(dy)}q{f(-dx / 2 - nx)} {f(-dy / 2 - ny)} {f(-dx)} {f(-dy)}z")
     p.append("".join(f'<path d="{"".join(d)}" fill="{c}"/>' for c, d in gl.items() if d))
-    p.append(f'<path d="M452 441q70 -11 144 1q-70 12 -144 -1z" fill="{leaves[1]}" opacity="0.7"/>')
+    fallen = {c: [] for c in leaves[:4]}  # a litter of leaves under the maple
+    for _ in range(190):
+        fallen[r.choice(leaves[:4])].append(f"M{_n(r.gauss(468, 42))} {f(442 + r.gauss(0, 6))}h{f(r.uniform(1, 3.4))}")
+    p.append("".join(f'<path d="{"".join(d)}" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>' for c, d in fallen.items()))
     # pumpkins, one lit at night
     pk, pk2 = ("#e8792b", "#c95f1c") if not dark else ("#c96a2a", "#a2521c")
     for (x, y, s) in [(622, 446, 1), (654, 452, .75), (110, 448, .9)]:
@@ -1220,7 +1223,7 @@ def autumn(dark: bool) -> str:
                  f'<path d="M{x - 1} {y - 13}l1 -6q2 -3 5 -3l-1 2q-2 0 -2 2l-.4 5z" fill="#5a6a2a"/>'
                  f'<path d="M{x + 3} {y - 18}q6 -4 9 1q-5 2 -9 -1z" fill="#6a8a2a"/><path d="M{x + 4} {y - 18}q4 -6 8 -4" stroke="#6a8a2a" stroke-width=".8" fill="none"/>'
                  f'<ellipse cx="{x - 4}" cy="{y - 6}" rx="2.4" ry="5" fill="#fff" opacity="0.2"/>{face}</g>')
-    wood = "#8a5a33" if not dark else "#5a3a22"
+    wood = "#8a5a33" if not dark else "#7a5236"
     grain, nail = _blend(wood, "#000000", .3), _blend(wood, "#ffffff", .3)
     p.append(f'<g fill="{wood}">' + "".join(f'<path d="M{20 + i * 34} 470v-46l5 -6l5 6v46z" transform="rotate({(-2, 1, 0, 3, -1, 2, -3)[i]} {25 + i * 34} 470)"/>' for i in range(7))
              + '<path d="M14 432l230 2v5l-230 -2zM14 452l230 -1v5l-230 1z"/></g>'
