@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import christmas  # noqa: E402
 import festivals  # noqa: E402
 import holidays  # noqa: E402
+import new_year  # noqa: E402
 import scenery  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,7 +110,7 @@ THEMES = {
         "dark": surfaces(["#0a1230", "#15214a", "#1d2b5c"], "#6fd3a8", "#eef2ff", "#b6c0dc", "#242d4e", "rgba(22, 32, 66, 0.9)"),
     },
     "Seasons New Year": {
-        "scene": scenery.SCENES["new-year"],
+        "scene": new_year.new_year,
         "light": surfaces(["#f3c5a6", "#d3a9cf", "#9a8fca"], "#8a5a00", "#1c1a30", "#504d6a", "#f5f2f8", border="#e2dcef"),
         "dark": surfaces(["#05071a", "#110f30", "#241c48"], "#f5c94e", "#f4f2fb", "#ada8c8", None, "rgba(20, 16, 44, 0.92)"),
     },

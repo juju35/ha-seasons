@@ -18,7 +18,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Spring
 
-*20 March – 20 June* — A cherry tree in full bloom with falling petals, rolling green hills, a meadow of tulips and butterflies (fireflies under the moon in dark mode).
+*20 March – 20 June* — A cherry tree in full bloom with falling petals beside a stone farmhouse with lavender, rolling green hills, a meadow of tulips and butterflies (fireflies under the moon in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -27,7 +27,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Summer
 
-*21 June – 22 September* — A beach with a striped parasol and a palm tree, a sailboat rocking on a glittering sea, a headland with a lighthouse (sweeping the night sea in dark mode).
+*21 June – 22 September* — Children building a sandcastle on the beach, a striped parasol, a sailboat rocking on a glittering sea, a lighthouse and a longhouse on the headland (in dark mode the children have gone home and the lighthouse sweeps the sea).
 
 | Light | Dark |
 |---|---|
@@ -36,7 +36,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Autumn
 
-*23 September – 20 December* — A russet tree shedding its leaves, more leaves blowing along the ground, a forest edge in autumn colors, pumpkins and migrating birds (a harvest moon and a lit jack-o'-lantern in dark mode).
+*23 September – 20 December* — A russet maple shedding its leaves in front of a farm with its barn, silo and tractor, more leaves blowing along the ground, a forest edge in autumn colors, pumpkins and migrating birds (a harvest moon and a lit jack-o'-lantern in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -45,7 +45,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Winter
 
-*21 December – 19 March* — Snowy mountains, spruce forests, a chalet with a lit window and a smoking chimney, a snowman, falling snow (a northern-lights sky in dark mode).
+*21 December – 19 March* — Snowy mountains, spruce forests, a wooden chalet with a smoking chimney, a snowman, skiers and a sledge crossing the snow from one side of the screen to the other, falling snow (empty slopes under the northern lights in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -99,7 +99,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons New Year
 
-*31 December – 1 January* — Fireworks bursting over a city skyline, lit windows reflected in the river, falling confetti.
+*31 December – 1 January* — Fireworks over a mountain lake and its stone bridge: a family toasts by a brazier under a string of lights, a rowing boat, rockets in the snow, falling confetti.
 
 | Light | Dark |
 |---|---|
@@ -225,7 +225,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons May Day
 
-*Optional · 1 May* — Lily of the valley everywhere: clumps in the meadow, pots on a little stall, a girl in a flower crown offering a bunch; a tree in fresh leaf, blossoming groves and butterflies.
+*Optional · 1 May* — Lily of the valley everywhere: clumps in the meadow, pots on a little stall, a girl in a flower crown offering a bunch; a large tree in fresh leaf, blossoming groves and butterflies (an empty meadow in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -234,7 +234,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Mothers Day
 
-*Optional · your country's Mother's Day* — A garden with rose bushes and a picket fence: a child gives a bouquet and a heart card to their mother, a garland of hearts between the tree and the house.
+*Optional · your country's Mother's Day* — A garden with rose bushes and a picket fence in front of a blue house: a child gives a bouquet and a heart card to their mother, a garland of hearts in the tree (in dark mode the mother holds the bouquet).
 
 | Light | Dark |
 |---|---|
@@ -243,7 +243,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Fathers Day
 
-*Optional · your country's Father's Day* — A lake at golden hour: father and child fishing from a wooden jetty, a fish jumping, reeds, a rowing boat and the forest mirrored in the water (moonlight and a lantern at night).
+*Optional · your country's Father's Day* — A lake at golden hour: father and child fishing from a wooden jetty, a fish jumping, reeds, a rowing boat, a holiday home on the far bank (in dark mode the father fishes on by lantern light).
 
 | Light | Dark |
 |---|---|
@@ -270,7 +270,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Back To School
 
-*Optional · your first day of school* — A school with its clock and flag, plane trees, hopscotch on the playground; a parent walks a child in, pupils with their satchels.
+*Optional · your first day of school* — A brick and stone school with its bell turret and clock, a paved playground with hopscotch, chalk drawings, marbles and fallen leaves; a parent walks a child in, pupils with their satchels (an empty playground in dark mode).
 
 | Light | Dark |
 |---|---|

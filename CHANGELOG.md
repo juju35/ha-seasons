@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.0 - 2026-12-23
+
+### Features
+- Detailed houses: a wooden chalet for Winter, a longhouse on the headland for Summer, a stone farmhouse for Spring, a farm with its barn, silo and tractor for Autumn, a blue house for Mother's Day and a holiday home on the far bank for Father's Day.
+- New Year: the city skyline gives way to a mountain lake — a family toasting under a string of lights, a brazier, a stone bridge, a rowing boat and fireworks over the peaks.
+- Back To School: a brick and stone school with its bell turret, and a paved playground with hopscotch, chalk drawings, marbles, a puddle and fallen leaves.
+- Summer: children build a sandcastle on the beach, and the lighthouse is larger.
+- Winter: the skiers and the sledge cross the whole screen, from one edge to the other.
+- Dark mode: the children have gone home in Summer, Winter, Back To School, May Day, Mother's Day and Father's Day; the parents stay on Mother's Day and Father's Day.
+- Fuller trees, and softly shaded clouds in every daytime sky.
+
+### Fixes
+- Phones: the cherry tree of Spring and the maple of Autumn are in view, and a light mist behind the cards keeps section titles readable over the houses.
+
 ## 1.9.0 - 2026-12-22
 
 ### Features

@@ -16,6 +16,8 @@ import random
 import festivals as FE
 import people as PE
 import scenery as SC
+import school
+from houses import art
 
 lin, cloud, stars, conifer, blend = SC.lin, SC.cloud, SC.stars, SC.conifer, SC._blend
 svg, motion, big = SC.svg, SC.motion, SC.big
@@ -727,6 +729,8 @@ def leafy(x, base, h, dark, seed, tones=None, dots=None):
     if tones is None:
         tones = ([("#3e6a32", "#5a8a3e", "#86b45a"), ("#4a7a36", "#6a9a46", "#9ac46a")] if not dark
                  else [("#14281a", "#1e3824", "#2a4a30"), ("#16301c", "#22402a", "#2e5236")])
+    if h > 150:
+        return art("green", x, base, h / 195, dark)
     return SC.crown_tree(x, base, h, "#5a4434" if not dark else "#1e1814", tones, dots or ("#a8d07a" if not dark else "#2e5236"), seed)
 
 
@@ -787,16 +791,17 @@ def may_day(dark):
         if 420 < x < 720 and y < 440:
             continue
         o += muguet(x, y, r.uniform(1.1, 1.6), dark)
-    # a girl offers a bunch of muguet wrapped in paper with a ribbon
-    bunch = lambda hr, hl, u: (f'<path d="M{F(hr[0] - 4 * u)} {F(hr[1] - 6 * u)}l{F(4 * u)} {F(10 * u)} {F(4 * u)} {F(-10 * u)}z" fill="#f4efe2"/>'  # noqa: E731
-                               + "".join(muguet(hr[0] + dx * u, hr[1] - 5 * u, .32 * u, dark) for dx in (-2, 0, 2))
-                               + f'<path d="M{F(hr[0] - 2 * u)} {F(hr[1])}h{F(4 * u)}" stroke="#d83a5a" stroke-width="{F(1 * u)}"/>')
-    o += figure(500, 462, 128, "#f2f0ea", "#6a8ac8", SKINS[0], HAIRS[4], kind="child", pose=("out", "down"), dress=-20, hair_style="braids", hat="wreath", dark=dark, hold=bunch)
-    basket = lambda hr, hl, u: (f'<path d="M{F(hl[0] - 9 * u)} {F(hl[1] + 2 * u)}h{F(18 * u)}l{F(-2 * u)} {F(9 * u)}h{F(-14 * u)}z" fill="{nightc("#c8964a", dark)}"/>'  # noqa: E731
-                                + "".join(f'<path d="M{F(hl[0] - 8.6 * u + k * .2 * u)} {F(hl[1] + (3.6 + k * 2) * u)}h{F((17.2 - k * .4) * u)}" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.5 * u)}"/>' for k in range(4))
-                                + f'<path d="M{F(hl[0] - 8 * u)} {F(hl[1] + 2 * u)}q{F(8 * u)} {F(-14 * u)} {F(16 * u)} 0" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.9 * u)}" fill="none"/>'
-                                + "".join(muguet(hl[0] + dx * u, hl[1] + 2 * u, .22 * u, dark) for dx in (-6, -2, 2, 6)))
-    o += figure(430, 450, 200, "#7a9a5a", "#3a3a4a", SKINS[2], HAIRS[1], pose=("hip", (1, -50)), hair_style="ponytail", dark=dark, hold=basket)
+    if not dark:
+        # a girl offers a bunch of muguet wrapped in paper with a ribbon
+        bunch = lambda hr, hl, u: (f'<path d="M{F(hr[0] - 4 * u)} {F(hr[1] - 6 * u)}l{F(4 * u)} {F(10 * u)} {F(4 * u)} {F(-10 * u)}z" fill="#f4efe2"/>'  # noqa: E731
+                                   + "".join(muguet(hr[0] + dx * u, hr[1] - 5 * u, .32 * u, dark) for dx in (-2, 0, 2))
+                                   + f'<path d="M{F(hr[0] - 2 * u)} {F(hr[1])}h{F(4 * u)}" stroke="#d83a5a" stroke-width="{F(1 * u)}"/>')
+        o += figure(500, 462, 128, "#f2f0ea", "#6a8ac8", SKINS[0], HAIRS[4], kind="child", pose=("out", "down"), dress=-20, hair_style="braids", hat="wreath", dark=dark, hold=bunch)
+        basket = lambda hr, hl, u: (f'<path d="M{F(hl[0] - 9 * u)} {F(hl[1] + 2 * u)}h{F(18 * u)}l{F(-2 * u)} {F(9 * u)}h{F(-14 * u)}z" fill="{nightc("#c8964a", dark)}"/>'  # noqa: E731
+                                    + "".join(f'<path d="M{F(hl[0] - 8.6 * u + k * .2 * u)} {F(hl[1] + (3.6 + k * 2) * u)}h{F((17.2 - k * .4) * u)}" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.5 * u)}"/>' for k in range(4))
+                                    + f'<path d="M{F(hl[0] - 8 * u)} {F(hl[1] + 2 * u)}q{F(8 * u)} {F(-14 * u)} {F(16 * u)} 0" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.9 * u)}" fill="none"/>'
+                                    + "".join(muguet(hl[0] + dx * u, hl[1] + 2 * u, .22 * u, dark) for dx in (-6, -2, 2, 6)))
+        o += figure(430, 450, 200, "#7a9a5a", "#3a3a4a", SKINS[2], HAIRS[1], pose=("hip", (1, -50)), hair_style="ponytail", dark=dark, hold=basket)
     for k, c in enumerate(("#f6f2e6", "#f2c84a", "#a8c8f0")):
         o += butterfly(380 + k * 110, 300 + k * 30, c if not dark else blend(c, "#141a40", .4), 9 + k * 2, k * 3)
     return svg(o, defs)
@@ -841,19 +846,17 @@ def mothers_day(dark):
     o += SC.grove(lambda x: 262 + 5 * math.sin(x / 60), -360, 720, dark, "#e0eef8" if not dark else "#1a2450", 72)
     o += meadow(dark, 300, ("#86c064", "#6aa64e"), seed=73)
     # the house with a climbing rose, the picket fence, the rose bushes
-    wall = nightc("#f2e6d4", dark)
-    o += f'<rect x="580" y="150" width="160" height="200" fill="{wall}"/><path d="M570 154l90-60 90 60z" fill="{nightc("#a8523a", dark)}"/>'
-    o += FE.window(604, 200, 40, 54, "#fbfaf6", "#9ab8d0", dark, curtain="#e8a0b0") + FE.window(668, 200, 40, 54, "#fbfaf6", "#9ab8d0", dark)
-    o += f'<rect x="640" y="286" width="40" height="64" fill="{nightc("#4a7a8a", dark)}"/><circle cx="672" cy="320" r="2" fill="#e2b84a"/>'
-    o += rose_bush(596, 300, 14, "#e8507a", dark, 74) + rose_bush(708, 290, 12, "#f2a6c0", dark, 75)
-    o += picket_fence(-360, 580, 352, dark)
+    o += art("green", 700, 344, .95, dark)
+    o += '<ellipse cx="620" cy="350" rx="150" ry="8" fill="#0b2239" opacity="0.14"/>' + art("blue-house", 472, 350 - 645 * .29, .29, dark)
+    o += art("hydrangea", 482, 352, .8, dark) + art("hydrangea", 668, 352, .8, dark)
+    o += picket_fence(-360, 470, 352, dark)
     o += rose_bush(80, 350, 30, "#e8507a", dark, 76) + rose_bush(-160, 350, 26, "#f2d24a", dark, 77) + rose_bush(300, 350, 30, "#f2a6c0", dark, 78)
     # a garden table set for breakfast, a heart garland between the tree and the house
-    o += leafy(470, 330, 190, dark, 79)
+    o += art("cherry", 400, 352, .95, dark)
     o += wildflowers(80, 360, 478, 70, dark)
     for k in range(40):
         tx = -350 + k * 23
-        if 420 < tx < 590:
+        if 460 < tx < 730:
             continue
         c = nightc(["#e8304a", "#f2c42a", "#f28ab0", "#e8642a"][k % 4], dark)
         o += f'<path d="M{tx} 368v-16" stroke="#3a7a2a" stroke-width="1.4"/><path d="M{tx - 4} 360q-2-6 4-4q6-2 4 4" fill="#4a8a3a"/><path d="M{tx - 3.4} 352q0-7 3.4-7t3.4 7q-3.4 3-6.8 0z" fill="{c}"/>'
@@ -862,16 +865,18 @@ def mothers_day(dark):
           f'<path d="M434 390h10l-1 3h-8z" fill="#fff"/><path d="M474 390q4-4 8 0" fill="#d8903a"/>' + "".join(f'<path d="{SC.heart(452 + k * 4, 383, 1.2)}" fill="#e8507a"/>' for k in range(2)))
     o += (f'<path d="M700 352h16l-2 -20h-12z" fill="{nightc("#5a9a8a", dark)}"/><path d="M702 334l-10-10" stroke="{nightc("#5a9a8a", dark)}" '
         f'stroke-width="2.4"/><path d="M714 334q8-2 6 10" stroke="{nightc("#4a8a7a", dark)}" stroke-width="2" fill="none"/>')
-    o += cord(400, 190, 590, 200, 14, "#c8a080")
-    for i, (x, y, _t) in enumerate(curve_pts(400, 190, 590, 200, 14, 8)):
+    o += cord(440, 236, 600, 262, 14, "#c8a080")
+    for i, (x, y, _t) in enumerate(curve_pts(440, 236, 600, 262, 14, 8)):
         o += motion(f'<g>{sway(x, y, 7, 3.6 + i % 3 * .4, i * .3)}<path d="M{F(x)} {F(y)}v5" stroke="#c8a080" stroke-width=".7"/><path '
             f'd="{SC.heart(x, y + 13, 7)}" fill="{nightc("#e8507a", dark)}"/><path d="{SC.heart(x - 1.6, y + 11, 2.4)}" fill="#fff" opacity=".3"/></g>')
-    # the child gives a bouquet and a card to their mother
+    # by day the child gives a bouquet and a card to their mother; in the evening the child is in bed and she keeps the bouquet
     gift = lambda hr, hl, u: bouquet(hr[0], hr[1] - 2 * u, 1.3 * u, dark) + (  # noqa: E731
         f'<g transform="rotate(-8 {F(hl[0])} {F(hl[1])})"><rect x="{F(hl[0] - 5 * u)}" y="{F(hl[1] - 7 * u)}" width="{F(10 * u)}" height="{F(7 * u)}" fill="#fbf6ee"/>'
         f'<path d="{SC.heart(hl[0], hl[1] - 3.4 * u, 2.4 * u)}" fill="#e8507a"/></g>')
-    o += figure(540, 462, 126, "#f2c84a", "#3a5a8a", SKINS[1], HAIRS[2], kind="child", pose=("raise", "forward"), hair_style="short", dark=dark, hold=gift)
-    o += figure(640, 452, 200, "#d86a8a", "#3a3a4a", SKINS[1], HAIRS[1], pose=("chest", "down"), dress=-14, hair_style="long", dark=dark)
+    if not dark:
+        o += figure(540, 462, 126, "#f2c84a", "#3a5a8a", SKINS[1], HAIRS[2], kind="child", pose=("raise", "forward"), hair_style="short", dark=dark, hold=gift)
+    o += figure(640, 452, 200, "#d86a8a", "#3a3a4a", SKINS[1], HAIRS[1], pose=("chest", "down"), dress=-14, hair_style="long", dark=dark,
+                hold=(lambda hr, hl, u: bouquet(hr[0], hr[1] - 1 * u, .8 * u, dark)) if dark else None)
     return svg(o, defs)
 
 
@@ -891,6 +896,7 @@ def fathers_day(dark):
     for k in range(48):
         conifer(-350 + k * 23 + (k * 7) % 9, 248, 26 + (k * 11) % 18, "#3e5a46" if not dark else "#0e1a26", None, random.Random(k), parts)
     o += "".join(f'<path d="{"".join(d)}" fill="{c}"/>' for c, d in parts.items())
+    o += art("pine", 474, 250, .72, dark) + art("pine-left", 712, 250, 1.0, dark) + f'<path d="M440 252Q500 241 600 242T720 240V254H500Z" fill="{"#8a9a5c" if not dark else "#16261e"}"/>' + art("mobile-home", 556, 247-278*.27, .27, dark)
     o += '<rect x="-360" y="246" width="1080" height="234" fill="url(#lake)"/>'
     o += f'<path d="M-360 246H720" stroke="{"#fff2d0" if not dark else "#3a3a6a"}" stroke-width="1" opacity=".6"/>'
     # reflections of the forest, sun glitter (or the moon's path)
@@ -937,7 +943,10 @@ def fathers_day(dark):
     o += (f'<rect x="488" y="378" width="22" height="12" rx="1.5" fill="{nightc("#3a7a4a", dark)}"/><path d="M488 382h22" stroke="#2a5a3a" stroke-width="1"/><rect x="496" y="375" width="6" height="3" fill="#2a2a2a"/>'
           f'<path d="M672 380l12-14M684 380l-12-14" stroke="{nightc("#5a5a62", dark)}" stroke-width="1.6"/><path d="M670 366h16" stroke="{nightc("#3a5a8a", dark)}" stroke-width="3"/>')
     o += duck(260, 330, 1.2, dark, 30, 0, -80) + duck(240, 340, .9, dark, 30, 1, -80) + duck(90, 380, 1.1, dark, 26, 5, 70)
-    o += figure(636, 384, 120, "#e8642a", "#3a4a6a", SKINS[1], HAIRS[3], kind="child", pose=("hip", "down"), hat="cap", dark=dark, cast=False, hold=net)
+    if dark:  # the child is in bed: the landing net lies on the jetty
+        o += (f'<path d="M618 380L652 372" stroke="{nightc("#7a5a3a", dark)}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="660" cy="370" rx="9" ry="4.500" fill="#fff" fill-opacity=".12" stroke="#3a3a3a" stroke-width="1.4"/>')
+    else:
+        o += figure(636, 384, 120, "#e8642a", "#3a4a6a", SKINS[1], HAIRS[3], kind="child", pose=("hip", "down"), hat="cap", dark=dark, cast=False, hold=net)
     o += f'<path d="M676 380l-3-16h16l-3 16z" fill="{nightc("#7a8a9a", dark)}"/><path d="M673 364q8-8 16 0" stroke="#5a5a5a" stroke-width="1" fill="none"/>'
     o += (f'<rect x="460" y="372" width="12" height="16" fill="{"#2a2a2a"}"/><rect x="462" y="375" width="8" height="10" '
           f'fill="{"#ffd98a" if dark else "#d8e0e8"}"/><path d="M466 372v-4M462 368h8" stroke="#2a2a2a" stroke-width="1.4"/>' + (flame(466, 384, .5, 1) if dark else ""))
@@ -957,44 +966,27 @@ def back_to_school(dark):
     else:
         o += cloud(180, 60, .9, "#ffffff", .9, 20, 90) + cloud(470, 40, .7, "#ffffff", .85, -14, 80)
     o += ridge(250, 10, 8, 41, "#b0c8b8" if not dark else "#1a2440", op=.9)
-    # the school: dressed stone, slate roof, a clock, tall windows, a playground wall and gate
-    stone = nightc("#e8dcc4", dark)
-    slate = nightc("#5a6070", dark)
-    o += f'<rect x="250" y="160" width="470" height="200" fill="{stone}"/><rect x="250" y="160" width="470" height="200" fill="url(#roomlight)"/>'
-    o += "".join(f'<path d="M250 {160 + k * 10}H720" stroke="{blend(stone, "#000000", .1)}" stroke-width=".6"/>' for k in range(20))
-    o += f'<path d="M240 162l20-40h450l20 40z" fill="{slate}"/>' + "".join(f'<path d="M{260 + k * 30} 122l-6 40" stroke="#000" stroke-width=".5" opacity=".25"/>' for k in range(16))
-    o += f'<path d="M430 122l55-46 55 46z" fill="{slate}"/><rect x="440" y="122" width="90" height="40" fill="{stone}"/>'
-    o += '<circle cx="485" cy="140" r="14" fill="#fbfaf6" stroke="#2a2a2a" stroke-width="2"/><path d="M485 140v-9M485 140l6 3" stroke="#2a2a2a" stroke-width="1.6" stroke-linecap="round"/>'
-    o += (f'<path d="M485 76v-20" stroke="#4a4a4a" stroke-width="2"/><path d="M485 58h18v12h-18z" fill="{nightc("#2a4a9a", dark)}"/>'
-          f'<path d="M491 58v12" stroke="#fff" stroke-width="6"/><path d="M497 58v12" stroke="{nightc("#d82a2a", dark)}" stroke-width="6"/>')
-    for f_ in range(2):
-        for c in range(7):
-            if c == 3 and f_ == 1:
-                continue
-            o += FE.window(268 + c * 64, 186 + f_ * 84, 34, 56, "#f4f2ec", "#9ab8d0", dark and (c + f_) % 2 == 0, arch=f_ == 0, seed=c)
-    o += f'<path d="M458 360v-50q27-22 54 0v50z" fill="{nightc("#3a5a7a", dark)}"/><path d="M485 316v44" stroke="#000" stroke-width="1" opacity=".3"/>'
-    o += f'<rect x="-360" y="340" width="610" height="30" fill="{nightc("#d8ccb4", dark)}"/><rect x="-360" y="336" width="610" height="5" fill="{nightc("#c4b498", dark)}"/>'
-    o += f'<path d="M-360 370H720V480H-360z" fill="{big(nightc("#c8beb0", dark))}"/>'
-    o += "".join(f'<path d="M{x} 380l-{12 + (x % 5)} 100" stroke="{nightc("#b8ae9e", dark)}" stroke-width="1"/>' for x in range(-340, 720, 60))
-    # hopscotch chalked on the ground
-    ch = "#fbfaf6" if not dark else "#c8ccd8"
-    o += "".join(f'<rect x="{-60 + c * 26}" y="{450 - k * 18}" width="26" height="18" fill="none" stroke="{ch}" stroke-width="1.2" transform="skewX(-20)"/>' for k, c in ((0, 0), (1, 0), (2, -.5), (2, .5), (3, 0)))
+    o += SC.grove(lambda x: 262 + 5 * math.sin(x / 60), -360, 240, dark, "#dcebf4" if not dark else "#1a2450", 43)
+    o += school.school(dark, nightc, blend)
+    o += school.yard(dark, nightc, blend)
     # plane trees with a few yellow leaves
     o += leafy(170, 372, 240, dark, 42, tones=[("#4a6a2a", "#6a8a3a", "#9ab45a"), ("#6a7a2a", "#9aa03a", "#d0c25a")] if not dark else None)
     leaf = '<path d="M0-4q4 2 0 8q-4-6 0-8z" fill="#d8b03a"/>'
     o += "".join(falling(leaf, 100 + k * 40, 30, 9 + k % 3, k * 2.3) for k in range(6))
     # a parent walks a child in, two pupils with satchels
-    o += bicycle(300, 372, 1.3, "#c83a3a", dark) + bicycle(350, 374, 1.2, "#2a6ac8", dark) + bicycle(396, 374, 1.1, "#3a9a5a", dark)
-    o += '<path d="M280 372h140" stroke="#8a8a90" stroke-width="2"/>'
-    o += figure(485, 362, 150, "#8a3a5a", "#2a2a3a", SKINS[2], HAIRS[1], pose=("down", "chest"), hair_style="bun", dress=-16, dark=dark, cast=False)
-    o += figure(560, 452, 198, "#7a8a9a", "#2a2a3a", SKINS[0], HAIRS[1], pose=("down", (2, -46)), coat=-40, hair_style="short", beard="#3a2a1e", dark=dark)
-    o += figure(610, 462, 120, "#e8a82a", "#2a4a7a", SKINS[0], HAIRS[4], kind="child", pose=((-8, -44), "down"), hair_style="ponytail", dark=dark,
-                hold_back=lambda hr, hl, u: backpack(610 - 1 * u, 462 - 60 * u, 1.3 * u, nightc("#d83a5a", dark)))
-    o += figure(680, 456, 116, "#3a8a5a", "#3a3a4a", SKINS[4], HAIRS[0], kind="child", pose=("wave", "down"), hair_style="curly", dark=dark,
-                hold_back=lambda hr, hl, u: backpack(680, 456 - 60 * u, 1.3 * u, nightc("#2a6ac8", dark)))
-    o += figure(470, 468, 124, "#c84a3a", "#2a2a3a", SKINS[3], HAIRS[0], kind="child", pose=("down", "down"), hair_style="short", dark=dark,
-                hold=lambda hr, hl, u: f'<rect x="{F(hr[0] - 1 * u)}" y="{F(hr[1] - 1 * u)}" width="{F(14 * u)}" height="{F(10 * u)}" rx="{F(1.4 * u)}" fill="{nightc("#7a4a2a", dark)}"/><path '
-                    f'd="M{F(hr[0])} {F(hr[1])}h{F(4 * u)}" stroke="#3a2a1a" stroke-width="{F(1 * u)}"/><path d="M{F(hr[0] + 4 * u)} {F(hr[1] + 3 * u)}h{F(6 * u)}" stroke="#e2b84a" stroke-width="{F(.8 * u)}"/>')
+    if not dark:  # in the evening everyone has gone home: the ball and a satchel stay in the yard
+        o += bicycle(262, 376, 1.25, "#c83a3a", dark) + bicycle(310, 378, 1.15, "#2a6ac8", dark) + bicycle(354, 378, 1.05, "#3a9a5a", dark)
+        o += '<path d="M244 376h132" stroke="#8a8a90" stroke-width="2"/>'
+        o += figure(468, 366, 128, "#8a3a5a", "#2a2a3a", SKINS[2], HAIRS[1], pose=("down", "chest"), hair_style="bun", dress=-16, dark=dark, cast=False)
+        o += figure(560, 452, 198, "#7a8a9a", "#2a2a3a", SKINS[0], HAIRS[1], pose=("down", (2, -46)), coat=-40, hair_style="short", beard="#3a2a1e", dark=dark)
+        o += figure(610, 462, 120, "#e8a82a", "#2a4a7a", SKINS[0], HAIRS[4], kind="child", pose=((-8, -44), "down"), hair_style="ponytail", dark=dark,
+                    hold_back=lambda hr, hl, u: backpack(610 - 1 * u, 462 - 60 * u, 1.3 * u, nightc("#d83a5a", dark)))
+        o += figure(680, 456, 116, "#3a8a5a", "#3a3a4a", SKINS[4], HAIRS[0], kind="child", pose=("wave", "down"), hair_style="curly", dark=dark,
+                    hold_back=lambda hr, hl, u: backpack(680, 456 - 60 * u, 1.3 * u, nightc("#2a6ac8", dark)))
+        o += figure(494, 470, 122, "#c84a3a", "#2a2a3a", SKINS[3], HAIRS[0], kind="child", pose=("down", "down"), hair_style="short", dark=dark,
+                    hold=lambda hr, hl, u: f'<rect x="{F(hr[0] - 1 * u)}" y="{F(hr[1] - 1 * u)}" width="{F(14 * u)}" height="{F(10 * u)}" rx="{F(1.4 * u)}" fill="{nightc("#7a4a2a", dark)}"/><path '
+                        f'd="M{F(hr[0])} {F(hr[1])}h{F(4 * u)}" stroke="#3a2a1a" stroke-width="{F(1 * u)}"/><path d="M{F(hr[0] + 4 * u)} {F(hr[1] + 3 * u)}h{F(6 * u)}" stroke="#e2b84a" stroke-width="{F(.8 * u)}"/>')
+    o += SC.veil(dark)
     defs += room_defs(dark, "#000", "#000")
     return svg(o, defs)
 

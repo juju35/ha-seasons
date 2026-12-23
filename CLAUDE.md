@@ -26,7 +26,9 @@ npx --yes jscpd@5.4.2 .
 `themes/seasons.yaml` is **generated** by `scripts/build_themes.py` (palettes, SVG scenery
 embedded as data URIs): never edit the YAML by hand. Change the scripts, run
 `python scripts/build_themes.py`, and commit both. The scenery lives in `scripts/scenery.py`
-(seasons, Valentine's Day, St Patrick's Day, Easter, Halloween, New Year, birthdays), `scripts/festivals.py`
+(seasons, Valentine's Day, St Patrick's Day, Easter, Halloween, birthdays), `scripts/houses.py`
+(the houses and large trees, placed with `art(name, x, y, scale, dark)`, which also recolors them for the night), `scripts/new_year.py`,
+`scripts/beach.py` (the sandcastle of Summer), `scripts/school.py` (Back To School), `scripts/festivals.py`
 (Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`
 (the calendar holidays, Saint Nicholas to Holi, with `figure()` for people in adult or child proportions) and `scripts/christmas.py` (the Starry Night drawings of
 ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand). The
@@ -46,6 +48,10 @@ How a scene is built (`scenery.py`):
   Never animate a large group (a tree crown): it forces a full redraw at every frame.
 - **Width.** Scenes span `X0 = -360` to 720: full-width shapes start at `X0` (`ridge()`, `grass()`,
   `stars()` already do), so wide screens show more landscape instead of cropping the top.
+- **Evening.** In dark mode the children have gone home; the parents of Mother's and Father's Day and everyone at New Year stay.
+- **Crossing.** Whoever travels across a scene (`crossing()`) starts and ends beyond both edges: nobody appears or vanishes on screen.
+- **Phones.** A 390 px wide phone shows about x = 486 to 720: keep the main subject there. `veil()` lays a mist behind the
+  cards in portrait only, so section titles stay readable.
 - **Readability.** Register the large colors a card may sit on with `big()`: the build checks every
   status color, text and accent over them. Christmas uses the colors of `christmas.STARRY_NIGHT`.
 
