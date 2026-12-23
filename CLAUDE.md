@@ -28,7 +28,7 @@ embedded as data URIs): never edit the YAML by hand. Change the scripts, run
 `python scripts/build_themes.py`, and commit both. The scenery lives in `scripts/scenery.py`
 (seasons, Valentine's Day, St Patrick's Day, Easter, Halloween), `scripts/birthday.py`, `scripts/interiors.py`
 (the rooms of the indoor scenes: walls, floor, window, curtains, table), `scripts/street.py` (façades drawn once and repeated by
-`terrace()`, `paving()` in perspective), `scripts/fireworks.py`, `scripts/dragon.py` (Lunar New Year), `scripts/houses.py`
+`terrace()`, `paving()` in perspective), `scripts/fireworks.py`, `scripts/dragon.py` and `scripts/lunar_street.py` (Lunar New Year), `scripts/houses.py`
 (the houses and large trees, placed with `art(name, x, y, scale, dark)`, which also recolors them for the night), `scripts/new_year.py`,
 `scripts/beach.py` (the sandcastle of Summer), `scripts/school.py` (Back To School), `scripts/festivals.py`
 (Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`

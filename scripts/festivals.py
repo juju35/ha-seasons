@@ -269,7 +269,7 @@ def roof(cx, y, w, h, c, dark):
 
 
 def pagoda(cx, base, dark):
-    C = ("#20403f", "#122a29", "#162f2e", "#d4a63a") if not dark else ("#142a2a", "#0a1a1a", "#0e2020", "#b08a2e")
+    C = ("#20403f", "#122a29", "#162f2e", "#d4a63a") if not dark else ("#1f4242", "#0e2626", "#2f5a58", "#d0a238")
     wall, wall2, pillar = ("#b3202e", "#981826", "#6e0f1a") if not dark else ("#7a1420", "#66101a", "#420a12")
     gold = C[3]
     win = "#2a1410" if not dark else "#ffc861"
@@ -349,36 +349,6 @@ def pagoda(cx, base, dark):
     return o
 
 
-def far_roof(cx, y, w, h, c, trim):
-    """A distant curved roof: the same silhouette as roof(), without tiles or bells."""
-    d = (f"M{round(cx - w / 2 - 12)} {round(y + h - 8)}Q{round(cx - w / 2)} {round(y + h)} {round(cx - w / 2 + 8)} {round(y + h)}H{round(cx + w / 2 - 8)}"
-         f"Q{round(cx + w / 2)} {round(y + h)} {round(cx + w / 2 + 12)} {round(y + h - 8)}Q{round(cx + w * .3)} {round(y + h * .5)} {round(cx + w * .2)} {y}H{round(cx - w * .2)}"
-         f"Q{round(cx - w * .3)} {round(y + h * .5)} {round(cx - w / 2 - 12)} {round(y + h - 8)}Z")
-    return f'<path d="{d}" fill="{c}"/><path d="M{round(cx - w / 2 + 6)} {y + h}H{round(cx + w / 2 - 6)}" stroke="{trim}" stroke-width="1.4"/>'
-
-
-def far_houses(dark):
-    o = ""
-    r = random.Random(4)
-    wall = "#a8968a" if not dark else "#24141c"
-    wall2 = "#8f7e74" if not dark else "#1c1016"
-    roofc = ("#5a4c4a", "#3e3432", "#4a3e3c", "#9a7a3a") if not dark else ("#140b12", "#0a050a", "#100810", "#6a4a2a")
-    for k in range(-6, 13):
-        x = -40 + k * 54
-        top = 286 + (k % 3) * 5
-        o += f'<rect x="{x - 22}" y="{top + 12}" width="44" height="{330 - top - 12}" fill="{wall if k % 2 else wall2}"/>'
-        o += far_roof(x, top, 44, 14, roofc[0], roofc[3])
-        # door with red couplets, a lantern pair at the eave
-        o += f'<rect x="{x - 6}" y="{316}" width="12" height="14" fill="{"#5a2a20" if not dark else "#2a0e0e"}"/>'
-        o += f'<rect x="{x - 10}" y="314" width="3" height="16" fill="#c8202c"/><rect x="{x + 7}" y="314" width="3" height="16" fill="#c8202c"/>'
-        if dark or r.random() < .5:
-            o += (f'<rect x="{x - 18}" y="{top + 18}" width="8" height="7" fill="{"#ffb54a" if dark else "#5a4a44"}"/>'
-                  f'<rect x="{x + 10}" y="{top + 18}" width="8" height="7" fill="{"#ffb54a" if dark and k % 2 else "#5a4a44" if not dark else "#3a1a1a"}"/>')
-        for sx in (-14, 14):
-            o += f'<path d="M{x + sx} {top + 14}v3" stroke="#3a2a20" stroke-width=".5"/><ellipse cx="{x + sx}" cy="{top + 20}" rx="3" ry="2.6" fill="{"#ff6a3a" if dark else "#c8202c"}"/>'
-    return o
-
-
 def plum(dark):
     bark = "#3b2a22" if not dark else "#1a1210"
     o = ""
@@ -389,7 +359,7 @@ def plum(dark):
         o += f'<path d="{d}" stroke="#fff" stroke-width="{w * .25:.1f}" fill="none" opacity=".12" transform="translate(-.6 -.8)"/>'
     r = random.Random(7)
     pts = [(560, 64), (540, 80), (566, 26), (606, 62), (614, 58), (622, 40), (650, 36), (708, 70), (700, 46), (584, 30), (640, 52), (686, 32), (700, 20),
-           (588, 74), (598, 52), (664, 34), (672, 26)]
+           (588, 74), (598, 52), (664, 34), (672, 26), (548, 72), (574, 58), (582, 46), (596, 44), (632, 46), (644, 32), (658, 44), (694, 60), (702, 58), (690, 40), (716, 22), (728, 30), (570, 34), (610, 34), (680, 22)]
     pet, pet2, mid = ("#f6b2c6", "#ec8fae", "#f9d97a") if not dark else ("#e08aa6", "#c46888", "#e8c060")
     for x, y in pts:
         if r.random() < .25:
@@ -405,7 +375,9 @@ def plum(dark):
 
 
 def lunar(dark):
-    import dragon  # noqa: PLC0415 — dragon.py builds on this module
+    import dragon  # noqa: PLC0415 — these modules build on this one
+    import lunar_street  # noqa: PLC0415
+    import street  # noqa: PLC0415
 
     defs = lin("sky", [(0, "#f6e9d6"), (.5, "#f3d6b8"), (1, "#eec29c")] if not dark else [(0, "#0e0816"), (.5, "#24101e"), (1, "#45181e")])
     defs += lin("landay", [(0, "#9a0e1c"), (.45, "#e8403a"), (.55, "#f05a44"), (1, "#9a0e1c")], 1, 0)
@@ -415,37 +387,41 @@ def lunar(dark):
         ' stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient>')
     defs += '<radialGradient id="pearl" cx=".35" cy=".35"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="#f3c14a"/><stop offset="1" stop-color="#c8802a"/></radialGradient>'
     defs += litgrad()
+    defs += lin("lanpaper", [(0, "#ffe6a0"), (1, "#ff8a2a")])
     o = sky()
     if dark:
         o += stars(60, 3, "#ffe9c9", 190)
-    else:
-        o += cloud(520, 60, .9, "#fff8ee", .9, 0, 80) + cloud(300, 90, .7, "#fff8ee", .8, -20, 90)
-    # ink-wash mountains in layers with mist between them
-    o += ridge(208, 22, 7, 11, "#d4c2b2" if not dark else "#2a1626", op=.7)
-    o += haze(214, 250, "#f6e9d6" if not dark else "#24101e", .7)
-    o += ridge(240, 16, 9, 12, "#bba899" if not dark else "#22111d", op=.85)
-    o += haze(246, 276, "#f3d6b8" if not dark else "#2a1220", .6)
-    o += ridge(266, 10, 12, 13, "#a39083" if not dark else "#1c0e18")
-    o += far_houses(dark)
-    import street  # noqa: PLC0415 — street.py builds on people.py, which builds on this module
-
-    o += street.paving(dark, "#ab9b8b", 330, vx=560, rows=13, seed=21, col=52)
+        for i, (cx, cy, rr, n, c, c2, dl) in enumerate(((470, 84, 42, 30, "#ffcf5a", "#ff7a4a", .4), (700, 70, 38, 26, "#ff5a5a", "#ffd86a", 1.5), (230, 90, 40, 28, "#7ee0b0", "#ffffff", 2.4), (-60, 100, 36, 26, "#ff8ac0", "#ffe0f0", 1))):
+            o += burst(random.Random(i + 9), i, cx, cy, rr, n, ("chrys", "peony", "palm", "willow")[i], c, c2, dl, 0 if SC.LAYER == "motion" else 1)
+        for x, y, d, dl in ((410, 250, 26, 4), (470, 280, 30, 13), (250, 260, 28, 20), (60, 250, 32, 6), (-120, 270, 29, 15)):
+            o += sky_lantern(x, y, .9, d, dl)
+    else:  # a red sun, as on a painted scroll
+        o += '<circle cx="478" cy="112" r="30" fill="#e8604a" opacity=".85"/>' + cloud(540, 78, .8, "#fff8ee", .9, 0, 80) + cloud(250, 70, .8, "#fff8ee", .85, -20, 90) + cloud(-160, 60, .7, "#fff8ee", .8, 18, 100)
+    # karst mountains in layers with mist between them
+    mist = "#f6e4cc" if not dark else "#2a1424"
+    for base, tall, seed, c in ((262, 118, 5, "#d6c2b4"), (290, 92, 8, "#b7a69a"), (322, 62, 12, "#8f8a80")) if not dark else ((262, 118, 5, "#2c1a30"), (290, 92, 8, "#261628"), (322, 62, 12, "#1f1220")):
+        o += lunar_street.karst(base, tall, seed, c, blend(c, mist, .72)) + haze(base - 24, base + 18, mist, .55)
+    o += street.terrace([(w, lunar_street.shop_house(w, dark, k)) for k, w in enumerate((92, 104, 88, 100))], [0, 1, 2, 3, 1, 0, 3, 2, 0, 3, 1, 2], base=333)
+    if not dark:  # the haze of the street keeps what lies over the roofs readable
+        o += '<path d="M-360 226H720V332H-360z" fill="#f6e4cc" opacity=".3"/>'
+    o += street.paving(dark, "#ab9b8b", 332, vx=560, rows=13, seed=21, col=52)
     o += pagoda(612, 330, dark)
     # red paper scraps from the firecrackers on the ground
     r = random.Random(9)
-    o += "".join(f'<rect x="{F(r.uniform(-40, 720))}" y="{F(r.uniform(350, 478))}" width="{F(r.uniform(2, 4))}" height="1.6" fill="#d42a2a" transform="rotate({r.randint(0, 180)} 0 0)" opacity=".0"/>' for _ in range(0))
-    o += "".join(f'<path d="M{F(r.uniform(-40, 720))} {F(r.uniform(350, 478))}l{F(r.uniform(2, 4))} {F(r.uniform(-1, 1))}" stroke="#d42a2a" stroke-width="1.6"/>' for _ in range(70))
+    o += "".join(f'<path d="M{F(r.uniform(-340, 720))} {F(r.uniform(350, 478))}l{F(r.uniform(2, 4))} {F(r.uniform(-1, 1))}" stroke="#d42a2a" stroke-width="1.6"/>' for _ in range(110))
+    # the masts and their lanterns, the stall, the firecrackers
+    o += "".join(lunar_street.mast(x, 344, 44, dark) for x in (-302, -68, 184, 440))
+    o += lunar_street.stall(-6, 424, dark) + lunar_street.firecrackers(158, 420, dark)
     o += dragon.dragon(dark)
     # spectators in the foreground, seen from behind
     tops = ["#2a3a5a", "#7a2a2a", "#3a5a3a", "#5a4a3a", "#c8202c", "#2a2a2a"]
     for k in range(9):
-        x = -110 + k * 36 + (k % 2) * 8
+        x = -190 + k * 38 + (k % 2) * 8
         o += back_person(x, 482, 34 + (k % 3) * 3, tops[k % 6], HAIRS[k % 3], SKINS[k % 4], hat="#c8202c" if k == 4 else None)
-    # lanterns
-    for (x0, y0, x1, y1, sag, n, s) in [(300, 14, 740, 6, 30, 7, 1.15), (440, 118, 740, 92, 22, 4, .9)]:
-        o += cord(x0, y0, x1, y1, sag, "#3a2a20", .9)
-        for i, (x, y, _t) in enumerate(curve_pts(x0, y0, x1, y1, sag, n)):
-            o += lantern(x, y + 31 * s, s, dark, i)
+    # lanterns from mast to mast, then to the corners of the pagoda's roofs
+    for k, (x0, y0, x1, y1, sag, count, size) in enumerate(((-380, 40, -302, 48, 6, 1, 1), (-302, 48, -68, 48, 26, 5, 1), (-68, 48, 184, 48, 26, 5, 1), (184, 48, 440, 48, 26, 5, 1), (440, 48, 545, 84, 12, 2, 1), (440, 118, 531, 156, 10, 2, .8),
+                                                            (680, 84, 760, 50, 8, 1, 1), (694, 156, 760, 130, 6, 1, .8))):
+        o += lunar_street.swag(x0, y0, x1, y1, sag, count, size, dark, k)
     o += plum(dark)
     petal = '<ellipse rx="2.2" ry="1.4" fill="#f4a7bd"/>'
     o += "".join(falling(petal, r.uniform(-40, 700), r.uniform(-90, -30), r.uniform(12, 18), r.uniform(0, 16)) for _ in range(18))

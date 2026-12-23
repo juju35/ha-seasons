@@ -11,7 +11,7 @@
 - Birthday, Epiphany, Candlemas and Thanksgiving: real rooms — papered walls over panelling, boarded floors, draped curtains, a garden seen through the window, long tablecloths; the birthday party has its guests and a two-tier cake.
 - Carnival, Music Day, Bastille Day and Day Of The Dead: detailed façades (shutters, shops, balconies, window boxes; Haussmann buildings; colonial houses) on squares paved in perspective.
 - Oktoberfest, Saint Lucy, Hanukkah, Kings Day, Pride, Wedding, Diwali, Ramadan, Holi, Saint Nicholas and Lunar New Year: redrawn houses, tents, trees and ground, people at a believable size, clouds of powder with grain.
-- Lunar New Year: the dragon is redrawn — a horned head with a jade mane, whiskers and a snapping jaw, scales, a crest along the back, a body that tapers to its tail — and chases a flaming pearl; its head shows on phones.
+- Lunar New Year: the dragon is redrawn — a horned head with a jade mane, whiskers and a snapping jaw, scales, a crest along the back, a body that tapers to its tail — and chases a flaming pearl; its head shows on phones. Around it, a street of shop houses with upturned roofs, lattice windows and signs, karst mountains in the mist, lanterns strung between masts, a dumpling stall, a string of firecrackers going off, and fireworks and sky lanterns at night.
 - Winter in dark mode: the northern lights hang in curtains of light.
 - Fireworks burst into tapering, drooping trails in every theme that has some.
 - Dark mode: the children have gone home in Summer, Winter, Back To School, May Day, Mother's Day and Father's Day; the parents stay on Mother's Day and Father's Day.
