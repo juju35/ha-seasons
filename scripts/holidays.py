@@ -806,17 +806,40 @@ def fathers_day(dark):
     o += "".join(f'<path d="M{-350 + k * 23} 250v{14 + (k * 11) % 12}" stroke="{"#4a6a5a" if not dark else "#0e1a2e"}" stroke-width="7" opacity=".35"/>' for k in range(48))
     r = random.Random(8)
     gl = "#fff2c0" if not dark else "#e8e6d0"
-    o += "".join(f'<path d="M{F(496 + r.uniform(-30, 30) * (1 + k / 20))} {F(254 + k * 4)}h{F(r.uniform(6, 18))}" stroke="{gl}" stroke-width="1.4" opacity=".7"/>' for k in range(40))
-    o += "".join(f'<path d="M{F(r.uniform(-360, 720))} {F(r.uniform(262, 470))}h{F(r.uniform(10, 34))}" stroke="#fff" stroke-width=".8" opacity="{.25 if not dark else .1}"/>' for _ in range(70))
+    # the water is alive: the glitter sparkles, ripples slide along, swell and fade by turns — behind the jetty and what stands on it
+    glint = [f"M{F(496 + r.uniform(-30, 30) * (1 + k / 20))} {F(254 + k * 4)}h{F(r.uniform(6, 18))}" for k in range(40)]
+    ripple = [f"M{F(r.uniform(-360, 720))} {F(r.uniform(262, 470))}h{F(r.uniform(10, 34))}" for _ in range(130)]
+    water = "".join(f'<path d="{"".join(glint[k::4])}" stroke="{gl}" stroke-width="1.4" opacity=".7"><animate attributeName="opacity" values=".8;.2;.6;.1;.8" dur="{2.3 + k * .5:.1f}s" '
+                    f'begin="-{k * .7:.1f}s" repeatCount="indefinite"/></path>' for k in range(4))
+    water += "".join(f'<path d="{"".join(ripple[k::6])}" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity="{.25 if not dark else .1}"><animateTransform attributeName="transform" type="translate" '
+                     f'values="-9 0;13 0" dur="{5 + k * .6:.1f}s" begin="-{k * 1.3:.1f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;{.42 if not dark else .2};0" '
+                     f'dur="{5 + k * .6:.1f}s" begin="-{k * 1.3:.1f}s" repeatCount="indefinite"/></path>' for k in range(6))
+    o += SC.behind(water, "M415 386L455 383V362H515V377L608 370V354H700V361L820 350V446H415z")
     # a fish jumps, rings spread
     o += motion('<g transform="translate(360 300)"><g opacity="0"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.3;.35;1" dur="5s" repeatCount="indefinite"/><animateTransform '
         'attributeName="transform" type="translate" values="0 10;14 -22;28 10;28 10" keyTimes="0;.17;.33;1" dur="5s" repeatCount="indefinite"/><path d="M-7 0q7-6 14 0q-7 6-14 0zM7 0l5-4v8z" fill="#8a9aa8"/></g>'
                 '<ellipse cx="28" cy="12" rx="2" ry=".6" fill="none" stroke="#fff" stroke-width=".8" opacity="0"><animate attributeName="rx" values="2;2;24" keyTimes="0;.33;1" dur="5s" repeatCount="indefinite"/><animate '
                 'attributeName="ry" values=".6;.6;5" keyTimes="0;.33;1" dur="5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.7;0" keyTimes="0;.32;.4;1" dur="5s" repeatCount="indefinite"/></ellipse></g>')
-    # reeds on the left bank, a rowing boat
-    o += "".join(f'<path d="M{x} 476q{(x % 7) - 3} -30 {(x % 11) - 5} -{50 + x % 30}" stroke="{"#5a6a2a" if not dark else "#14200e"}" stroke-width="1.6" fill="none"/>' for x in range(-360, 300, 9))
-    o += "".join(f'<rect x="{x + (x % 11) - 7}" y="{420 - x % 30}" width="3" height="10" rx="1.5" fill="{"#6a4a2a" if not dark else "#1a120c"}"/>' for x in range(-350, 300, 27))
-    o += f'<path d="M150 300h60l-8 8h-44z" fill="{nightc("#8a5a3a", dark)}"/><path d="M152 300h56" stroke="{nightc("#c8a06a", dark)}" stroke-width="1.6"/><path d="M150 310q30 4 60-2" stroke="#fff" stroke-width=".8" opacity=".3" fill="none"/>'
+    # reeds on the left bank: a breeze runs through them from left to right, every third one bears its bulrush
+    green, brown = ("#5a6a2a", "#6a4a2a") if not dark else ("#14200e", "#1a120c")
+    for z in range(8):
+        stalks, heads = "", ""
+        for x in range(-360 + z * 81, -360 + (z + 1) * 81, 9):
+            lean, tall = (x % 11) - 5, 50 + x % 30
+            stalks += f"M{x} 6q{(x % 7) - 3} -34 {lean} -{tall + 6}"
+            if x % 27 == 18:
+                heads += f"M{x + lean} {-tall - 8}v11"
+        o += motion(f'<g transform="translate(0 474)" fill="none"><g><animateTransform attributeName="transform" type="skewX" values="0;-5;-1.5;-4;1.5;0" dur="{4.6 + z % 3 * .4:.1f}s" begin="{-4 + z * .45:.2f}s" '
+                    f'calcMode="spline" keyTimes="0;.25;.45;.62;.85;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1" repeatCount="indefinite"/>'
+                    f'<path d="{stalks}" stroke="{green}" stroke-width="1.6"/><path d="{heads}" stroke="{brown}" stroke-width="3.2" stroke-linecap="round"/></g></g>')
+    # a rowing boat, rocking on the ripples
+    o += motion('<g><animateTransform attributeName="transform" type="rotate" values="-1.6 180 304;1.6 180 304;-1.6 180 304" dur="4.4s" repeatCount="indefinite"/>'
+                f'<path d="M150 300h60l-8 8h-44z" fill="{nightc("#8a5a3a", dark)}"/><path d="M152 300h56" stroke="{nightc("#c8a06a", dark)}" stroke-width="1.6"/></g>'
+                '<path d="M150 310q30 4 60-2" stroke="#fff" stroke-width=".8" opacity=".3" fill="none"><animate attributeName="opacity" values=".4;.1;.4" dur="2.2s" repeatCount="indefinite"/></path>'
+                # rings round the float of the fishing line
+                + "".join(f'<ellipse cx="330" cy="332" rx="3" ry=".8" fill="none" stroke="#fff" stroke-width=".7" opacity="0"><animate attributeName="rx" values="2;15" dur="3.6s" begin="-{k * 1.8}s" repeatCount="indefinite"/>'
+                          f'<animate attributeName="ry" values=".5;3.6" dur="3.6s" begin="-{k * 1.8}s" repeatCount="indefinite"/>'
+                          f'<animate attributeName="opacity" values=".7;0" dur="3.6s" begin="-{k * 1.8}s" repeatCount="indefinite"/></ellipse>' for k in range(2)))
     # the wooden jetty
     deck = nightc("#9a7048", dark)
     o += f'<path d="M420 386L720 360V400L420 420z" fill="{deck}"/>' + "".join(f'<path d="M{420 + k * 25} {386 - k * 2.1:.0f}v{34 - k * .9:.0f}" stroke="{blend(deck, "#000000", .3)}" stroke-width="1"/>' for k in range(12))

@@ -1136,7 +1136,7 @@ def summer(dark: bool) -> str:
             if not any(bx0 < x + w and x < bx1 and by0 < y0 < by1 for bx0, bx1, by0, by1 in BOATS):  # never across a boat
                 swell.append(f"M{_n(x)} {_n(y0 + r.uniform(-2, 2))}q{_n(w / 2)} {f(-1.2 - row * .3)} {_n(w)} 0")
             x += w + r.uniform(20, 60)
-    p.append(f'<path d="{"".join(swell)}" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.35" stroke-linecap="round"/>')
+    p.append(f'<path d="{"".join(swell)}" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.2" stroke-linecap="round"/>')
     # foam where the waves break near the shore: soft broken lines, no solid band
     foam = []
     for row, y0 in enumerate((386, 392)):
@@ -1145,7 +1145,16 @@ def summer(dark: bool) -> str:
             w = r.uniform(26, 54)
             foam.append(f"M{_n(x)} {y0 + r.uniform(-1.5, 1.5):.0f}q{_n(w * .3)} -3 {_n(w * .6)} -1q{_n(w * .2)} 1 {_n(w * .4)} 1")
             x += w + r.uniform(8, 26)
-    p.append(f'<path d="{"".join(foam)}" stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.7" stroke-linecap="round"/>')
+    p.append(f'<path d="{"".join(foam)}" stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.45" stroke-linecap="round"/>')
+
+    # the waves roll in: each set of crests rises, slides towards the beach and dies, behind the boats and whatever stands on the sand
+    def roll(lines: list[str], width: float, op: float, sets: int, dur: float) -> str:
+        return "".join(f'<path d="{"".join(lines[i::sets])}" stroke="#ffffff" stroke-width="{width}" fill="none" stroke-linecap="round" opacity="0"><animateTransform attributeName="transform" type="translate" '
+                       f'values="0 -4;0 5" dur="{dur}s" begin="-{f(i * dur / sets)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;{op};0" dur="{dur}s" begin="-{f(i * dur / sets)}s" '
+                       'repeatCount="indefinite"/></path>' for i in range(sets))
+
+    holes = "".join(f"M{x0} {y0}H{x1}V{y1}H{x0}z" for x0, x1, y0, y1 in [*BOATS, (70, 224, 350, 410), (478, 520, 370, 410), (520, 600, 387, 410), (600, 624, 370, 410), (624, 700, 387, 410)])
+    p.append(behind(roll(swell, 1.2, .5, 4, 6.4) + roll(foam, 1.8, .85, 3, 4.5), holes))
     # sailboats (still: they sit between the waves)
     hull, sail, sail2 = ("#d9e2ea", "#e7e1d3", "#c96a45") if dark else ("#ffffff", "#ffffff", "#ef7b45")
     sail_sh = _blend(sail, "#7a8a9a", .25)
@@ -2397,7 +2406,8 @@ def halloween(dark: bool) -> str:
               + f'<path d="M{X(-7)} {Y(-71)}L{X(-14)} {F(hy - 3 * u)}L{X(-5)} {Y(-76)}zM{X(7)} {Y(-71)}L{X(14)} {F(hy - 3 * u)}L{X(5)} {Y(-76)}z" fill="#141018"/>'
               f'<path d="M{X(-6.6)} {Y(-72)}L{X(-12)} {F(hy - 1 * u)}L{X(-5.4)} {Y(-75.6)}zM{X(6.6)} {Y(-72)}L{X(12)} {F(hy - 1 * u)}L{X(5.4)} {Y(-75.6)}z" fill="#a0202a"/>'
               f'<path d="M{X(-1.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}zM{X(.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}z" fill="#fff"/>'
-              f'<path d="M{X(-7)} {F(hy - 4 * u)}Q{X(0)} {F(hy - 8 * u)} {X(7)} {F(hy - 4 * u)}L{X(0)} {F(hy - 1 * u)}z" fill="#141018"/>')
+              f'<path d="M{X(-6.8)} {F(hy - 1.6 * u)}C{X(-6.6)} {F(hy - 12 * u)} {X(6.6)} {F(hy - 12 * u)} {X(6.8)} {F(hy - 1.6 * u)}'
+              f'Q{X(4.4)} {F(hy - 6.4 * u)} {X(0)} {F(hy - 2.4 * u)}Q{X(-4.4)} {F(hy - 6.4 * u)} {X(-6.8)} {F(hy - 1.6 * u)}z" fill="#141018"/>')
         return o
 
     def pumpkin_kid(x, foot):

@@ -152,6 +152,15 @@ def new_year(dark: bool) -> str:
     glx = random.Random(127)
     p.append(motion("".join(f'<path d="M{_n(x)} {_n(y)}h{_n(glx.uniform(6, 16))}" stroke="{glx.choice(cols + [gold, gold])}" stroke-width="1.4" stroke-linecap="round" opacity="0.8">{twinkle(glx.uniform(1.5, 3), glx.uniform(0, 3), .1)}</path>'
                             for x, y in [(glx.uniform(X0, 400), glx.uniform(374, 424)) for _ in range(26)])))
+    # ripples sliding over the open water, clear of the boat, the headland, the ice and the party
+    slide = [[] for _ in range(5)]
+    for x0, x1, y0, y1, count in ((-355, 74, 368, 417, 34), (206, 420, 377, 402, 16), (532, 552, 350, 396, 5), (574, 616, 350, 394, 9)):
+        for j in range(count):
+            w = glx.uniform(8, min(30, (x1 - x0) / 2))
+            slide[(j + x1) % 5].append(f"M{_n(glx.uniform(x0, x1 - w - 8))} {_n(glx.uniform(y0, y1))}q{_n(w / 4)} -1.2 {_n(w / 2)} 0t{_n(w / 2)} 0")
+    p.append(motion("".join(f'<path d="{"".join(d)}" stroke="{edge}" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 0;9 0" '
+                            f'dur="{4.4 + j * .7:.1f}s" begin="-{j * 1.3:.1f}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;{.5 if dark else .75};0" dur="{4.4 + j * .7:.1f}s" '
+                            f'begin="-{j * 1.3:.1f}s" repeatCount="indefinite"/></path>' for j, d in enumerate(slide))))
     # ── the stone bridge: courses of ashlar, voussoirs, cutwaters, snow on the parapet, lamps, garlands
     dk = lambda x: 312 + ((x + 60) / 320) ** 2 * 12  # noqa: E731
     top = [(x, dk(x)) for x in range(-364, 262, 16)]

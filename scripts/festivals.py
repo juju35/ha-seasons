@@ -897,12 +897,14 @@ def ramadan(dark):
     import people  # noqa: PLC0415
 
     scarf = lambda x, foot, h, c: lambda hr, hl, u: (  # noqa: E731
-        f'<path d="M{F(x - 6.4 * u)} {F(foot - 92 * u)}Q{F(x - 7 * u)} {F(foot - 101 * u)} {F(x)} {F(foot - 101 * u)}T{F(x + 6.4 * u)} {F(foot - 92 * u)}Q{F(x + 7 * u)} {F(foot - 84 * u)} {F(x + 11 * u)} {F(foot - 77 * u)}Q{F(x)} '
+        f'<path d="M{F(x - 7.5 * u)} {F(foot - 92 * u)}Q{F(x - 8.2 * u)} {F(foot - 101 * u)} {F(x)} {F(foot - 101 * u)}T{F(x + 7.5 * u)} {F(foot - 92 * u)}Q{F(x + 8.2 * u)} {F(foot - 84 * u)} {F(x + 11 * u)} {F(foot - 77 * u)}Q{F(x)} '
             f'{F(foot - 66 * u)} {F(x - 11 * u)} {F(foot - 77 * u)}'
-        f'Q{F(x - 7 * u)} {F(foot - 84 * u)} {F(x - 6.4 * u)} {F(foot - 92 * u)}zM{F(x - 4.2 * u)} {F(foot - 91 * u)}Q{F(x - 4 * u)} {F(foot - 85.6 * u)} {F(x)} {F(foot - 85 * u)}T{F(x + 4.2 * u)} {F(foot - 91 * u)}Q{F(x + 4 * u)} '
+        f'Q{F(x - 8.2 * u)} {F(foot - 84 * u)} {F(x - 7.5 * u)} {F(foot - 92 * u)}zM{F(x - 4.2 * u)} {F(foot - 91 * u)}Q{F(x - 4 * u)} {F(foot - 85.6 * u)} {F(x)} {F(foot - 85 * u)}T{F(x + 4.2 * u)} {F(foot - 91 * u)}Q{F(x + 4 * u)} '
             f'{F(foot - 97 * u)} {F(x)} {F(foot - 97 * u)}T{F(x - 4.2 * u)} {F(foot - 91 * u)}z" fill="{c}" fill-rule="evenodd"/>'
         f'<path d="M{F(x - 8 * u)} {F(foot - 77 * u)}Q{F(x)} {F(foot - 70 * u)} {F(x + 7 * u)} {F(foot - 78 * u)}" stroke="#000" stroke-width="{F(.6 * u)}" fill="none" opacity=".25"/>')
-    o += people.figure(486, 466, 164, "#2a6a86", "#2a6a86", SKINS[2], HAIRS[1], pose=("down", "front"), dress=-2, hair_style="short", dark=dark, hold=scarf(486, 466, 164, "#3f86a2" if not dark else "#2f5f7a"))
+    o += people.figure(486, 466, 164, "#2a6a86", "#2a6a86", SKINS[2], HAIRS[1], pose=("down", "front"), dress=-2, hair_style="covered", dark=dark,
+                       hold_back=lambda hr, hl, u: f'<ellipse cx="486" cy="{F(466 - 88 * u)}" rx="{F(6.6 * u)}" ry="{F(9 * u)}" fill="{"#2f6a84" if not dark else "#22485e"}"/>',
+                       hold=scarf(486, 466, 164, "#3f86a2" if not dark else "#2f5f7a"))
     o += people.figure(546, 468, 176, "#f4f0e6", "#f4f0e6", SKINS[3], HAIRS[0], pose=("down", "wave"), dress=-3, hair_style="short", beard="#2a1e14", hat="kufi", dark=dark)
     o += people.figure(664, 474, 112, "#c84a3a", "#2a2a3a", SKINS[2], HAIRS[1], kind="child", pose=("up", "down"), hair_style="short", dark=dark,
                        hold=lambda hr, hl, u: fanous(hr[0], hr[1] + 17 * u, u * .5, 9, dark, 2))

@@ -9,6 +9,8 @@
 - Holi and Day Of The Dead: the clouds of powder and the smoke of the incense burner, invisible in the animated themes, are back; the clouds burst over the heads, not on the faces, and the oil lamps of Holi have their clay bowls.
 - Moving parts pass behind what stands in front of them: fireworks, jets, sky lanterns and kites behind the towers, roofs and domes (Bastille Day, Lunar New Year, Diwali, Saint Nicholas), searchlights behind the rainbow tower (Pride), string lights clear of the band, the family and the couple (Music Day, Ramadan, Wedding), ripples within the canal (Kings Day), and clouds behind the roofs and masts (Carnival, Lunar New Year, Halloween).
 - Hats sit properly on the head: caps cover the hair, with a real peak over the forehead (Father's Day, Summer, Holi), the mitre of Saint Nicholas is pulled down to the brows and curves round the head, and the beret, straw, Tyrolean, chef's, party and star-boy hats are redrawn to size; the father of Ramadan wears a kufi.
+- Hair is redrawn, from the front and from behind: strands and sheen stay inside the outline, curls grow from the forehead, braids are plaited beside the face, and beards no longer trail loose lines.
+- The water moves: ripples, glitter, swaying reeds and a rocking boat on the lake of Father's Day, waves rolling in on the beach of Summer, ripples on the lake of New Year.
 
 ## 1.10.0 - 2026-12-23
 
