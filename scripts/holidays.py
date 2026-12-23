@@ -361,7 +361,7 @@ def saint_nicholas(dark):
         o += stars(90, 61, "#fff", 210)
         o += '<path d="M600 86a18 18 0 1 0 16 26a14 14 0 1 1-16-26z" fill="#f4f0dc" opacity=".95"/><path d="M604 96a2 2 0 1 0 1 0" fill="#000" opacity=".06"/>'
         for i, (fx, fy, rr, n, c, dl) in enumerate(((470, 120, 40, 24, "#ffd86a", 0), (690, 150, 28, 20, "#ffffff", 1.2), (250, 130, 34, 20, "#ff8a5a", 2.2), (660, 96, 24, 18, "#8ac0ff", 1.8))):
-            o += shell(i, fx, fy, rr, n, c, dl)
+            o += SC.behind(shell(i, fx, fy, rr, n, c, dl), "M-460 480V262H454V166Q456 156 470 142Q484 156 486 166V240L512 208L538 240V166Q540 156 554 142Q568 156 570 166V222H820V480z")
     else:
         o += cloud(200, 90, .9, "#ffffff", .9, 20, 90) + cloud(520, 64, .7, "#ffffff", .85, 0, 80)
     o += ridge(232, 14, 8, 63, "#aebdd4" if not dark else "#18224a", op=.9)
@@ -938,7 +938,7 @@ def carnival(dark):
     if dark:
         o += stars(50, 31, "#fff", 160)
     else:
-        o += cloud(200, 70, .9, "#ffffff", .9, 20, 90)
+        o += cloud(200, 70, .9, "#ffffff", .9, 0, 90)
     o += ST.terrace([(80, ST.southern(80, h, wall, sh, "#b0583c", dark, k)) for k, (h, wall, sh) in enumerate(
         ((172, "#f4d3a8", "#3a7a6a"), (206, "#f0b8a4", "#4a6a9a"), (184, "#f7e4b0", "#7a8a3a"), (216, "#f6dcc6", "#3a6a7a"), (164, "#dcc9a2", "#8a4a3a")))],
         [0, 1, 2, 3, 4, 1, 0, 3, 2, 4, 1, 3, 0, 2]) + ST.paving(dark, "#bcae9b")
@@ -1001,8 +1001,8 @@ def music_day(dark):
     o += ST.terrace([(80, ST.southern(80, h, wall, sh, "#94503a", dark, k)) for k, (h, wall, sh) in enumerate(
         ((164, "#ecd0a6", "#5a7a8a"), (196, "#dcae8c", "#7a5a3a"), (178, "#f4e0b6", "#4f7a68"), (204, "#ecd4bc", "#6a5a7a")))],
         [0, 1, 2, 3, 1, 0, 3, 2, 1, 3, 0, 2, 3, 1]) + ST.paving(dark, "#b0a18e")
-    for x in (-300, -80, 140, 380):
-        o += string_lights(x, 150, x + 220, 150, 26, 14, dark)
+    for x, w in ((-300, 220), (-80, 220), (140, 220), (360, 84)):  # up to the truss: none over the band
+        o += string_lights(x, 150, x + w, 150, 26 * w / 220, round(14 * w / 220), dark)
     # the stage: plank floor, a truss with spotlights, speakers, a drum kit
     o += f'<rect x="440" y="340" width="290" height="44" fill="{nightc("#4a3a30", dark)}"/><path d="M440 340h290" stroke="{nightc("#8a6a4a", dark)}" stroke-width="3"/>'
     o += "".join(f'<path d="M{440 + k * 24} 342v42" stroke="#000" stroke-width=".8" opacity=".3"/>' for k in range(12))
@@ -1037,28 +1037,36 @@ def music_day(dark):
     return svg(o, defs)
 
 
-def eiffel(x, base, h, c, lit, dark):
+def tower_half(t):
+    """Half the width of the Eiffel Tower at the height t (0 – 1), as a share of its base."""
+    if t <= .175:
+        return .295 + .205 * (1 - t / .175) ** 1.6
+    if t <= .195:
+        return .3
+    if t <= .35:
+        return .165 + .105 * (1 - (t - .195) / .155) ** 1.3
+    if t <= .365:
+        return .18
+    if t <= .84:
+        return .045 + .12 * (1 - (t - .365) / .475) ** 1.8
+    return .045
+
+
+def tower_outline(x, base, h):
+    """The silhouette of the tower, for what passes behind it."""
+    side = [(h * .38 * tower_half(k / 40), base - h * k / 40) for k in range(38)] + [(1.2, base - h * .93), (1.2, base - h)]
+    return "M" + "L".join(f"{F(x + s * w)} {F(y)}" for s, pts in ((-1, side), (1, side[::-1])) for w, y in pts) + "z"
+
+
+def eiffel(x, base, h, c, lit, dark, shelter):
     """The Eiffel Tower in its true proportions (a base a little over a third of the height): four
     splayed legs curving in under the first floor and its great arch, the pylons rising to the
     second floor around a tall opening, the shaft tapering to the top platform, the campanile and
     the antenna; every section braced with lattice, lit from the left. At night the tower glows gold
-    and sparkles, and the beacon sweeps the sky."""
+    and sparkles, and the beacon sweeps the sky, behind the shapes outlined by `shelter`."""
     W = h * .38
     body = c if not dark else "#a8742e"
     lite, deep = blend(body, "#ffffff", .35), blend(body, "#000000", .35)
-
-    def outer(t):
-        if t <= .175:
-            return .295 + .205 * (1 - t / .175) ** 1.6
-        if t <= .195:
-            return .3
-        if t <= .35:
-            return .165 + .105 * (1 - (t - .195) / .155) ** 1.3
-        if t <= .365:
-            return .18
-        if t <= .84:
-            return .045 + .12 * (1 - (t - .365) / .475) ** 1.8
-        return .045
 
     def arch(t):  # the great arch under the first floor, a semi-ellipse
         return .3 * math.sqrt(max(0, 1 - (t / .13) ** 2))
@@ -1080,16 +1088,16 @@ def eiffel(x, base, h, c, lit, dark):
     o = []
     # legs and the great arch (even-odd: the arch is a hole)
     ts = [i * .175 / 14 for i in range(15)]
-    outline = side(ts, outer, -1) + side(ts[::-1], outer, 1)
+    outline = side(ts, tower_half, -1) + side(ts[::-1], tower_half, 1)
     hole = [P(t, -arch(t)) for t in [i * .13 / 12 for i in range(13)]] + [P(t, arch(t)) for t in [i * .13 / 12 for i in range(12, -1, -1)]]
     o.append(f'<path d="{path(outline)}{path(hole)}" fill="{body}" fill-rule="evenodd"/>')
     # pylons between the first and second floors around their opening
     ts2 = [.195 + i * .155 / 12 for i in range(13)]
     tg = [.195 + i * .14 / 12 for i in range(13)]
-    o.append(f'<path d="{path(side(ts2, outer, -1) + side(ts2[::-1], outer, 1))}{path(side(tg, gap, -1) + side(tg[::-1], gap, 1))}" fill="{body}" fill-rule="evenodd"/>')
+    o.append(f'<path d="{path(side(ts2, tower_half, -1) + side(ts2[::-1], tower_half, 1))}{path(side(tg, gap, -1) + side(tg[::-1], gap, 1))}" fill="{body}" fill-rule="evenodd"/>')
     # the shaft
     ts3 = [.365 + i * .475 / 16 for i in range(17)]
-    o.append(f'<path d="{path(side(ts3, outer, -1) + side(ts3[::-1], outer, 1))}" fill="{body}"/>')
+    o.append(f'<path d="{path(side(ts3, tower_half, -1) + side(ts3[::-1], tower_half, 1))}" fill="{body}"/>')
     # lattice: X bracing between the edges of every section, then the light from the left
     lat = []
 
@@ -1099,14 +1107,14 @@ def eiffel(x, base, h, c, lit, dark):
             ia, ib = P(a, sg * fi(a)), P(b, sg * fi(b))
             lat.append(f"M{F(oa[0])} {F(oa[1])}L{F(ib[0])} {F(ib[1])}M{F(ia[0])} {F(ia[1])}L{F(ob[0])} {F(ob[1])}M{F(oa[0])} {F(oa[1])}L{F(ia[0])} {F(ia[1])}")
     for sg in (-1, 1):
-        brace([.02 + i * .155 / 9 for i in range(10)], outer, lambda t: max(arch(t), outer(t) - .09), sg)
-        brace([.2 + i * .14 / 7 for i in range(8)], outer, lambda t: max(gap(t), outer(t) * .55), sg)
-        brace([.37 + i * .47 / 14 for i in range(15)], outer, lambda t: outer(t) * .45, sg)
-        brace([.37 + i * .47 / 14 for i in range(15)], lambda t: outer(t) * .45, lambda t: 0, sg)
+        brace([.02 + i * .155 / 9 for i in range(10)], tower_half, lambda t: max(arch(t), tower_half(t) - .09), sg)
+        brace([.2 + i * .14 / 7 for i in range(8)], tower_half, lambda t: max(gap(t), tower_half(t) * .55), sg)
+        brace([.37 + i * .47 / 14 for i in range(15)], tower_half, lambda t: tower_half(t) * .45, sg)
+        brace([.37 + i * .47 / 14 for i in range(15)], lambda t: tower_half(t) * .45, lambda t: 0, sg)
     o.append(f'<path d="{"".join(lat)}" stroke="{lite}" stroke-width=".55" opacity=".55" fill="none"/>')
     for sg, col in ((-1, lite), (1, deep)):
         for seg in (ts, ts2, ts3):
-            o.append(f'<path d="{path(side(seg, outer, sg))[:-1]}" fill="none" stroke="{col}" stroke-width="1.4" opacity=".7"/>')
+            o.append(f'<path d="{path(side(seg, tower_half, sg))[:-1]}" fill="none" stroke="{col}" stroke-width="1.4" opacity=".7"/>')
     # the first floor: a deep band with its arcade and railing; the second floor; the top platform
     for t0, t1, w in ((.175, .2, .31), (.348, .366, .19), (.838, .852, .062)):
         y0, y1 = base - t1 * h, base - t0 * h
@@ -1124,13 +1132,13 @@ def eiffel(x, base, h, c, lit, dark):
         pts = []
         for _ in range(46):
             t = r.uniform(.02, .95)
-            w = outer(t) * r.uniform(-1, 1)
+            w = tower_half(t) * r.uniform(-1, 1)
             pts.append((x + w * W, base - t * h))
         o.append("".join(motion(f'<circle cx="{F(px)}" cy="{F(py)}" r=".9" fill="#fff8d0">{SC.twinkle(.5 + r.random(), r.uniform(0, 1), .05)}</circle>') for px, py in pts))
         bx, by = x, base - .9 * h
-        o.append(motion(f'<g transform="translate({F(bx)} {F(by)})"><linearGradient id="beacon" x1="0" y1="0" x2="1" y2="0"><stop '
+        o.append(SC.behind(f'<g transform="translate({F(bx)} {F(by)})"><linearGradient id="beacon" x1="0" y1="0" x2="1" y2="0"><stop '
             f'offset="0" stop-color="#fff6d0" stop-opacity=".45"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient>'
-                        '<path d="M0 0L420 -16V16z" fill="url(#beacon)"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="12s" repeatCount="indefinite"/></path></g>'))
+                        '<path d="M0 0L420 -16V16z" fill="url(#beacon)"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="12s" repeatCount="indefinite"/></path></g>', shelter))
     return "".join(o)
 
 
@@ -1151,17 +1159,19 @@ def bastille_day(dark):
     for k, c in enumerate(("#2a5ad8", "#ffffff", "#e8303a")):
         defs += f'<linearGradient id="smoke{k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c}" stop-opacity="0"/><stop offset="1" stop-color="{c}" stop-opacity=".9"/></linearGradient>'
     o = sky()
+    roofs = "M-460 200H456V350H-460zM674 200H820V350H674z"
+    hidden = roofs + tower_outline(560, 352, 300)  # fireworks and jets pass behind the tower and the buildings
     if dark:
         o += stars(50, 14, "#fff", 140)
         for i, (fx, fy, rr, n, c, dl) in enumerate(((560, 110, 44, 26, "#4a7aff", 0), (650, 160, 34, 22, "#ffffff", 1.1), (470, 150, 30, 20, "#ff4a4a", 2.2), (680, 90, 26, 18, "#ffd86a", 1.6), (220, 120, 34, 20, "#ffffff", .7))):
-            o += shell(i, fx, fy, rr, n, c, dl)
+            o += SC.behind(shell(i, fx, fy, rr, n, c, dl), hidden)
     else:
-        o += cloud(150, 70, .9, "#ffffff", .9, 20, 90) + cloud(420, 46, .6, "#ffffff", .85, -10, 80) + jets(dark)
+        o += cloud(150, 70, .9, "#ffffff", .9, 20, 90) + cloud(420, 46, .6, "#ffffff", .85, -10, 80) + SC.behind(jets(dark), hidden)
     o += ridge(270, 6, 10, 15, "#b8c8d8" if not dark else "#1a2244", op=.9)
     # the lawns and clipped trees of the Champ-de-Mars at the foot of the tower
     far = ("#8fb48a", "#6f9a68") if not dark else ("#182c2a", "#12221f")
     o += "".join(f'<ellipse cx="{x}" cy="{338 - (x // 9) % 4}" rx="{13 + x % 5}" ry="{12 + x % 3}" fill="{far[(x // 18) % 2]}"/>' for x in range(420, 720, 18)) + f'<path d="M400 336H720V364H400z" fill="{far[1]}"/>'
-    o += eiffel(560, 352, 300, "#5e4a3a", dark, dark)
+    o += eiffel(560, 352, 300, "#5e4a3a", dark, dark, "M-460 200H456V336H652V286H674V200H820V540H-460z")
     # Haussmann buildings: cream stone, zinc mansard roofs, balconies; the trees of the quays
     o += ST.terrace([(74, ST.haussmann(74, h, dark, k)) for k, h in enumerate((132, 138, 126, 134))],
                     [0, 1, 2, 3, 1, 0, 3, 2, 1, 0, 3, 2, 1, 3, 0], skip=lambda x, w: 440 < x + w / 2 < 660)
@@ -1454,14 +1464,14 @@ def holi(dark):
             + '<linearGradient id="holifire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9a1e"/><stop offset=".45" stop-color="#f05a18"/><stop offset="1" stop-color="#c8241a" stop-opacity=".85"/></linearGradient>'
             + '<linearGradient id="holifire2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffb02a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>')
     cols = ["#e8306a", "#f2b11a", "#2a9a4a", "#3a6ae8", "#9a3ac8", "#f06a1a"]
-    o = sky() + FE.FLAMES
+    o = sky() + FE.FLAMES + FE.DIYA
     if dark:
         o += stars(50, 25, "#fff", 160) + '<circle cx="140" cy="80" r="16" fill="#f8f2dc"/>'
     else:
         o += cloud(160, 70, .9, "#ffffff", .9, 0, 90)
+    o += ST.paving(dark, "#d8bc98", 358, rows=11, seed=6)
     o += FE.haveli(-120, 360, dark)
     o += FE.haveli(140, 360, dark, clear=((318, 740),))
-    o += ST.paving(dark, "#d8bc98", 358, rows=11, seed=6)
     r = random.Random(26)
     o += "".join(f'<ellipse cx="{F(r.uniform(-340, 720))}" cy="{F(r.uniform(372, 476))}" rx="{F(r.uniform(4, 16))}" ry="{F(r.uniform(1.6, 4))}" fill="{nightc(r.choice(cols), dark, .3)}" opacity=".55"/>' for _ in range(40))
     o += bunting(-360, 130, 720, 140, 22, 40, ["#f2b11a", "#e8306a", "#2a9a4a", "#f06a1a"], "#5a5a5a", 11, 5, "tri")
@@ -1508,7 +1518,7 @@ def holi(dark):
         return o
     o += figure(360, 466, 124, "#f8f6f0", "#f2efe6", SKINS[1], HAIRS[2], kind="child", pose=((10, -60), "down"), hair_style="short", dark=dark, hold=gun)
     o += splash(360, 420, 1.2, cols, 9)
-    for k, (gx, gy) in enumerate(((600, 250), (520, 230), (690, 270), (450, 280), (640, 190))):
+    for k, (gx, gy) in enumerate(((606, 176), (512, 206), (694, 188), (442, 192), (560, 128))):  # over their heads, never on a face
         o += gulal_puff(gx, gy, cols[k % 6], 3.2 + k % 3 * .6, k * .9, 30 + k % 2 * 10)
     o += SC.veil(dark)
     return svg(o, defs)
@@ -1565,7 +1575,7 @@ def day_of_the_dead(dark):
     o += ST.terrace([(108, ST.mexican(108, h, wall, trim, dark, k)) for k, (h, wall, trim) in enumerate(
         ((186, "#e86a8a", "#a83a5a"), (166, "#3a9ac8", "#f2c24a"), (178, "#f2c24a", "#c8503a"), (160, "#e8885a", "#2f7a7a"), (172, "#6ab88a", "#e86a8a")))],
         [0, 1, 2, 3, 4, 0, 3, 1, 2, 4]) + ST.paving(dark, "#c98058", rows=10)
-    o += papel_picado(-360, 120, 720, 130, 20, 44, cols)
+    o += papel_picado(-360, 102, 720, 112, 20, 44, cols)
     # the ofrenda: three tiers draped with cloth, an arch of marigolds, candles, sugar skulls,
     # pan de muerto, framed photographs, a path of marigold petals
     o += drape(520, 210, 150, 42, "#e8306a", dark) + drape(500, 250, 190, 52, "#9a3ac8", dark) + drape(480, 300, 230, 88, "#f2ece0", dark)

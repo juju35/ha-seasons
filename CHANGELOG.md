@@ -5,6 +5,9 @@
 ### Fixes
 - Summer: the foam at the water's edge no longer passes over the parasol, the sandcastle and the children.
 - Father's Day: redrawn ducks swim across the whole lake, behind the fishermen, instead of drifting backwards; the gulls of Summer and the party boat of Kings Day cross the whole screen too, and the float of Pride stays behind the crowd.
+- Fireworks, in every theme that has some: a spark climbs, the shell breaks in a flash, its stars shoot out and slow down, burn out from the heart outwards and sink as they fade; each shell has its own rhythm and breaks at another place each time.
+- Holi and Day Of The Dead: the clouds of powder and the smoke of the incense burner, invisible in the animated themes, are back; the clouds burst over the heads, not on the faces, and the oil lamps of Holi have their clay bowls.
+- Moving parts pass behind what stands in front of them: fireworks, jets, sky lanterns and kites behind the towers, roofs and domes (Bastille Day, Lunar New Year, Diwali, Saint Nicholas), searchlights behind the rainbow tower (Pride), string lights clear of the band, the family and the couple (Music Day, Ramadan, Wedding), ripples within the canal (Kings Day), and clouds behind the roofs and masts (Carnival, Lunar New Year, Halloween).
 
 ## 1.10.0 - 2026-12-23
 

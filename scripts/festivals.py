@@ -391,12 +391,15 @@ def lunar(dark):
     o = sky()
     if dark:
         o += stars(60, 3, "#ffe9c9", 190)
-        for i, (cx, cy, rr, n, c, c2, dl) in enumerate(((470, 84, 42, 30, "#ffcf5a", "#ff7a4a", .4), (700, 70, 38, 26, "#ff5a5a", "#ffd86a", 1.5), (230, 90, 40, 28, "#7ee0b0", "#ffffff", 2.4), (-60, 100, 36, 26, "#ff8ac0", "#ffe0f0", 1))):
-            o += burst(random.Random(i + 9), i, cx, cy, rr, n, ("chrys", "peony", "palm", "willow")[i], c, c2, dl, 0 if SC.LAYER == "motion" else 1)
+        # shells and sky lanterns rise from behind the roofs of the street and the pagoda
+        hidden = ("M-460 340V238H520L560 221L562 176L529 172L570 139L572 107L540 103L600 72L612 60L624 72L684 103L652 107L654 139L695 172L662 176L664 221L704 238H820V340z")
+        for i, (cx, cy, rr, n, c, c2, dl) in enumerate(((390, 152, 42, 30, "#ffcf5a", "#ff7a4a", .4), (502, 200, 28, 22, "#ff5a5a", "#ffd86a", 1.5), (244, 160, 40, 28, "#7ee0b0", "#ffffff", 2.4),
+                                                         (110, 168, 36, 26, "#ff8ac0", "#ffe0f0", 1), (-170, 156, 40, 26, "#8ac0ff", "#ffffff", 3))):
+            o += SC.behind(burst(random.Random(i + 9), i, cx, cy, rr, n, ("chrys", "peony", "palm", "willow")[i % 4], c, c2, dl, 0 if SC.LAYER == "motion" else 1), hidden)
         for x, y, d, dl in ((410, 250, 26, 4), (470, 280, 30, 13), (250, 260, 28, 20), (60, 250, 32, 6), (-120, 270, 29, 15)):
-            o += sky_lantern(x, y, .9, d, dl)
+            o += SC.behind(sky_lantern(x, y, .9, d, dl), hidden)
     else:  # a red sun, as on a painted scroll
-        o += '<circle cx="478" cy="112" r="30" fill="#e8604a" opacity=".85"/>' + cloud(540, 78, .8, "#fff8ee", .9, 0, 80) + cloud(250, 70, .8, "#fff8ee", .85, -20, 90) + cloud(-160, 60, .7, "#fff8ee", .8, 18, 100)
+        o += '<circle cx="478" cy="112" r="30" fill="#e8604a" opacity=".85"/>' + cloud(540, 78, .8, "#fff8ee", .9, 0, 80) + cloud(250, 70, .8, "#fff8ee", .85, 0, 90) + cloud(-160, 60, .7, "#fff8ee", .8, 18, 100)
     # karst mountains in layers with mist between them
     mist = "#f6e4cc" if not dark else "#2a1424"
     for base, tall, seed, c in ((262, 118, 5, "#d6c2b4"), (290, 92, 8, "#b7a69a"), (322, 62, 12, "#8f8a80")) if not dark else ((262, 118, 5, "#2c1a30"), (290, 92, 8, "#261628"), (322, 62, 12, "#1f1220")):
@@ -632,19 +635,23 @@ def diwali(dark):
     defs = lin("sky", [(0, "#fbe6c8"), (.5, "#f8c696"), (1, "#f2a676")] if not dark else [(0, "#0b0824"), (.55, "#211444"), (1, "#4a2046")])
     defs += lin("lanpaper", [(0, "#ffe6a0"), (1, "#ff8a2a")]) + litgrad()
     o = sky() + FLAMES + DIYA
+    # shells, sky lanterns and kites stay behind the mansion and its two domes
+    dome = "V121H{0}V95H{1}L{2} 88Q{2} 62 {3} 54Q{4} 62 {4} 88L{5} 95H{6}V121"
+    hidden = "M446 332" + "".join(dome.format(x - 20, x - 26, x - 20, x, x + 20, x + 26, x + 20) for x in (496, 664)) + "H714V332z"
     if dark:
         o += stars(50, 9, "#fff2d6", 170)
-        for i, (cx, cy, rr, n, c, c2, dl) in enumerate([(596, 60, 50, 34, "#f7c531", "#ff9a4a", 1.0), (694, 104, 36, 26, "#ff6a8a", "#ffd0dc", 1.6), (520, 96, 34, 24, "#7ee0b0", "#ffffff", .5), (440, 60, 30, 22, "#b08aff", "#ffd86a", 2.2)]):
-            o += burst(random.Random(i + 5), i, cx, cy, rr, n, ("willow", "peony", "chrys", "palm")[i], c, c2, dl, 0 if SC.LAYER == "motion" else 1)
+        for i, (cx, cy, rr, n, c, c2, dl) in enumerate([(594, 54, 46, 34, "#f7c531", "#ff9a4a", 1.0), (586, 66, 34, 26, "#ff6a8a", "#ffd0dc", 2.7), (410, 92, 44, 26, "#7ee0b0", "#ffffff", .5),
+                                                         (320, 124, 38, 22, "#b08aff", "#ffd86a", 2.2), (170, 84, 40, 28, "#ffb04a", "#fff2c0", 1.6)]):
+            o += SC.behind(burst(random.Random(i + 5), i, cx, cy, rr, n, ("willow", "peony", "chrys", "palm")[i % 4], c, c2, dl, 0 if SC.LAYER == "motion" else 1), hidden)
         for x, y, d, dl in [(470, 230, 26, 4), (520, 260, 30, 12), (660, 240, 28, 20), (700, 280, 32, 6)]:
-            o += sky_lantern(x, y, 1, d, dl)
+            o += SC.behind(sky_lantern(x, y, 1, d, dl), hidden)
     else:
         o += cloud(540, 64, 1.1, "#fff6ea", .95, 0, 80) + cloud(260, 60, .8, "#fff6ea", .9, -20, 90) + cloud(690, 120, .6, "#fff6ea", .9, 0, 70)
         for k in range(5):  # kites
             kx, ky = 470 + k * 50, 70 + (k * 37) % 70
             c = ["#e2362f", "#3a5ac8", "#2a9d6a", "#f39a1d", "#e64a9a"][k]
-            o += motion(f'<g>{sway(kx, ky, 8, 3 + k * .4)}<path d="M{kx} {ky - 9}l7 9-7 9-7-9z" fill="{c}"/>'
-                f'<path d="M{kx} {ky - 9}v18M{kx - 7} {ky}h14" stroke="#fff" stroke-width=".5" opacity=".7"/><path d="M{kx} {ky + 9}q-6 30 10 60" stroke="#6a5a4a" stroke-width=".4" fill="none"/></g>')
+            o += SC.behind(f'<g>{sway(kx, ky, 8, 3 + k * .4)}<path d="M{kx} {ky - 9}l7 9-7 9-7-9z" fill="{c}"/>'
+                f'<path d="M{kx} {ky - 9}v18M{kx - 7} {ky}h14" stroke="#fff" stroke-width=".5" opacity=".7"/><path d="M{kx} {ky + 9}q-6 30 10 60" stroke="#6a5a4a" stroke-width=".4" fill="none"/></g>', hidden)
     # distant temple spire and city
     far = "#d9ab84" if not dark else "#2a1838"
     o += ridge(282, 6, 10, 21, blend_(far, .1, dark))
@@ -841,7 +848,7 @@ def ramadan(dark):
     defs += litgrad()
     o = sky()
     if dark:
-        o += stars(100, 13, "#fff", 240)
+        o += stars(100, 13, "#fff", 240, twinkles=lambda x, y: x < 440)  # none twinkles over the mosque
     else:
         o += cloud(450, 70, .8, "#fff6e6", .85, 0, 90) + cloud(680, 150, .6, "#fff6e6", .8, 0, 80)
     mc = "#fff3cf" if dark else "#fffaf0"
@@ -865,7 +872,7 @@ def ramadan(dark):
         for w_ in range(2):
             lit = dark and r.random() < .7
             o += f'<path d="{pointed_arch(x + 8 + w_ * 14, 338 - hh, 6, 9)}" fill="{"#ffcf73" if lit else blend(c, "#000000", .25)}"/>'
-    o += fairy(-50, 304, 450, 300, 10, 30, "#3a3050" if dark else "#7a6a50", ["#ffd27a", "#9af0c8"], dark, .8)
+    o += fairy(-50, 304, 440, 300, 10, 29, "#3a3050" if dark else "#7a6a50", ["#ffd27a", "#9af0c8"], dark, .8)
     o += palm(444, 344, 86, dark, 1) + palm(716, 340, 104, dark, 2)
     o += mosque(590, 344, dark)
     # courtyard paving with a star-tile border and a fountain
@@ -897,7 +904,7 @@ def ramadan(dark):
         f'<path d="M{F(x - 8 * u)} {F(foot - 77 * u)}Q{F(x)} {F(foot - 70 * u)} {F(x + 7 * u)} {F(foot - 78 * u)}" stroke="#000" stroke-width="{F(.6 * u)}" fill="none" opacity=".25"/>')
     o += people.figure(486, 466, 164, "#2a6a86", "#2a6a86", SKINS[2], HAIRS[1], pose=("down", "front"), dress=-2, hair_style="short", dark=dark, hold=scarf(486, 466, 164, "#3f86a2" if not dark else "#2f5f7a"))
     o += people.figure(546, 468, 176, "#f4f0e6", "#f4f0e6", SKINS[3], HAIRS[0], pose=("down", "wave"), dress=-3, hair_style="short", beard="#2a1e14", hat="cap", hat_color="#f4f0e6", dark=dark)
-    o += people.figure(604, 472, 112, "#c84a3a", "#2a2a3a", SKINS[2], HAIRS[1], kind="child", pose=("up", "down"), hair_style="short", dark=dark,
+    o += people.figure(664, 474, 112, "#c84a3a", "#2a2a3a", SKINS[2], HAIRS[1], kind="child", pose=("up", "down"), hair_style="short", dark=dark,
                        hold=lambda hr, hl, u: fanous(hr[0], hr[1] + 17 * u, u * .5, 9, dark, 2))
     # Eid garland and hanging fanous lanterns
     o += bunting(-360, 316, 474, 300, 26, 30, ["#2a8a6a", "#d9a233", "#3a5aa8", "#c84a3a"], "#6b5a3a", 10, shape="pennant")
@@ -1257,7 +1264,7 @@ def kingsday(dark):
     # reflections of the facades: soft vertical streaks in their colours
     o += "".join(f'<rect x="{x}" y="372" width="{w}" height="{F(40 + (k * 13) % 30)}" fill="{bricks[k]}" opacity=".28"/>' for k, (x, w, _h, _g) in enumerate(houses))
     for k in range(26):
-        y = 376 + k * 4.2
+        y = 376 + k * 3.2  # up to the kerb of the near quay
         o += motion(f'<path d="M{-48 + k * 37 % 140} {y:.1f}h{40 + k * 13 % 60}M{300 + k * 53 % 340} {y + 2:.1f}h{30 + k * 7 % 50}" stroke="{ORANGE if k % 4 == 0 else "#c8dcea"}" stroke-width="1.2" opacity=".5">'
               f'<animate attributeName="opacity" values=".5;.12;.5" dur="{3 + k % 4}s" repeatCount="indefinite"/></path>')
     o += boat(560, 420, dark)
@@ -1363,8 +1370,8 @@ def pride(dark):
         # searchlight beams crossing the sky in rainbow colours
         for k, c in enumerate(RAINBOW):
             x0 = 480 + k * 40
-            o += motion(f'<path d="M{x0} 330L{x0 - 80 + k * 30} -10h18z" fill="{c}" opacity=".12">'
-                  f'<animateTransform attributeName="transform" type="rotate" values="-12 {x0} 330;12 {x0} 330;-12 {x0} 330" dur="{9 + k}s" repeatCount="indefinite"/></path>')
+            o += SC.behind(f'<path d="M{x0} 330L{x0 - 80 + k * 30} -10h18z" fill="{c}" opacity=".12">'
+                  f'<animateTransform attributeName="transform" type="rotate" values="-12 {x0} 330;12 {x0} 330;-12 {x0} 330" dur="{9 + k}s" repeatCount="indefinite"/></path>', "M598 332V66H662V332z")  # behind the rainbow tower
     else:
         o += cloud(470, 60, 1.0, "#ffffff", .95, 0, 80) + cloud(670, 110, .8, "#ffffff", .9, 0, 90) + cloud(220, 80, .7, "#ffffff", .9, 0, 90)
     # skyline: towers of different heights, one lit in rainbow bands
@@ -1537,7 +1544,7 @@ def wedding(dark):
     # two big trees framing the ceremony, fairy lights strung between them
     o += art("green", 424, 340, .84, dark) + art("green", 712, 342, .92, dark)
     bulbs = ["#fff1c2"]
-    for (y0, sag, n) in [(214, 36, 24), (240, 26, 20), (262, 20, 16)]:
+    for (y0, sag, n) in [(206, 30, 24), (226, 22, 20), (244, 14, 16)]:
         o += fairy(430, y0, 720, y0, sag, n, "#5a4a3a" if not dark else "#2a221c", bulbs, dark, .9)
     # lawn, aisle runner with petals
     o += f'<path d="M-360 330H720V480H-360z" fill="{big("#8fb878" if not dark else "#1e2e22")}"/>'

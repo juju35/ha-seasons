@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 import random
 import re
+import zlib
 from decimal import Decimal
 
 from houses import art
@@ -65,6 +66,14 @@ def large_shapes(scene, dark: bool) -> list[str]:
 
 def motion(s: str) -> str:
     return f"<!--m-->{s}<!--/m-->"
+
+
+def behind(s: str, holes: str) -> str:
+    """Moving parts that pass behind still shapes: the moving layer is drawn over the landscape, so it is
+    cut out along `holes`, the outlines of those shapes (closed sub-paths that do not overlap)."""
+    s = s.replace("<!--m-->", "").replace("<!--/m-->", "")
+    cid = f"hid{zlib.crc32((holes + s).encode()):x}"
+    return motion(f'<clipPath id="{cid}"><path clip-rule="evenodd" d="M-460 -60H820V540H-460z{holes}"/></clipPath><g clip-path="url(#{cid})">{s}</g>')
 
 
 _SOFT = re.compile(r'<(circle|ellipse)\b([^>]*?) fill="(#[0-9a-fA-F]{3,6})" opacity="(0\.\d+)"')
@@ -325,8 +334,13 @@ def svg(inner: str, defs: str = "") -> str:
             + (f"<defs>{defs}</defs>" if defs else ""))
     moving = re.compile(r"<!--m-->(.*?)<!--/m-->", re.DOTALL)
     if LAYER == "motion":
-        parts = moving.findall(inner)
-        return _finish(head, "".join(parts)) if parts else ""
+        parts = "".join(moving.findall(inner))
+        # a gradient or symbol declared beside a moving part, in the still landscape, follows it here
+        own = set(re.findall(r'\bid="([^"]+)"', head + parts))
+        for ref in dict.fromkeys(re.findall(r'(?:url\(|href=")#([^)"]+)', parts)):
+            if ref not in own and (found := re.search(rf'<(\w+) id="{re.escape(ref)}".*?</\1>', inner, re.DOTALL)):
+                parts = found[0] + parts
+        return _finish(head, parts) if parts else ""
     body = moving.sub("" if LAYER == "base" else r"\1", inner)
     body = re.sub(r"<animate(Transform)?\b[^>]*/>", "", body)
     return _finish(head, body)
@@ -2078,7 +2092,7 @@ def halloween(dark: bool) -> str:
     # long wisps of cloud trailing across the moon: stretched, ragged streaks fading out at both
     # ends, their upper edges silvered by the moonlight
     body_c, rim_c = ("#2a1e36", "#c8b8a0") if dark else ("#6a2a3e", "#ffd0a0")
-    for i, (x, y, w, h, op, dur) in enumerate([(520, 146, 210, 16, .75, 52), (430, 186, 170, 12, .6, 64), (600, 124, 120, 8, .5, 44)]):
+    for i, (x, y, w, h, op, dur) in enumerate([(520, 128, 210, 16, .75, 52), (430, 150, 170, 12, .6, 64), (600, 108, 120, 8, .5, 44)]):
         g = f"wisp{k}{i}"
         r = random.Random(210 + i)
         top = "".join(f"Q{f(-w / 2 + w * (j + .5) / 8)} {f(-h * r.uniform(.5, 1.1))} {f(-w / 2 + w * (j + 1) / 8)} {f(-h * r.uniform(.15, .45))}" for j in range(8))
