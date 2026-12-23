@@ -52,7 +52,10 @@ How a scene is built (`scenery.py`):
 - **Width.** Scenes span `X0 = -360` to 720: full-width shapes start at `X0` (`ridge()`, `grass()`,
   `stars()` already do), so wide screens show more landscape instead of cropping the top.
 - **Evening.** In dark mode the children have gone home; the parents of Mother's and Father's Day and everyone at New Year stay.
-- **Crossing.** Whoever travels across a scene (`crossing()`) starts and ends beyond both edges: nobody appears or vanishes on screen.
+- **Crossing.** Whoever travels across a scene (`crossing()`) starts and ends beyond both edges: nobody appears or vanishes on screen. Nobody
+  goes back and forth either (a duck or a boat would move backwards). What it passes behind joins the moving layer, drawn after it
+  (the anglers of Father's Day, the planters of King's Day), or its outline goes to `behind()`, which cuts the moving part out along it
+  (fireworks behind roofs and towers).
 - **Phones.** A 390 px wide phone shows about x = 486 to 720: keep the main subject there. `veil()` lays a mist behind the
   cards in portrait only, so section titles stay readable.
 - **Readability.** Register the large colors a card may sit on with `big()`: the build checks every

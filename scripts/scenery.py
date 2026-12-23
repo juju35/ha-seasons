@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 import random
 import re
+import zlib
 from decimal import Decimal
 
 from houses import art
@@ -65,6 +66,14 @@ def large_shapes(scene, dark: bool) -> list[str]:
 
 def motion(s: str) -> str:
     return f"<!--m-->{s}<!--/m-->"
+
+
+def behind(s: str, holes: str) -> str:
+    """Moving parts that pass behind still shapes: the moving layer is drawn over the landscape, so it is
+    cut out along `holes`, the outlines of those shapes (closed sub-paths that do not overlap)."""
+    s = s.replace("<!--m-->", "").replace("<!--/m-->", "")
+    cid = f"hid{zlib.crc32((holes + s).encode()):x}"
+    return motion(f'<clipPath id="{cid}"><path clip-rule="evenodd" d="M-460 -60H820V540H-460z{holes}"/></clipPath><g clip-path="url(#{cid})">{s}</g>')
 
 
 _SOFT = re.compile(r'<(circle|ellipse)\b([^>]*?) fill="(#[0-9a-fA-F]{3,6})" opacity="(0\.\d+)"')
@@ -325,8 +334,13 @@ def svg(inner: str, defs: str = "") -> str:
             + (f"<defs>{defs}</defs>" if defs else ""))
     moving = re.compile(r"<!--m-->(.*?)<!--/m-->", re.DOTALL)
     if LAYER == "motion":
-        parts = moving.findall(inner)
-        return _finish(head, "".join(parts)) if parts else ""
+        parts = "".join(moving.findall(inner))
+        # a gradient or symbol declared beside a moving part, in the still landscape, follows it here
+        own = set(re.findall(r'\bid="([^"]+)"', head + parts))
+        for ref in dict.fromkeys(re.findall(r'(?:url\(|href=")#([^)"]+)', parts)):
+            if ref not in own and (found := re.search(rf'<(\w+) id="{re.escape(ref)}".*?</\1>', inner, re.DOTALL)):
+                parts = found[0] + parts
+        return _finish(head, parts) if parts else ""
     body = moving.sub("" if LAYER == "base" else r"\1", inner)
     body = re.sub(r"<animate(Transform)?\b[^>]*/>", "", body)
     return _finish(head, body)
@@ -1047,6 +1061,7 @@ def towel(dark: bool) -> str:
     return "".join(out)
 
 
+FRONT = [(70, 224, 350, 410), (478, 536, 370, 410), (536, 700, 370, 410)]  # x0, x1, y0, y1 of the parasol, the girl, the castle and its builders: nothing moves over them
 BOATS = [(452, 552, 250, 386), (326, 362, 290, 324), (-145, -115, 294, 320)]  # x0, x1, y0, y1 of the sailboats and their reflections
 
 
@@ -1104,11 +1119,12 @@ def summer(dark: bool) -> str:
     r = random.Random(71)
     spots = [(r.uniform(X0, W), r.uniform(306, 384), r.uniform(6, 18)) for _ in range(56)]
     glints = "".join(f'<path d="M{f(x)} {f(y)}h{f(w)}" stroke-width="1.2" opacity="0.5">{twinkle(r.uniform(2, 4), r.uniform(0, 4), .05)}</path>'
-                     for x, y, w in spots if not any(bx0 < x + w and x < bx1 and by0 < y < by1 for bx0, bx1, by0, by1 in BOATS))  # glints sit on open water
+                     for x, y, w in spots if not any(bx0 < x + w and x < bx1 and by0 < y < by1 for bx0, bx1, by0, by1 in BOATS + FRONT))  # glints sit on open water
     p.append(motion(f'<g stroke="#ffffff" stroke-linecap="round">{glints}</g>'))
     rc = "#fff3b8" if not dark else "#f7eccb"
-    p.append(motion("".join(f'<ellipse cx="600" cy="{306 + i * 9}" rx="{f(22 - i * 1.4 + (i % 2) * 6)}" ry="1.6" fill="{rc}" opacity="{f(.7 - i * .05)}">'
-                            f'{twinkle(1.8, i * .3, .3)}</ellipse>' for i in range(10))))
+    path = [f'<ellipse cx="600" cy="{306 + i * 9}" rx="{f(22 - i * 1.4 + (i % 2) * 6)}" ry="1.6" fill="{rc}" opacity="{f(.7 - i * .05)}">'
+            + (twinkle(1.8, i * .3, .3) if i < 7 else "") + '</ellipse>' for i in range(10)]
+    p.append(motion("".join(path[:7])) + "".join(path[7:]))  # the nearest ones stay still, behind the castle
     # swell: long low crests, closer and more marked towards the beach
     r = random.Random(74)
     swell = []
@@ -1120,7 +1136,7 @@ def summer(dark: bool) -> str:
             if not any(bx0 < x + w and x < bx1 and by0 < y0 < by1 for bx0, bx1, by0, by1 in BOATS):  # never across a boat
                 swell.append(f"M{_n(x)} {_n(y0 + r.uniform(-2, 2))}q{_n(w / 2)} {f(-1.2 - row * .3)} {_n(w)} 0")
             x += w + r.uniform(20, 60)
-    p.append(f'<path d="{"".join(swell)}" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.35" stroke-linecap="round"/>')
+    p.append(f'<path d="{"".join(swell)}" stroke="#ffffff" stroke-width="1.1" fill="none" opacity="0.2" stroke-linecap="round"/>')
     # foam where the waves break near the shore: soft broken lines, no solid band
     foam = []
     for row, y0 in enumerate((386, 392)):
@@ -1129,7 +1145,16 @@ def summer(dark: bool) -> str:
             w = r.uniform(26, 54)
             foam.append(f"M{_n(x)} {y0 + r.uniform(-1.5, 1.5):.0f}q{_n(w * .3)} -3 {_n(w * .6)} -1q{_n(w * .2)} 1 {_n(w * .4)} 1")
             x += w + r.uniform(8, 26)
-    p.append(f'<path d="{"".join(foam)}" stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.7" stroke-linecap="round"/>')
+    p.append(f'<path d="{"".join(foam)}" stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.45" stroke-linecap="round"/>')
+
+    # the waves roll in: each set of crests rises, slides towards the beach and dies, behind the boats and whatever stands on the sand
+    def roll(lines: list[str], width: float, op: float, sets: int, dur: float) -> str:
+        return "".join(f'<path d="{"".join(lines[i::sets])}" stroke="#ffffff" stroke-width="{width}" fill="none" stroke-linecap="round" opacity="0"><animateTransform attributeName="transform" type="translate" '
+                       f'values="0 -4;0 5" dur="{dur}s" begin="-{f(i * dur / sets)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;{op};0" dur="{dur}s" begin="-{f(i * dur / sets)}s" '
+                       'repeatCount="indefinite"/></path>' for i in range(sets))
+
+    holes = "".join(f"M{x0} {y0}H{x1}V{y1}H{x0}z" for x0, x1, y0, y1 in [*BOATS, (70, 224, 350, 410), (478, 520, 370, 410), (520, 600, 387, 410), (600, 624, 370, 410), (624, 700, 387, 410)])
+    p.append(behind(roll(swell, 1.2, .5, 4, 6.4) + roll(foam, 1.8, .85, 3, 4.5), holes))
     # sailboats (still: they sit between the waves)
     hull, sail, sail2 = ("#d9e2ea", "#e7e1d3", "#c96a45") if dark else ("#ffffff", "#ffffff", "#ef7b45")
     sail_sh = _blend(sail, "#7a8a9a", .25)
@@ -1156,9 +1181,15 @@ def summer(dark: bool) -> str:
     shore = f"M{X0} 402C-240 396 -120 410 0 404C150 392 300 410 450 400C560 393 640 404 720 398"
     p.append(f'<path d="{shore}V480H{X0}Z" fill="url(#sand{k})"/>')
     p.append(f'<path d="{shore}" stroke="{_blend(sand[0], "#6a4a2a", .25)}" stroke-width="7" fill="none" opacity="0.35"/>')
-    p.append(motion(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="5s" repeatCount="indefinite"/>'
-                    f'<path d="{shore}" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8" stroke-dasharray="14 3 6 3" stroke-linecap="round"/>'
-                    f'<path d="{shore}" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.5" transform="translate(0 3)" stroke-dasharray="3 5"/></g>'))
+    lace = (f'<path d="{shore}" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8" stroke-dasharray="14 3 6 3" stroke-linecap="round"/>'
+            f'<path d="{shore}" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.5" transform="translate(0 3)" stroke-dasharray="3 5"/>')
+    p.append(lace)
+    # a thin sheet of foam runs up the sand and fades, on the open stretches only: never over the parasol, the castle or the children
+    open_shore = f"M{X0} 380H{FRONT[0][0]}V430H{X0}zM{FRONT[0][1]} 380H{FRONT[1][0]}V430H{FRONT[0][1]}zM{FRONT[2][1]} 380H{W}V430H{FRONT[2][1]}z"
+    p.append(motion(f'<clipPath id="open"><path d="{open_shore}"/></clipPath><g clip-path="url(#open)"><g opacity="0">'
+                    '<animateTransform attributeName="transform" type="translate" values="0 0;0 6;0 7" dur="5s" repeatCount="indefinite"/>'
+                    '<animate attributeName="opacity" values="0;.8;0" dur="5s" repeatCount="indefinite"/>'
+                    f'<path d="{shore}" stroke="#ffffff" stroke-width="2" fill="none" stroke-dasharray="22 4 9 5" stroke-linecap="round"/></g></g>'))
     r = random.Random(73)
     p.append('<g fill="#000" opacity="0.10">' + "".join(f'<circle cx="{_n(r.uniform(X0, W))}" cy="{_n(r.uniform(414, 476))}" r="{f(r.uniform(.6, 1.4))}"/>' for _ in range(110)) + "</g>")
     # parasol, towel, ball
@@ -1179,8 +1210,9 @@ def summer(dark: bool) -> str:
 
     p.append(beach.beach(dark))
     if not dark:
-        for (x, y, dur) in [(560, 176, 26), (640, 150, 32)]:
-            p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x - 120} {y + 10};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
+        for (x, y, dur) in [(560, 176, 48), (640, 150, 56)]:  # gulls gliding over the whole bay, to the left as they face
+            p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
+                            f'values="760 {y - 6};180 {y + 14};-400 {y - 10}" dur="{dur}s" begin="-{f((760 - x) / 1160 * dur)}s" repeatCount="indefinite"/>'
                             + gull() + '</g>'))
     return svg("".join(p), "".join(defs))
 
@@ -2069,7 +2101,7 @@ def halloween(dark: bool) -> str:
     # long wisps of cloud trailing across the moon: stretched, ragged streaks fading out at both
     # ends, their upper edges silvered by the moonlight
     body_c, rim_c = ("#2a1e36", "#c8b8a0") if dark else ("#6a2a3e", "#ffd0a0")
-    for i, (x, y, w, h, op, dur) in enumerate([(520, 146, 210, 16, .75, 52), (430, 186, 170, 12, .6, 64), (600, 124, 120, 8, .5, 44)]):
+    for i, (x, y, w, h, op, dur) in enumerate([(520, 128, 210, 16, .75, 52), (430, 150, 170, 12, .6, 64), (600, 108, 120, 8, .5, 44)]):
         g = f"wisp{k}{i}"
         r = random.Random(210 + i)
         top = "".join(f"Q{f(-w / 2 + w * (j + .5) / 8)} {f(-h * r.uniform(.5, 1.1))} {f(-w / 2 + w * (j + 1) / 8)} {f(-h * r.uniform(.15, .45))}" for j in range(8))
@@ -2374,7 +2406,8 @@ def halloween(dark: bool) -> str:
               + f'<path d="M{X(-7)} {Y(-71)}L{X(-14)} {F(hy - 3 * u)}L{X(-5)} {Y(-76)}zM{X(7)} {Y(-71)}L{X(14)} {F(hy - 3 * u)}L{X(5)} {Y(-76)}z" fill="#141018"/>'
               f'<path d="M{X(-6.6)} {Y(-72)}L{X(-12)} {F(hy - 1 * u)}L{X(-5.4)} {Y(-75.6)}zM{X(6.6)} {Y(-72)}L{X(12)} {F(hy - 1 * u)}L{X(5.4)} {Y(-75.6)}z" fill="#a0202a"/>'
               f'<path d="M{X(-1.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}zM{X(.6)} {F(hy + 5.6 * u)}l{F(.5 * u)} {F(1.6 * u)} {F(.5 * u)} {F(-1.6 * u)}z" fill="#fff"/>'
-              f'<path d="M{X(-7)} {F(hy - 4 * u)}Q{X(0)} {F(hy - 8 * u)} {X(7)} {F(hy - 4 * u)}L{X(0)} {F(hy - 1 * u)}z" fill="#141018"/>')
+              f'<path d="M{X(-6.8)} {F(hy - 1.6 * u)}C{X(-6.6)} {F(hy - 12 * u)} {X(6.6)} {F(hy - 12 * u)} {X(6.8)} {F(hy - 1.6 * u)}'
+              f'Q{X(4.4)} {F(hy - 6.4 * u)} {X(0)} {F(hy - 2.4 * u)}Q{X(-4.4)} {F(hy - 6.4 * u)} {X(-6.8)} {F(hy - 1.6 * u)}z" fill="#141018"/>')
         return o
 
     def pumpkin_kid(x, foot):
