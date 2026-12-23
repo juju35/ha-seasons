@@ -903,7 +903,7 @@ def ramadan(dark):
             f'{F(foot - 97 * u)} {F(x)} {F(foot - 97 * u)}T{F(x - 4.2 * u)} {F(foot - 91 * u)}z" fill="{c}" fill-rule="evenodd"/>'
         f'<path d="M{F(x - 8 * u)} {F(foot - 77 * u)}Q{F(x)} {F(foot - 70 * u)} {F(x + 7 * u)} {F(foot - 78 * u)}" stroke="#000" stroke-width="{F(.6 * u)}" fill="none" opacity=".25"/>')
     o += people.figure(486, 466, 164, "#2a6a86", "#2a6a86", SKINS[2], HAIRS[1], pose=("down", "front"), dress=-2, hair_style="short", dark=dark, hold=scarf(486, 466, 164, "#3f86a2" if not dark else "#2f5f7a"))
-    o += people.figure(546, 468, 176, "#f4f0e6", "#f4f0e6", SKINS[3], HAIRS[0], pose=("down", "wave"), dress=-3, hair_style="short", beard="#2a1e14", hat="cap", hat_color="#f4f0e6", dark=dark)
+    o += people.figure(546, 468, 176, "#f4f0e6", "#f4f0e6", SKINS[3], HAIRS[0], pose=("down", "wave"), dress=-3, hair_style="short", beard="#2a1e14", hat="kufi", dark=dark)
     o += people.figure(664, 474, 112, "#c84a3a", "#2a2a3a", SKINS[2], HAIRS[1], kind="child", pose=("up", "down"), hair_style="short", dark=dark,
                        hold=lambda hr, hl, u: fanous(hr[0], hr[1] + 17 * u, u * .5, 9, dark, 2))
     # Eid garland and hanging fanous lanterns

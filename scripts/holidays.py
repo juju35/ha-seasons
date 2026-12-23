@@ -302,13 +302,18 @@ def nicholas(x, foot, dark):
     o += f'<path d="M{x - 12} {foot - 140}q12 26 12 30q0-4 12-30" stroke="url(#goldh)" stroke-width="1" fill="none"/>'
     o += f'<path d="M{x - 1.6} {foot - 110}h3.2v4.4h4.4v3.2h-4.4v9h-3.2v-9h-4.4v-3.2h4.4z" fill="url(#goldd)" stroke="{gold_d}" stroke-width=".4"/><circle cx="{x}" cy="{foot - 104}" r="1.4" fill="#b0202a"/>'
     # mitre: silk with a sheen, white lining at the slit, gold bands with pearls and gems, a cross
-    my = hy - 11
-    mit = f"M{x - 14} {my}v-24q6-13 14-24q8 11 14 24v24z"
-    o += f'<path d="{mit}" fill="url(#mitreg)"/><path d="M{x - 14} {my}v-24q6-13 14-24v48z" fill="#000" opacity=".1"/>'
-    o += f'<path d="M{x - 13} {my - 24}q6-12 13-22q7 10 13 22" stroke="#f4f1ea" stroke-width="1.2" fill="none"/>'
-    o += f'<path d="M{mit[1:]}" stroke="url(#goldd)" stroke-width="2" fill="none"/>'
-    o += f'<rect x="{x - 14.5}" y="{my - 7}" width="29" height="7" fill="url(#goldh)"/>' + "".join(f'<circle cx="{x - 12 + k * 3}" cy="{my - 7}" r=".8" fill="#fbf6ea"/>' for k in range(9))
-    o += "".join(f'<circle cx="{x + gx}" cy="{my - 3.5}" r="1.6" fill="{c}"/><circle cx="{x + gx - .5}" cy="{my - 4}" r=".5" fill="#fff"/>' for gx, c in ((-9, "#2a8a4a"), (-3, "#b0202a"), (3, "#3a6ac8"), (9, "#2a8a4a")))
+    # pulled down to the brows, its rim curving round the forehead, the white hair showing at the temples
+    my = hy - 8.6
+    mit = f"M{x - 13.6} {my + 2.6}L{x - 14.8} {my - 23}q6.8-13 14.8-25q8 12 14.8 25L{x + 13.6} {my + 2.6}Q{x} {my - 2.6} {x - 13.6} {my + 2.6}z"
+    o += f'<path d="M{x - 13} {my + 4}Q{x} {my - 1} {x + 13} {my + 4}V{my}H{x - 13}z" fill="#8a4a34" opacity=".3"/>'
+    o += f'<path d="{mit}" fill="url(#mitreg)"/><path d="M{x - 13.6} {my + 2.6}L{x - 14.8} {my - 23}q6.8-13 14.8-25V{my}Q{x - 7} {my} {x - 13.6} {my + 2.6}z" fill="#000" opacity=".1"/>'
+    o += f'<path d="M{x - 13.6} {my - 23}q6-12 13.6-23q7.6 11 13.6 23" stroke="#f4f1ea" stroke-width="1.2" fill="none"/>'
+    o += f'<path d="{mit}" stroke="url(#goldd)" stroke-width="2" stroke-linejoin="round" fill="none"/>'
+    curve = lambda gx: my + 2.6 * (gx / 13.6) ** 2  # noqa: E731
+    o += f'<path d="M{x - 14} {my + 2.8}Q{x} {my - 2.4} {x + 14} {my + 2.8}L{x + 14.4} {my - 4.4}Q{x} {my - 9.6} {x - 14.4} {my - 4.4}z" fill="url(#goldh)"/>'
+    o += "".join(f'<circle cx="{x + gx}" cy="{F(curve(gx) - 7)}" r=".8" fill="#fbf6ea"/>' for gx in range(-12, 13, 3))
+    o += "".join(f'<circle cx="{x + gx}" cy="{F(curve(gx) - 3.6)}" r="1.6" fill="{c}"/><circle cx="{x + gx - .5}" cy="{F(curve(gx) - 4.1)}" r=".5" fill="#fff"/>'
+                 for gx, c in ((-9, "#2a8a4a"), (-3, "#b0202a"), (3, "#3a6ac8"), (9, "#2a8a4a")))
     o += f'<path d="M{x - 3.4} {my - 7}v-30q3.4-7 6.8 0v30z" fill="url(#goldh)"/>' + "".join(f'<circle cx="{x}" cy="{my - 12 - k * 5}" r=".8" fill="#fbf6ea"/>' for k in range(4))
     o += f'<path d="M{x} {my - 42}v-9M{x - 4} {my - 47}h8" stroke="url(#goldd)" stroke-width="2"/><circle cx="{x}" cy="{my - 47}" r="1.2" fill="#b0202a"/>'
     o += f'<path d="M{x - 7} {my - 30}q3-6 6-12" stroke="#fff" stroke-width="1.6" fill="none" opacity=".22" stroke-linecap="round"/>'

@@ -366,22 +366,43 @@ def _hair(x, hy, rx, ry, c, style, u, r=None):
 
 def _hat(x, hy, rx, ry, kind, u, dark, color=None):
     t = hy - ry * .7
+    b = hy - ry * .5  # where a hat pulled over the hair rests, on the forehead
+    P = lambda dx, dy: f"{F(x + rx * dx)} {F(hy + ry * dy)}"  # noqa: E731 — a point in head units
     if kind == "cap":
-        return (f'<path d="M{F(x - rx * 1.08)} {F(t + 1 * u)}q{F(rx * 1.08)} {F(-ry * 1.1)} {F(rx * 2.16)} 0z" fill="{nightc(color or "#2a4a8a", dark)}"/>'
-            f'<path d="M{F(x + rx * .2)} {F(t + 1 * u)}h{F(rx * 1.6)}q{F(-.3 * u)} {F(1.4 * u)} {F(-rx * 1.6)} {F(1 * u)}z" fill="{nightc(blend(color or "#2a4a8a", "#000000", .3), dark)}"/>')
+        c = nightc(color or "#2a4a8a", dark)
+        lo, hi = blend(c, "#000000", .3), blend(c, "#ffffff", .25)
+        return (f'<path d="M{P(-1.2, -.3)}C{P(-1.32, -1.1)} {P(-.8, -1.6)} {P(0, -1.6)}S{P(1.32, -1.1)} {P(1.2, -.3)}Q{P(0, -.8)} {P(-1.2, -.3)}z" fill="{c}"/>'
+                f'<path d="M{P(.35, -1.55)}C{P(1, -1.45)} {P(1.3, -.95)} {P(1.2, -.3)}Q{P(.9, -.46)} {P(.6, -.52)}Q{P(.75, -1.1)} {P(.35, -1.55)}z" fill="{lo}" opacity=".45"/>'
+                f'<path d="M{P(0, -1.6)}V{F(b - ry * .1)}M{P(0, -1.6)}Q{P(-.75, -1.3)} {P(-.72, -.5)}M{P(0, -1.6)}Q{P(.75, -1.3)} {P(.72, -.5)}" stroke="{lo}" stroke-width="{F(.25 * u)}" fill="none" opacity=".8"/>'
+                f'<path d="M{P(-.85, -1.05)}Q{P(-.65, -1.38)} {P(-.3, -1.46)}" stroke="{hi}" stroke-width="{F(.6 * u)}" fill="none" stroke-linecap="round" opacity=".7"/>'
+                f'<ellipse cx="{F(x)}" cy="{F(hy - ry * 1.6)}" rx="{F(rx * .13)}" ry="{F(ry * .06)}" fill="{lo}"/>'
+                # the peak, seen from the front: it juts out over the forehead and shades it
+                f'<path d="M{P(-1.02, -.4)}Q{P(0, -.2)} {P(1.02, -.4)}L{P(.9, -.26)}Q{P(0, -.06)} {P(-.9, -.26)}z" fill="#000" opacity=".16"/>'
+                f'<path d="M{P(-1.08, -.44)}Q{P(0, -.98)} {P(1.08, -.44)}Q{P(1.1, -.3)} {P(.86, -.33)}Q{P(0, -.2)} {P(-.86, -.33)}Q{P(-1.1, -.3)} {P(-1.08, -.44)}z" fill="{lo}"/>'
+                f'<path d="M{P(-.86, -.36)}Q{P(0, -.24)} {P(.86, -.36)}" stroke="{c}" stroke-width="{F(.3 * u)}" fill="none"/>')
+    if kind == "kufi":
+        c = nightc(color or "#f4f0e6", dark)
+        lo = blend(c, "#000000", .16)
+        return (f'<path d="M{P(-1.18, -.42)}L{P(-1.06, -1.2)}Q{P(0, -1.75)} {P(1.06, -1.2)}L{P(1.18, -.42)}Q{P(0, -.86)} {P(-1.18, -.42)}z" fill="{c}"/>'
+                f'<path d="M{P(-1.06, -1.2)}Q{P(0, -1.5)} {P(1.06, -1.2)}M{P(-1.17, -.6)}Q{P(0, -1.02)} {P(1.17, -.6)}" stroke="{lo}" stroke-width="{F(.35 * u)}" fill="none"/>')
     if kind == "beret":
-        return (f'<path d="M{F(x - rx * 1.25)} {F(t + 1.4 * u)}q{F(-.5 * u)} {F(-ry * .9)} {F(rx * 1.3)} {F(-ry * .75)}q{F(rx * 1.3)} {F(.3 * u)} {F(rx * 1.1)} {F(ry * .75)}q{F(-rx * 1.2)} '
-            f'{F(-.8 * u)} {F(-rx * 2.4)} 0z" fill="{nightc("#1e2028", dark)}"/><path d="M{F(x)} {F(t - ry * .55)}v{F(-1.2 * u)}" stroke="#1e2028" stroke-width="{F(.6 * u)}"/>')
+        c = nightc("#1e2028", dark)
+        hi = blend(c, "#ffffff", .22)
+        return (f'<path d="M{P(-1.16, -.42)}C{P(-1.5, -.9)} {P(-1.1, -1.5)} {P(-.1, -1.6)}C{P(1, -1.72)} {P(2.05, -1.3)} {P(1.9, -.86)}C{P(1.8, -.6)} {P(1.4, -.56)} {P(1.16, -.42)}Q{P(0, -.86)} {P(-1.16, -.42)}z" fill="{c}"/>'
+                f'<path d="M{P(-1.16, -.5)}Q{P(0, -.96)} {P(1.2, -.5)}" stroke="{hi}" stroke-width="{F(.35 * u)}" fill="none" opacity=".7"/>'
+                f'<path d="M{P(-.9, -1.12)}Q{P(-.4, -1.44)} {P(.5, -1.46)}" stroke="{hi}" stroke-width="{F(.6 * u)}" fill="none" stroke-linecap="round" opacity=".6"/>'
+                f'<path d="M{P(.15, -1.6)}l{F(.3 * u)} {F(-1.1 * u)}" stroke="{c}" stroke-width="{F(.6 * u)}" stroke-linecap="round"/>')
     if kind == "bonnet":
         return (f'<path d="M{F(x - rx * 1.1)} {F(t + 1.8 * u)}q{F(-.2 * u)} {F(-ry * 1.25)} {F(rx * 1.1)} {F(-ry * 1.3)}q{F(rx * 1.3)} 0 {F(rx * 1.1)} {F(ry * 1.3)}z" fill="{nightc(color or "#c83a3a", dark)}"/><path d="M{F(x - rx * 1.15)} '
             f'{F(t + .2 * u)}q{F(rx * 1.15)} {F(-1.4 * u)} {F(rx * 2.3)} 0v{F(2.4 * u)}q{F(-rx * 1.15)} {F(-1.4 * u)} {F(-rx * 2.3)} 0z" '
             f'fill="{nightc(blend(color or "#c83a3a", "#000000", .25), dark)}"/><circle cx="{F(x)}" cy="{F(t - ry * 1.2)}" r="{F(rx * .38)}" fill="#f4efe6"/>')
     if kind == "tyrolean":
         g = nightc("#3a4a2a", dark)
-        return (f'<path d="M{F(x - rx * 1.7)} {F(t + 1 * u)}q{F(rx * 1.7)} {F(-1.6 * u)} {F(rx * 3.4)} 0q{F(-rx * 1.7)} {F(1.6 * u)} {F(-rx * 3.4)} 0z" '
-            f'fill="{g}"/><path d="M{F(x - rx * .95)} {F(t + .4 * u)}l{F(.6 * u)} {F(-ry * .9)}q{F(rx * .35)} {F(-1 * u)} {F(rx * .7)} {F(.6 * u)}q{F(rx * .35)} {F(-1.6 * u)} '
-            f'{F(rx * .7)} {F(-.6 * u)}l{F(.6 * u)} {F(ry * .9)}z" fill="{g}"/><path d="M{F(x - rx * .95)} {F(t - .4 * u)}h{F(rx * 1.9)}" stroke="#a8241e" '
-            f'stroke-width="{F(.9 * u)}"/><path d="M{F(x + rx * .7)} {F(t - .6 * u)}q{F(2 * u)} {F(-4 * u)} {F(1 * u)} {F(-8 * u)}" stroke="#6a5a3a" stroke-width="{F(.8 * u)}" fill="none"/>')
+        lo = blend(g, "#000000", .3)
+        return (f'<path d="M{P(-1.95, -.5)}Q{P(0, -1.0)} {P(1.95, -.5)}Q{P(1.3, -.28)} {P(0, -.44)}Q{P(-1.3, -.28)} {P(-1.95, -.5)}z" fill="{lo}"/>'
+                f'<path d="M{P(-1.14, -.62)}L{P(-.92, -1.6)}Q{P(-.5, -1.95)} {P(0, -1.7)}Q{P(.5, -1.95)} {P(.92, -1.6)}L{P(1.14, -.62)}Q{P(0, -.78)} {P(-1.14, -.62)}z" fill="{g}"/>'
+                f'<path d="M{P(-1.12, -.76)}Q{P(0, -.92)} {P(1.12, -.76)}" stroke="#a8241e" stroke-width="{F(1.1 * u)}" fill="none"/>'
+                f'<path d="M{P(.9, -.8)}q{F(2 * u)} {F(-4 * u)} {F(1 * u)} {F(-8 * u)}" stroke="#6a5a3a" stroke-width="{F(.8 * u)}" fill="none"/>')
     if kind == "crown":
         pts = "".join(f"l{F(rx * .4)} {F(-3.4 * u)}l{F(rx * .4)} {F(3.4 * u)}" for _ in range(3))
         return (f'<path d="M{F(x - rx * 1.2)} {F(t + 1.6 * u)}v{F(-3 * u)}{pts}v{F(3 * u)}z" fill="url(#{_collect("pgold", lin("pgold", GOLD, 1, 0))})"/>'
@@ -396,22 +417,27 @@ def _hat(x, hy, rx, ry, kind, u, dark, color=None):
             o += flame(cx, t - 6 * u, .45 * u, k)
         return o
     if kind == "cone":
-        return (f'<path d="M{F(x - rx * 1.05)} {F(t + 1.4 * u)}l{F(rx * 1.05)} {F(-16 * u)}l{F(rx * 1.05)} {F(16 * u)}z" fill="#f6f4ee"/>'
-                f'<path d="M{F(x)} {F(t - 14.6 * u)}l{F(rx * 1.05)} {F(16 * u)}h{F(-rx * .6)}z" fill="#000" opacity=".1"/>'
+        return (f'<path d="M{P(-1.32, -.36)}L{F(x)} {F(t - 16 * u)}L{P(1.32, -.36)}Q{P(0, -.86)} {P(-1.32, -.36)}z" fill="#f6f4ee"/>'
+                f'<path d="M{F(x)} {F(t - 16 * u)}L{P(1.32, -.36)}Q{P(.8, -.55)} {P(.4, -.6)}z" fill="#000" opacity=".1"/>'
                 + "".join(f'<path d="M{F(x + dx * u)} {F(t + dy * u)}l.6-1.4.6 1.4-1.5-.9h1.8z" fill="#e2b84a" transform="scale(1)"/>' for dx, dy in ((-1, -4), (1.4, -8), (-.4, -11.5))))
     if kind == "chef":
-        return (f'<rect x="{F(x - rx * .95)}" y="{F(t - 3 * u)}" width="{F(rx * 1.9)}" height="{F(3.6 * u)}" fill="#f4f4f0"/><path d="M{F(x - rx * 1.1)} '
-            f'{F(t - 2.6 * u)}q{F(-rx * .3)} {F(-6 * u)} {F(rx * .6)} {F(-6 * u)}q{F(rx * .5)} {F(-3 * u)} {F(rx)} 0q{F(rx * .9)} {F(-1 * u)} {F(rx * .6)} {F(6 * u)}z" fill="#fbfbf8"/>')
+        return (f'<path d="M{P(-1.1, -1.1)}C{P(-1.9, -1.5)} {P(-1.4, -2.3)} {P(-.7, -2.1)}C{P(-.4, -2.6)} {P(.5, -2.6)} {P(.7, -2.1)}C{P(1.5, -2.3)} {P(1.9, -1.5)} {P(1.1, -1.1)}z" fill="#fbfbf8"/>'
+                f'<path d="M{P(-.45, -1.3)}Q{P(-.6, -1.7)} {P(-.5, -2)}M{P(.35, -1.3)}Q{P(.5, -1.7)} {P(.4, -2)}" stroke="#d4d4cc" stroke-width="{F(.4 * u)}" fill="none"/>'
+                f'<path d="M{P(-1.17, -.4)}L{P(-1.12, -1.2)}Q{P(0, -1.45)} {P(1.12, -1.2)}L{P(1.17, -.4)}Q{P(0, -.82)} {P(-1.17, -.4)}z" fill="#f0f0ea"/>')
     if kind == "wreath":
         return "".join(f'<circle cx="{F(x - rx * 1.05 + k * rx * .3)}" cy="{F(t + 1 * u - math.sin(k / 7 * math.pi) * 1.6 * u)}" r="{F(1 * u)}" fill="{["#f2f2f2", "#f6c8d8", "#ffd86a", "#c8a8e8"][k % 4]}"/>' for k in range(8))
     if kind == "straw":
-        return (f'<path d="M{F(x - rx * 1.9)} {F(t + 1.4 * u)}q{F(rx * 1.9)} {F(-2.4 * u)} {F(rx * 3.8)} 0q{F(-rx * 1.9)} {F(1.6 * u)} {F(-rx * 3.8)} 0z" fill="#e2c27a"/><path d="M{F(x - rx * .9)} '
-            f'{F(t + .4 * u)}q{F(rx * .9)} {F(-ry * 1.3)} {F(rx * 1.8)} 0z" fill="#d8b468"/><path d="M{F(x - rx * .9)} {F(t - .2 * u)}h{F(rx * 1.8)}" stroke="#2a4a8a" stroke-width="{F(.9 * u)}"/>')
+        return (f'<path d="M{P(-2.1, -.5)}Q{P(0, -1.15)} {P(2.1, -.5)}Q{P(1.3, -.22)} {P(0, -.38)}Q{P(-1.3, -.22)} {P(-2.1, -.5)}z" fill="#e2c27a"/><path d="M{P(-1.9, -.46)}Q{P(-1.2, -.28)} {P(0, -.42)}Q{P(1.2, -.28)} {P(1.9, -.46)}" '
+                f'stroke="#b8924a" stroke-width="{F(.4 * u)}" fill="none"/><path d="M{P(-1.16, -.6)}C{P(-1.2, -1.35)} {P(-.8, -1.72)} {P(0, -1.72)}S{P(1.2, -1.35)} {P(1.16, -.6)}Q{P(0, -.76)} {P(-1.16, -.6)}z" fill="#d8b468"/>'
+                f'<path d="M{P(-1.16, -.74)}Q{P(0, -.92)} {P(1.16, -.74)}" stroke="#2a4a8a" stroke-width="{F(1.1 * u)}" fill="none"/>')
     if kind == "flatcap":
         return (f'<path d="M{F(x - rx * 1.1)} {F(t + 1 * u)}q{F(rx * .4)} {F(-ry * .9)} {F(rx * 1.4)} {F(-ry * .8)}q{F(rx * .9)} {F(.2 * u)} {F(rx * .9)} {F(ry * .5)}l{F(rx * .5)} {F(ry * .35)}z" fill="{nightc("#5a5048", dark)}"/>')
     if kind == "party":
-        return (f'<path d="M{F(x - rx * .7)} {F(t + .4 * u)}l{F(rx * .7)} {F(-12 * u)}l{F(rx * .7)} {F(12 * u)}z" fill="#e8437a"/><path d="M{F(x - rx * .35)} '
-            f'{F(t - 5 * u)}l{F(rx * .7)} {F(-1 * u)}M{F(x - rx * .5)} {F(t - 2 * u)}l{F(rx)} {F(-1.4 * u)}" stroke="#ffd86a" stroke-width="{F(.8 * u)}"/>')
+        # set on the crown of the head, held by an elastic under the chin
+        return (f'<path d="M{P(-.62, -1.05)}Q{P(-1.15, -.2)} {P(-.72, .55)}M{P(.62, -1.05)}Q{P(1.15, -.2)} {P(.72, .55)}" stroke="#fff" stroke-width="{F(.25 * u)}" fill="none" opacity=".6"/>'
+                f'<path d="M{P(-.68, -1.02)}L{F(x)} {F(t - 13 * u)}L{P(.68, -1.02)}Q{P(0, -1.24)} {P(-.68, -1.02)}z" fill="#e8437a"/>'
+                f'<path d="M{P(-.42, -1.45)}L{P(.36, -1.56)}M{P(-.27, -1.9)}L{P(.2, -1.98)}" stroke="#ffd86a" stroke-width="{F(.8 * u)}"/>'
+                f'<circle cx="{F(x)}" cy="{F(t - 13 * u)}" r="{F(1.1 * u)}" fill="#ffd86a"/>')
     return ""
 
 
