@@ -46,7 +46,7 @@ jobs:
       - name: Read version
         id: version
         run: |
-          VERSION="$(grep -m1 '^## ' CHANGELOG.md | awk '{print $2}')"
+          VERSION="$(awk '/^## / && $2 != "Unreleased" { print $2; exit }' CHANGELOG.md)"
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           PREVIOUS="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"

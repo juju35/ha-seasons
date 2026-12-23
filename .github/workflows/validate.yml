@@ -25,7 +25,7 @@ jobs:
 
       - name: Changelog has a top version entry
         run: |
-          VERSION="$(grep -m1 '^## ' CHANGELOG.md | awk '{print $2}')"
+          VERSION="$(awk '/^## / && $2 != "Unreleased" { print $2; exit }' CHANGELOG.md)"
           echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
             || { echo "::error file=CHANGELOG.md::top entry is not '## x.y.z - date'"; exit 1; }
           echo "Version $VERSION"
