@@ -1130,13 +1130,14 @@ def eiffel(x, base, h, c, lit, dark):
 
 
 def jets(dark):
-    """La Patrouille de France: three jets crossing the sky trailing blue, white and red smoke."""
+    """La Patrouille de France: three jets crossing the sky trailing blue, white and red smoke, from beyond
+    the left edge until their smoke has left the right one."""
     o = ""
     for k in range(3):
         y = 96 + k * 12
         jet = (f'<path d="M0 0l-14-2-4-6h-3l2 7-8 1v2l8 1-2 7h3l4-6 14-2q4-1 0-2z" fill="#3a4250"/><path d="M-2 0h-26" stroke="#5a6270" stroke-width=".8"/>'
                f'<rect x="-280" y="-3" width="270" height="6" fill="url(#smoke{k})"/>')
-        o += motion(f'<g transform="translate(300 {y})"><animateTransform attributeName="transform" type="translate" values="-100 {y + 30};900 {y - 20}" dur="9s" begin="-{2 + k * .15}s" repeatCount="indefinite"/>{jet}</g>')
+        o += motion(f'<g transform="translate(300 {y})"><animateTransform attributeName="transform" type="translate" values="-400 {y + 36};1030 {y - 24}" dur="13s" begin="-{4.5 + k * .1:.1f}s" repeatCount="indefinite"/>{jet}</g>')
     return o
 
 

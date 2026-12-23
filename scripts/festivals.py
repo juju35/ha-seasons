@@ -1652,8 +1652,8 @@ def wedding(dark):
     for gx in (tx + 16, tx + 21, tx - 18):
         o += f'<path d="M{gx} 348v-5l-2-7h4l-2 7" stroke="#e8e4dc" stroke-width=".8" fill="#f6d88a" opacity=".9"/>'
     if not dark:
-        for k, (x, y, d) in enumerate([(430, 130, 14), (470, 150, 16)]):
-            o += motion(f'<g transform="translate({x + 130} {y - 30})"><animateTransform attributeName="transform" type="translate" values="{x} {y};{x + 260} {y - 60}" dur="{d}s" begin="-{k * 4}s" repeatCount="indefinite"/>'
+        for x, y in ((430, 130), (470, 150)):  # doves crossing the whole sky
+            o += motion(f'<g transform="translate({x + 130} {y - 30})"><animateTransform attributeName="transform" type="translate" values="-400 {y + 40};760 {y - 50}" dur="40s" begin="-{F((x + 530) / 29)}s" repeatCount="indefinite"/>'
                   f'<path d="M-8 2q8-6 18-2l4-2-2 3q-6 6-20 1z" fill="#fff"/><path d="M0 0q-8-10-16-8q6 2 10 8z" fill="#f4f4f4">'
                   '<animateTransform attributeName="transform" type="scale" values="1 1;1 -.5;1 1" dur=".7s" repeatCount="indefinite"/></path></g>')
     petal = '<ellipse rx="2.4" ry="1.5" fill="#f6c8d0"/>'

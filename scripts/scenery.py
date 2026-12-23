@@ -1256,10 +1256,11 @@ def autumn(dark: bool) -> str:
     # leaves blown along the ground by gusts
     r = random.Random(93)
     for _ in range(14):
-        y, x0, dur = r.uniform(410, 470), r.uniform(X0, 200), r.uniform(7, 11)
-        hops = [(x0 + k * 130, y - (12 if k % 2 else 0) - r.uniform(0, 6)) for k in range(6)]
+        y, dur = r.uniform(410, 470), r.uniform(12, 19)
+        hops = [(X0 - 25 + k * 113, y - (12 if k % 2 else 0) - r.uniform(0, 6)) for k in range(11)]  # from edge to edge
+        rest = hops[r.randint(1, 9)]
         vals = ";".join(f"{f(a)} {f(b)}" for a, b in hops)
-        p.append(motion(f'<g transform="translate({f(hops[2][0])} {f(hops[2][1])})"><animateTransform attributeName="transform" type="translate" values="{vals}" '
+        p.append(motion(f'<g transform="translate({f(rest[0])} {f(rest[1])})"><animateTransform attributeName="transform" type="translate" values="{vals}" '
                         f'dur="{f(dur)}s" begin="-{f(r.uniform(0, dur))}s" repeatCount="indefinite"/>'
                         f'<g><animateTransform attributeName="transform" type="rotate" values="0;360" dur="{f(r.uniform(1.2, 2.2))}s" repeatCount="indefinite"/>'
                         f'{leaf(r.choice(leaves))}</g></g>'))
@@ -1268,7 +1269,7 @@ def autumn(dark: bool) -> str:
                     f'<animate attributeName="d" values="M{dx - 6} {dy}q3 -4 6 0q3 -4 6 0;M{dx - 6} {dy - 2}q3 2 6 2q3 0 6 -2;M{dx - 6} {dy}q3 -4 6 0q3 -4 6 0" '
                     f'dur="0.9s" begin="-{f(i * .2)}s" repeatCount="indefinite"/></path>'
                     for i, (dx, dy) in enumerate([(0, 0), (14, 8), (28, 16), (14, -8), (28, -16)]))
-    p.append(motion(f'<g transform="translate(430 98)"><animateTransform attributeName="transform" type="translate" values="520 110;300 80" dur="40s" repeatCount="indefinite"/>{flock}</g>'))
+    p.append(motion(f'<g transform="translate(430 98)"><animateTransform attributeName="transform" type="translate" values="760 120;-420 62" dur="90s" begin="-25s" repeatCount="indefinite"/>{flock}</g>'))
     p.append(veil(dark, .28))
     return svg("".join(p))
 

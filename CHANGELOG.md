@@ -19,6 +19,7 @@
 ### Fixes
 - Epiphany and Candlemas: the tree of the garden no longer grows through the wall.
 - Clouds stay behind the buildings in the animated themes.
+- The jets of Bastille Day, the doves of the wedding, and the migrating birds and blown leaves of Autumn cross the whole screen instead of appearing or vanishing in the middle of it.
 - Phones: the cherry tree of Spring and the maple of Autumn are in view beside the house, which they no longer hide, and a light mist behind the cards keeps section titles readable over the houses.
 
 ## 1.9.0 - 2026-12-22
