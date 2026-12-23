@@ -8,10 +8,17 @@
 - Back To School: a brick and stone school with its bell turret, and a paved playground with hopscotch, chalk drawings, marbles, a puddle and fallen leaves.
 - Summer: children build a sandcastle on the beach, and the lighthouse is larger.
 - Winter: the skiers and the sledge cross the whole screen, from one edge to the other.
+- Birthday, Epiphany, Candlemas and Thanksgiving: real rooms — papered walls over panelling, boarded floors, draped curtains, a garden seen through the window, long tablecloths; the birthday party has its guests and a two-tier cake.
+- Carnival, Music Day, Bastille Day and Day Of The Dead: detailed façades (shutters, shops, balconies, window boxes; Haussmann buildings; colonial houses) on squares paved in perspective.
+- Oktoberfest, Saint Lucy, Hanukkah, Kings Day, Pride, Wedding, Diwali, Ramadan, Holi, Saint Nicholas and Lunar New Year: redrawn houses, tents, trees and ground, people at a believable size, clouds of powder with grain.
+- Winter in dark mode: the northern lights hang in curtains of light.
+- Fireworks burst into tapering, drooping trails in every theme that has some.
 - Dark mode: the children have gone home in Summer, Winter, Back To School, May Day, Mother's Day and Father's Day; the parents stay on Mother's Day and Father's Day.
 - Fuller trees, and softly shaded clouds in every daytime sky.
 
 ### Fixes
+- Epiphany and Candlemas: the tree of the garden no longer grows through the wall.
+- Clouds stay behind the buildings in the animated themes.
 - Phones: the cherry tree of Spring and the maple of Autumn are in view beside the house, which they no longer hide, and a light mist behind the cards keeps section titles readable over the houses.
 
 ## 1.9.0 - 2026-12-22

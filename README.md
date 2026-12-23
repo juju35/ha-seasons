@@ -108,7 +108,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Birthday
 
-*Your dates* — Bunting garlands, floating balloons, a birthday cake with flickering candles, presents and confetti.
+*Your dates* — A party at home: a two-tier cake with flickering candles on the table, a parent and two children in party hats, balloons, bunting across the papered wall, a cherry tree at the window, presents, streamers and confetti.
 
 | Light | Dark |
 |---|---|
@@ -117,7 +117,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Wedding
 
-*Your anniversary dates* — A garden ceremony: a flower arch of roses and eucalyptus, the couple and the officiant, guests on ribboned chairs, a petal aisle, the cake and champagne, vineyards and a manor in the distance; doves by day, candle lanterns and fairy lights at night.
+*Your anniversary dates* — A garden ceremony: a flower arch of roses and eucalyptus, the couple and the officiant, guests on ribboned chairs, a petal aisle, the cake and champagne, a mown lawn, vineyards and a stone longhouse between cypresses in the distance; doves by day, candle lanterns and fairy lights at night.
 
 | Light | Dark |
 |---|---|
@@ -144,7 +144,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Ramadan
 
-*Optional · Ramadan to the third day of Eid al-Fitr* — A mosque with galleried minarets, a ribbed dome and a tiled portal, a crescent moon, brass lanterns with coloured glass, palms, a fountain and a table laid for iftar.
+*Optional · Ramadan to the third day of Eid al-Fitr* — A mosque with galleried minarets, a ribbed dome and a tiled portal, a crescent moon, brass lanterns with coloured glass, palms, a fountain, a table laid for iftar and the family arriving.
 
 | Light | Dark |
 |---|---|
@@ -153,7 +153,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Hanukkah
 
-*Optional · the eight nights* — A brick house whose window shows the lit hanukkiah, a snowy street with lamps and pines, a snowman, a sled, spinning dreidels and gelt in the falling snow.
+*Optional · the eight nights* — A brick house under its snowy roof, the lit hanukkiah in its window, a street with lamps and pines, a snowman, children spinning a dreidel on a sledge, gelt in the falling snow.
 
 | Light | Dark |
 |---|---|
@@ -162,7 +162,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Kings Day
 
-*Optional · 27 April (26 when the 27th is a Sunday)* — Amsterdam canal houses with step, bell and neck gables, orange bunting and Dutch flags, bikes and a flea market on the quay, and an orange party boat on the canal.
+*Optional · 27 April (26 when the 27th is a Sunday)* — Amsterdam canal houses with step, bell and neck gables, orange bunting and Dutch flags, bikes, trees and a flea market on the quay, an orange party boat on the canal, planters of orange tulips.
 
 | Light | Dark |
 |---|---|
@@ -189,7 +189,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Saint Lucy
 
-*Optional · 13 December* — A procession in white gowns at dawn: Lucia with her crown of candles and red sash carrying saffron buns, her attendants with candles, a star boy, red Swedish cottages with candle arches in the windows, falling snow.
+*Optional · 13 December* — A procession in white gowns at dawn: Lucia with her crown of candles and red sash carrying saffron buns, her attendants with candles, a star boy, red Swedish cottages under the snow with candle arches in the windows, a white church, snow lanterns, falling snow.
 
 | Light | Dark |
 |---|---|
@@ -216,7 +216,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Carnival
 
-*Optional · Mardi Gras* — A parade in an old town with shuttered pastel houses: the carnival king's giant head on a flowered float, children in costume and masks, bunting, streamers and falling confetti.
+*Optional · Mardi Gras* — A parade in an old town with shuttered pastel houses, shops and window boxes: the carnival king's giant head on a draped, flowered float, children in costume and masks, bunting, streamers and falling confetti.
 
 | Light | Dark |
 |---|---|
@@ -279,7 +279,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Oktoberfest
 
-*Optional · the Munich dates* — A festival tent with its blue and white striped roof, a Ferris wheel, Bavarian flags; a waitress in a dirndl carrying steins, a man in lederhosen raising his, a pretzel on the bench.
+*Optional · the Munich dates* — A festival tent with its blue and white striped roof, a Ferris wheel, Bavarian flags, drinkers at long tables; a waitress in a dirndl carrying steins, a man in lederhosen raising his, a pretzel on the bench.
 
 | Light | Dark |
 |---|---|
@@ -297,7 +297,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Day Of The Dead
 
-*Optional · 1 – 2 November* — An ofrenda in a colourful courtyard: tiers draped with cloth, an arch of marigolds, candles, sugar skulls, pan de muerto and photographs; papel picado overhead, monarch butterflies.
+*Optional · 1 – 2 November* — An ofrenda before colourful colonial houses: tiers draped with cloth, an arch of marigolds, candles, sugar skulls, pan de muerto and photographs; papel picado overhead, monarch butterflies.
 
 | Light | Dark |
 |---|---|
