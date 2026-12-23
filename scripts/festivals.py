@@ -505,6 +505,7 @@ def lunar(dark):
     o += plum(dark)
     petal = '<ellipse rx="2.2" ry="1.4" fill="#f4a7bd"/>'
     o += "".join(falling(petal, r.uniform(-40, 700), r.uniform(-90, -30), r.uniform(12, 18), r.uniform(0, 16)) for _ in range(18))
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -760,6 +761,7 @@ def diwali(dark):
         o += diya(x, y, 1.15, True, k)
     for i, (x, y) in enumerate([(476, 74), (536, 96), (706, 64)]):
         o += kandil(x, y, .95, i, dark)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -981,6 +983,7 @@ def ramadan(dark):
     o += bunting(-360, 316, 474, 300, 26, 30, ["#2a8a6a", "#d9a233", "#3a5aa8", "#c84a3a"], "#6b5a3a", 10, shape="pennant")
     for i, (x, y, s) in enumerate([(468, 92, 1.25), (516, 154, .9), (664, 142, 1.0), (706, 70, .82), (420, 42, .72)]):
         o += fanous(x, y, s, i, dark, i)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1160,6 +1163,7 @@ def hanukkah(dark):
     o += "".join(falling(flake, r.uniform(-50, 720), r.uniform(-40, 40), r.uniform(10, 18), r.uniform(0, 16), False) for _ in range(46))
     defs += ('<linearGradient id="facade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/>'
              '<stop offset=".12" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>')
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1349,6 +1353,7 @@ def kingsday(dark):
             o += f'<path d="{"".join(f"M{F(x - 4)} {F(y)}q-1-8 1-10l3 3 3-3q2 2 1 10q-4 3-8 0z" for i, (x, y) in enumerate(stems) if i % 2 == shade)}" fill="{tone if not dark else blend(tone, "#100818", .35)}"/>'
     for px in (-110, 160, 420, 560):
         o += f'<path d="M{px - 5} 478v-16q-3-1-3-4t8-3 8 3-3 4v16z" fill="#23242c"/><path d="M{px - 3} 476v-13" stroke="#fff" stroke-width="1.4" opacity=".25"/>'
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1480,6 +1485,7 @@ def pride(dark):
                     dress=(k % 5 == 2), hair_style=["short", "long", "bun", "cap", "short", "long"][k % 6], accent=RAINBOW[(k + 3) % 6], hold=hold)
     conf = [f'<rect width="3" height="6" fill="{c}"/>' for c in RAINBOW]
     o += "".join(falling(conf[k % 6], r.uniform(-40, 720), r.uniform(-60, 60), r.uniform(9, 15), r.uniform(0, 14)) for k in range(36))
+    o += SC.veil(dark)
     return svg(o, defs)
 
 

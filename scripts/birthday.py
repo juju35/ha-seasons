@@ -111,6 +111,7 @@ def birthday(dark: bool) -> str:
     for i in range(7):  # paper streamers on the floor
         x, y = r.uniform(-300, 320), r.uniform(420, 472)
         p.append(f'<path d="M{f(x)} {f(y)}' + "q3-9 9-6t5 6-5-1 4-7 9 3" * 3 + f'" stroke="{cols[i % 6]}" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    p.append(SC.veil(dark, .3))
     return SC.svg("".join(p), defs)
 
 

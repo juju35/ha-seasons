@@ -970,6 +970,7 @@ def carnival(dark):
     for k in range(8):
         o += FE.back_person(470 + k * 34, 480, 40 + (k * 7) % 8, nightc(tops[k % 6], dark), nightc(HAIRS[k % 7], dark), SKINS[k % 6], hat=cols[k % 6] if k % 3 == 0 else None)
     o += confetti(60, 34, cols)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1027,6 +1028,7 @@ def music_day(dark):
         o += FE.back_person(x, 480, 34 + (k * 7) % 8, nightc(tops[k % 7], dark), nightc(HAIRS[k % 7], dark), SKINS[k % 6])
     for k in range(6):
         o += music_note(500 + k * 36, 250 - (k % 2) * 20, "#2a2a30" if not dark else "#fff0c0", 4 + k % 3, k * 1.1)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1181,6 +1183,7 @@ def bastille_day(dark):
     o += figure(440, 466, 198, "#2a3a6a", "#c8c0b0", SKINS[0], HAIRS[3], pose=("wave", (-8, -50)), hair_style="long", dress=-20, dark=dark,
                 hold=lambda hr, hl, u: flagk(hr, hl, u))
     o += figure(380, 470, 126, "#f2f0ea", "#2a3a6a", SKINS[0], HAIRS[3], kind="child", pose=("up", "down"), hat="beret", hair_style="short", dark=dark, hold=flagk)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1269,6 +1272,7 @@ def oktoberfest(dark):
     o += figure(400, 470, 204, "#e8e2d4", "#5a3a22", SKINS[1], HAIRS[2], pose=("raise", "hip"), hat="tyrolean", beard="#5a3a22", hair_style="short", dark=dark,
                 hold=lambda hr, hl, u: stein(hr[0], hr[1] + 3 * u, 1.3 * u))
     o += f'<path d="M393 {470 - 80 * 2.04:.0f}v{34 * 2.04:.0f}M407 {470 - 80 * 2.04:.0f}v{34 * 2.04:.0f}" stroke="#5a3a22" stroke-width="3"/>'
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1377,6 +1381,7 @@ def saint_lucy(dark):
     o += straw_goat(250, 470, 1.4)
     r = random.Random(14)
     o += "".join(falling('<circle r="1.5" fill="#fff"/>', r.uniform(-50, 720), r.uniform(-40, 40), r.uniform(10, 18), r.uniform(0, 16), False) for _ in range(44))
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1499,6 +1504,7 @@ def holi(dark):
     o += splash(360, 420, 1.2, cols, 9)
     for k, (gx, gy) in enumerate(((600, 250), (520, 230), (690, 270), (450, 280), (640, 190))):
         o += gulal_puff(gx, gy, cols[k % 6], 3.2 + k % 3 * .6, k * .9, 30 + k % 2 * 10)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1584,6 +1590,7 @@ def day_of_the_dead(dark):
                 hold=lambda hr, hl, u: candle((hr[0] + hl[0]) / 2, hr[1] + 1 * u, 8 * u, "#fbf2e0", 3))
     for k in range(3):
         o += butterfly(420 + k * 90, 200 + k * 24, "#f07a1a", 10 + k * 2, k * 2.5, 80)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
