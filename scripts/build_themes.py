@@ -21,6 +21,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import birthday  # noqa: E402
 import christmas  # noqa: E402
 import festivals  # noqa: E402
 import holidays  # noqa: E402
@@ -115,7 +116,7 @@ THEMES = {
         "dark": surfaces(["#05071a", "#110f30", "#241c48"], "#f5c94e", "#f4f2fb", "#ada8c8", None, "rgba(20, 16, 44, 0.92)"),
     },
     "Seasons Birthday": {
-        "scene": scenery.SCENES["birthday"],
+        "scene": birthday.birthday,
         "light": surfaces(["#fde3ec", "#fdf0e4", "#fbe9d8"], "#c0306a", "#2a1c24", "#64505a", "#fbf3f5", border="#f0dfe4"),
         "dark": surfaces(["#140f2a", "#1f1838", "#2a2042"], "#ff8fb4", "#f6f0fa", "#b8aec8", None, "rgba(28, 22, 48, 0.92)"),
     },

@@ -133,10 +133,12 @@ def _inline(place: str, uri: str) -> str:
             offset, k = tokens[k + 1], k + 1
         style.append("left:50%;transform:translateX(-50%)" if side == "center" else f"{side}:{offset}")
         k += 1
-    # a stylesheet inside an inline SVG applies to the whole page: scope each layer's classes to its
-    # own SVG, or the motion layer would paint its shapes with the still layer's rules
+    # a stylesheet inside an inline SVG applies to the whole page: give each layer class names of its
+    # own, or the motion layer would paint its shapes with the still layer's rules. (Scoping the rules
+    # by an ancestor id would leave everything drawn by <use> black.)
     scope = f"l{next(_LAYER_IDS)}"
-    svg = re.sub(r"<style>(.*?)</style>", lambda m: "<style>" + re.sub(r"(^|})\.", rf"\1#{scope} .", m.group(1)) + "</style>", svg, flags=re.S)
+    svg = re.sub(r"<style>(.*?)</style>", lambda m: "<style>" + re.sub(r"(^|[}{])\.", rf"\1.{scope}", m.group(1)) + "</style>", svg, flags=re.S)
+    svg = re.sub(r"(class=(['\"]))(.*?)\2", lambda m: m[1] + " ".join(scope + c for c in m[3].split()) + m[2], svg)
     return svg.replace("<svg ", f'<svg id="{scope}" class="layer" style="position:fixed;{";".join(style)}" ', 1)
 
 

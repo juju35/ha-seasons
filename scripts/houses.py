@@ -587,4 +587,4 @@ def drawing(name: str, dark: bool) -> str:
 
 def art(name: str, x: float, y: float, s: float, dark: bool) -> str:
     """A drawing placed in a scene, its foot (or its origin) at (x, y)."""
-    return f'<g transform="translate({n(x)} {n(y)}) scale({s})">{drawing(name, dark)}</g>'
+    return f'<g transform="translate({n(x)} {n(y)}) scale({s})"><!--art:{name}-->{drawing(name, dark)}<!--/art--></g>'
