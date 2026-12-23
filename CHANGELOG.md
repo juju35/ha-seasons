@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.10.0 - 2026-12-23
+
+### Features
+- Detailed houses: a wooden chalet for Winter, a longhouse on the headland for Summer, a stone farmhouse for Spring, a farm with its barn, silo and tractor for Autumn, a blue house for Mother's Day and a holiday home on the far bank for Father's Day.
+- New Year: the city skyline gives way to a mountain lake — a family toasting under a string of lights, a brazier, a stone bridge, a rowing boat and fireworks over the peaks.
+- Back To School: a brick and stone school with its bell turret, and a paved playground with hopscotch, chalk drawings, marbles, a puddle and fallen leaves.
+- Summer: children build a sandcastle on the beach, and the lighthouse is larger.
+- Winter: the skiers and the sledge cross the whole screen, from one edge to the other.
+- Birthday, Epiphany, Candlemas and Thanksgiving: real rooms — papered walls over panelling, boarded floors, draped curtains, a garden seen through the window, long tablecloths; the birthday party has its guests and a two-tier cake.
+- Carnival, Music Day, Bastille Day and Day Of The Dead: detailed façades (shutters, shops, balconies, window boxes; Haussmann buildings; colonial houses) on squares paved in perspective.
+- Oktoberfest, Saint Lucy, Hanukkah, Kings Day, Pride, Wedding, Diwali, Ramadan, Holi, Saint Nicholas and Lunar New Year: redrawn houses, tents, trees and ground, people at a believable size, clouds of powder with grain.
+- Lunar New Year: the dragon is redrawn — a horned head with a jade mane, whiskers and a snapping jaw, scales, a crest along the back, a body that tapers to its tail — and chases a flaming pearl; its head shows on phones. Around it, a street of shop houses with upturned roofs, lattice windows and signs, karst mountains in the mist, lanterns strung between masts, a dumpling stall, a string of firecrackers going off, and fireworks and sky lanterns at night.
+- Winter in dark mode: the northern lights hang in curtains of light.
+- Fireworks burst into tapering, drooping trails in every theme that has some.
+- Dark mode: the children have gone home in Summer, Winter, Back To School, May Day, Mother's Day and Father's Day; the parents stay on Mother's Day and Father's Day.
+- Fuller trees, and softly shaded clouds in every daytime sky.
+
+### Fixes
+- Epiphany and Candlemas: the tree of the garden no longer grows through the wall.
+- Clouds stay behind the buildings in the animated themes.
+- The jets of Bastille Day, the doves of the wedding, and the migrating birds and blown leaves of Autumn cross the whole screen instead of appearing or vanishing in the middle of it.
+- Phones: the cherry tree of Spring and the maple of Autumn are in view beside the house, which they no longer hide, and a light mist behind the cards keeps section titles readable over the houses.
+
 ## 1.9.0 - 2026-12-22
 
 ### Features

@@ -26,7 +26,11 @@ npx --yes jscpd@5.4.2 .
 `themes/seasons.yaml` is **generated** by `scripts/build_themes.py` (palettes, SVG scenery
 embedded as data URIs): never edit the YAML by hand. Change the scripts, run
 `python scripts/build_themes.py`, and commit both. The scenery lives in `scripts/scenery.py`
-(seasons, Valentine's Day, St Patrick's Day, Easter, Halloween, New Year, birthdays), `scripts/festivals.py`
+(seasons, Valentine's Day, St Patrick's Day, Easter, Halloween), `scripts/birthday.py`, `scripts/interiors.py`
+(the rooms of the indoor scenes: walls, floor, window, curtains, table), `scripts/street.py` (façades drawn once and repeated by
+`terrace()`, `paving()` in perspective), `scripts/fireworks.py`, `scripts/dragon.py` and `scripts/lunar_street.py` (Lunar New Year), `scripts/houses.py`
+(the houses and large trees, placed with `art(name, x, y, scale, dark)`, which also recolors them for the night), `scripts/new_year.py`,
+`scripts/beach.py` (the sandcastle of Summer), `scripts/school.py` (Back To School), `scripts/festivals.py`
 (Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`
 (the calendar holidays, Saint Nicholas to Holi, with `figure()` for people in adult or child proportions) and `scripts/christmas.py` (the Starry Night drawings of
 ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand). The
@@ -42,17 +46,22 @@ How a scene is built (`scenery.py`):
   the browser only redraws the small moving layer. Wrap every moving part with `motion()`; it must
   be self-contained (its own `transform`, no parent group) and have a resting position of its own,
   since `all` strips the SMIL animations. A moving part is drawn over the whole landscape: keep it
-  where nothing should cover it (sky, foreground) — e.g. only the front row of windows twinkles.
+  where nothing should cover it (sky, foreground) — e.g. only the front row of windows twinkles, and a cloud behind a
+  building stays still (`cloud(…, drift=0)`).
   Never animate a large group (a tree crown): it forces a full redraw at every frame.
 - **Width.** Scenes span `X0 = -360` to 720: full-width shapes start at `X0` (`ridge()`, `grass()`,
   `stars()` already do), so wide screens show more landscape instead of cropping the top.
+- **Evening.** In dark mode the children have gone home; the parents of Mother's and Father's Day and everyone at New Year stay.
+- **Crossing.** Whoever travels across a scene (`crossing()`) starts and ends beyond both edges: nobody appears or vanishes on screen.
+- **Phones.** A 390 px wide phone shows about x = 486 to 720: keep the main subject there. `veil()` lays a mist behind the
+  cards in portrait only, so section titles stay readable.
 - **Readability.** Register the large colors a card may sit on with `big()`: the build checks every
   status color, text and accent over them. Christmas uses the colors of `christmas.STARRY_NIGHT`.
 
 Keep the theme file small: it is sent to every browser. Prefer one path per color (leaves, grass,
 distant trees, windows) and whole-unit coordinates for dense geometry.
 `svg()` compacts every scene losslessly (`compact()`, `dots()`, `classes()`: repeated paints become CSS
-classes): keep paint in presentation attributes (`fill`, `stroke`…), not in `style`, so it can be shared.
+classes) and writes a drawing of `houses.py` placed several times only once (`reuse()`): keep paint in presentation attributes (`fill`, `stroke`…), not in `style`, so it can be shared.
 
 ## Blueprint
 `blueprints/automation/juju35/ha-seasons.yaml` picks the theme of the day (`Seasons <Period>`, plus

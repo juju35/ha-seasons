@@ -18,7 +18,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Spring
 
-*20 March – 20 June* — A cherry tree in full bloom with falling petals, rolling green hills, a meadow of tulips and butterflies (fireflies under the moon in dark mode).
+*20 March – 20 June* — A cherry tree in full bloom with falling petals beside a stone farmhouse with lavender, rolling green hills, a meadow of tulips and butterflies (fireflies under the moon in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -27,7 +27,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Summer
 
-*21 June – 22 September* — A beach with a striped parasol and a palm tree, a sailboat rocking on a glittering sea, a headland with a lighthouse (sweeping the night sea in dark mode).
+*21 June – 22 September* — Children building a sandcastle on the beach, a striped parasol, a sailboat rocking on a glittering sea, a lighthouse and a longhouse on the headland (in dark mode the children have gone home and the lighthouse sweeps the sea).
 
 | Light | Dark |
 |---|---|
@@ -36,7 +36,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Autumn
 
-*23 September – 20 December* — A russet tree shedding its leaves, more leaves blowing along the ground, a forest edge in autumn colors, pumpkins and migrating birds (a harvest moon and a lit jack-o'-lantern in dark mode).
+*23 September – 20 December* — A russet maple shedding its leaves in front of a farm with its barn, silo and tractor, more leaves blowing along the ground, a forest edge in autumn colors, pumpkins and migrating birds (a harvest moon and a lit jack-o'-lantern in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -45,7 +45,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Winter
 
-*21 December – 19 March* — Snowy mountains, spruce forests, a chalet with a lit window and a smoking chimney, a snowman, falling snow (a northern-lights sky in dark mode).
+*21 December – 19 March* — Snowy mountains, spruce forests, a wooden chalet with a smoking chimney, a snowman, skiers and a sledge crossing the snow from one side of the screen to the other, falling snow (empty slopes under the northern lights in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -99,7 +99,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons New Year
 
-*31 December – 1 January* — Fireworks bursting over a city skyline, lit windows reflected in the river, falling confetti.
+*31 December – 1 January* — Fireworks over a mountain lake and its stone bridge: a family toasts by a brazier under a string of lights, a rowing boat, rockets in the snow, falling confetti.
 
 | Light | Dark |
 |---|---|
@@ -108,7 +108,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Birthday
 
-*Your dates* — Bunting garlands, floating balloons, a birthday cake with flickering candles, presents and confetti.
+*Your dates* — A party at home: a two-tier cake with flickering candles on the table, a parent and two children in party hats, balloons, bunting across the papered wall, a cherry tree at the window, presents, streamers and confetti.
 
 | Light | Dark |
 |---|---|
@@ -117,7 +117,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Wedding
 
-*Your anniversary dates* — A garden ceremony: a flower arch of roses and eucalyptus, the couple and the officiant, guests on ribboned chairs, a petal aisle, the cake and champagne, vineyards and a manor in the distance; doves by day, candle lanterns and fairy lights at night.
+*Your anniversary dates* — A garden ceremony: a flower arch of roses and eucalyptus, the couple and the officiant, guests on ribboned chairs, a petal aisle, the cake and champagne, a mown lawn, vineyards and a stone longhouse between cypresses in the distance; doves by day, candle lanterns and fairy lights at night.
 
 | Light | Dark |
 |---|---|
@@ -126,7 +126,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Lunar New Year
 
-*Optional · New Year's Eve to the third day* — A three-tiered pagoda with gilded brackets, wind bells, guardian lions and red couplets, misty mountains, red lanterns over the street, a plum branch in bloom, and a dragon dance rippling over the paving behind its pearl.
+*Optional · New Year's Eve to the third day* — A dragon dance through the old town: a scaled dragon with golden horns and a jade mane, carried on poles behind its flaming pearl, past a three-tiered pagoda and shop houses with upturned roofs; red lanterns between the masts, a dumpling stall, firecrackers, a plum branch in bloom, karst mountains in the mist (fireworks and sky lanterns at night).
 
 | Light | Dark |
 |---|---|
@@ -144,7 +144,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Ramadan
 
-*Optional · Ramadan to the third day of Eid al-Fitr* — A mosque with galleried minarets, a ribbed dome and a tiled portal, a crescent moon, brass lanterns with coloured glass, palms, a fountain and a table laid for iftar.
+*Optional · Ramadan to the third day of Eid al-Fitr* — A mosque with galleried minarets, a ribbed dome and a tiled portal, a crescent moon, brass lanterns with coloured glass, palms, a fountain, a table laid for iftar and the family arriving.
 
 | Light | Dark |
 |---|---|
@@ -153,7 +153,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Hanukkah
 
-*Optional · the eight nights* — A brick house whose window shows the lit hanukkiah, a snowy street with lamps and pines, a snowman, a sled, spinning dreidels and gelt in the falling snow.
+*Optional · the eight nights* — A brick house under its snowy roof, the lit hanukkiah in its window, a street with lamps and pines, a snowman, children spinning a dreidel on a sledge, gelt in the falling snow.
 
 | Light | Dark |
 |---|---|
@@ -162,7 +162,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Kings Day
 
-*Optional · 27 April (26 when the 27th is a Sunday)* — Amsterdam canal houses with step, bell and neck gables, orange bunting and Dutch flags, bikes and a flea market on the quay, and an orange party boat on the canal.
+*Optional · 27 April (26 when the 27th is a Sunday)* — Amsterdam canal houses with step, bell and neck gables, orange bunting and Dutch flags, bikes, trees and a flea market on the quay, an orange party boat on the canal, planters of orange tulips.
 
 | Light | Dark |
 |---|---|
@@ -189,7 +189,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Saint Lucy
 
-*Optional · 13 December* — A procession in white gowns at dawn: Lucia with her crown of candles and red sash carrying saffron buns, her attendants with candles, a star boy, red Swedish cottages with candle arches in the windows, falling snow.
+*Optional · 13 December* — A procession in white gowns at dawn: Lucia with her crown of candles and red sash carrying saffron buns, her attendants with candles, a star boy, red Swedish cottages under the snow with candle arches in the windows, a white church, snow lanterns, falling snow.
 
 | Light | Dark |
 |---|---|
@@ -216,7 +216,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Carnival
 
-*Optional · Mardi Gras* — A parade in an old town with shuttered pastel houses: the carnival king's giant head on a flowered float, children in costume and masks, bunting, streamers and falling confetti.
+*Optional · Mardi Gras* — A parade in an old town with shuttered pastel houses, shops and window boxes: the carnival king's giant head on a draped, flowered float, children in costume and masks, bunting, streamers and falling confetti.
 
 | Light | Dark |
 |---|---|
@@ -225,7 +225,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons May Day
 
-*Optional · 1 May* — Lily of the valley everywhere: clumps in the meadow, pots on a little stall, a girl in a flower crown offering a bunch; a tree in fresh leaf, blossoming groves and butterflies.
+*Optional · 1 May* — Lily of the valley everywhere: clumps in the meadow, pots on a little stall, a girl in a flower crown offering a bunch; a large tree in fresh leaf, blossoming groves and butterflies (an empty meadow in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -234,7 +234,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Mothers Day
 
-*Optional · your country's Mother's Day* — A garden with rose bushes and a picket fence: a child gives a bouquet and a heart card to their mother, a garland of hearts between the tree and the house.
+*Optional · your country's Mother's Day* — A garden with rose bushes and a picket fence in front of a blue house: a child gives a bouquet and a heart card to their mother, a garland of hearts in the tree (in dark mode the mother holds the bouquet).
 
 | Light | Dark |
 |---|---|
@@ -243,7 +243,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Fathers Day
 
-*Optional · your country's Father's Day* — A lake at golden hour: father and child fishing from a wooden jetty, a fish jumping, reeds, a rowing boat and the forest mirrored in the water (moonlight and a lantern at night).
+*Optional · your country's Father's Day* — A lake at golden hour: father and child fishing from a wooden jetty, a fish jumping, reeds, a rowing boat, a holiday home on the far bank (in dark mode the father fishes on by lantern light).
 
 | Light | Dark |
 |---|---|
@@ -270,7 +270,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Back To School
 
-*Optional · your first day of school* — A school with its clock and flag, plane trees, hopscotch on the playground; a parent walks a child in, pupils with their satchels.
+*Optional · your first day of school* — A brick and stone school with its bell turret and clock, a paved playground with hopscotch, chalk drawings, marbles and fallen leaves; a parent walks a child in, pupils with their satchels (an empty playground in dark mode).
 
 | Light | Dark |
 |---|---|
@@ -279,7 +279,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Oktoberfest
 
-*Optional · the Munich dates* — A festival tent with its blue and white striped roof, a Ferris wheel, Bavarian flags; a waitress in a dirndl carrying steins, a man in lederhosen raising his, a pretzel on the bench.
+*Optional · the Munich dates* — A festival tent with its blue and white striped roof, a Ferris wheel, Bavarian flags, drinkers at long tables; a waitress in a dirndl carrying steins, a man in lederhosen raising his, a pretzel on the bench.
 
 | Light | Dark |
 |---|---|
@@ -297,7 +297,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Day Of The Dead
 
-*Optional · 1 – 2 November* — An ofrenda in a colourful courtyard: tiers draped with cloth, an arch of marigolds, candles, sugar skulls, pan de muerto and photographs; papel picado overhead, monarch butterflies.
+*Optional · 1 – 2 November* — An ofrenda before colourful colonial houses: tiers draped with cloth, an arch of marigolds, candles, sugar skulls, pan de muerto and photographs; papel picado overhead, monarch butterflies.
 
 | Light | Dark |
 |---|---|

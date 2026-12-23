@@ -14,8 +14,14 @@ import math
 import random
 
 import festivals as FE
+import interiors as IN
 import people as PE
 import scenery as SC
+import school
+import street as ST
+from birthday import frame
+from fireworks import burst
+from houses import art
 
 lin, cloud, stars, conifer, blend = SC.lin, SC.cloud, SC.stars, SC.conifer, SC._blend
 svg, motion, big = SC.svg, SC.motion, SC.big
@@ -318,21 +324,9 @@ def nicholas(x, foot, dark):
     return o
 
 
-def nicholas_firework(i, x, y, rr, n, c, dl, dark):
-    """A burst of dotted trails that open, droop under gravity and fade; no round flash."""
-    trails, tips = [], []
-    for j in range(n):
-        a = j * 2 * math.pi / n + i * .4
-        ex, ey = math.cos(a) * rr, math.sin(a) * rr
-        trails.append(f"M{F(ex * .12)} {F(ey * .12)}Q{F(ex * .7)} {F(ey * .7 - rr * .04)} {F(ex)} {F(ey + rr * .3)}")
-        tips.append(f"M{F(ex)} {F(ey + rr * .3)}h.1")
-    burst = (f'<path d="{"".join(trails)}" stroke="{c}" stroke-width="1.5" stroke-linecap="round" stroke-dasharray=".1 3" fill="none"/>'
-             f'<path d="{"".join(trails)}" stroke="{c}" stroke-width=".5" fill="none" opacity=".45"/>'
-             f'<path d="{"".join(tips)}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>')
-    return motion(f'<g transform="translate({x} {y})"><path d="M0 {300 - y}V0" stroke="{c}" stroke-width="1.4" stroke-dasharray="1 5" opacity="0">'
-                  f'<animate attributeName="opacity" values="0;.8;0;0" keyTimes="0;.15;.25;1" dur="3.6s" begin="-{dl}s" repeatCount="indefinite"/></path>'
-                  f'<g opacity="{0 if SC.LAYER == "motion" else 1}"><animateTransform attributeName="transform" type="scale" values=".1;.1;1;1.08" keyTimes="0;.25;.5;1" dur="3.6s" '
-                  f'begin="-{dl}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.25;.4;1" dur="3.6s" begin="-{dl}s" repeatCount="indefinite"/>{burst}</g></g>')
+def shell(i, x, y, rr, n, c, dl):
+    """A firework shell, drawn as those of New Year."""
+    return burst(random.Random(i * 7 + 3), i, x, y, rr, n, ("peony", "chrys", "palm", "willow")[i % 4], c, blend(c, "#ffffff", .5), dl, 0 if SC.LAYER == "motion" else 1)
 
 
 def saint_nicholas(dark):
@@ -367,9 +361,9 @@ def saint_nicholas(dark):
         o += stars(90, 61, "#fff", 210)
         o += '<path d="M600 86a18 18 0 1 0 16 26a14 14 0 1 1-16-26z" fill="#f4f0dc" opacity=".95"/><path d="M604 96a2 2 0 1 0 1 0" fill="#000" opacity=".06"/>'
         for i, (fx, fy, rr, n, c, dl) in enumerate(((470, 120, 40, 24, "#ffd86a", 0), (690, 150, 28, 20, "#ffffff", 1.2), (250, 130, 34, 20, "#ff8a5a", 2.2), (660, 96, 24, 18, "#8ac0ff", 1.8))):
-            o += nicholas_firework(i, fx, fy, rr, n, c, dl, dark)
+            o += shell(i, fx, fy, rr, n, c, dl)
     else:
-        o += cloud(200, 90, .9, "#ffffff", .9, 20, 90) + cloud(520, 64, .7, "#ffffff", .85, -14, 80)
+        o += cloud(200, 90, .9, "#ffffff", .9, 20, 90) + cloud(520, 64, .7, "#ffffff", .85, 0, 80)
     o += ridge(232, 14, 8, 63, "#aebdd4" if not dark else "#18224a", op=.9)
     o += ridge(250, 8, 10, 65, "#c6d2e2" if not dark else "#1c2850", op=.9)
     o += haze(240, 280, "#e4ebf3" if not dark else "#18224a", .55)
@@ -400,11 +394,11 @@ def saint_nicholas(dark):
     o += "".join(f'<path d="M{F(x)} {F(y)}h.1" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>'
                  for x, y in [(random.Random(k).uniform(-340, 700), random.Random(k + 99).uniform(350, 478)) for k in range(60)])
     # children, the donkey, Père Fouettard a step behind, then Saint Nicholas
-    o += kid(334, 466, 60, "#2f6a9a", "#26324a", "#c83a3a", SKINS[3], HAIRS[0], "up",
+    o += kid(312, 466, 92, "#2f6a9a", "#26324a", "#c83a3a", SKINS[3], HAIRS[0], "up",
              lambda hx, hy, s: gingerbread_heart(hx + 1, hy - 9 * s, 1.15 * s), dark)
-    o += kid(378, 470, 74, "#5a8a3a", "#3a3a4a", "#d8607a", SKINS[0], HAIRS[4], "up",
+    o += kid(362, 471, 102, "#5a8a3a", "#3a3a4a", "#d8607a", SKINS[0], HAIRS[4], "up",
              lambda hx, hy, s: paper_lantern(hx, hy, s, dark, 0), dark, girl=True)
-    o += kid(418, 466, 66, "#d0702a", "#2a2a3a", "#2f5fc8", SKINS[1], HAIRS[2], "out",
+    o += kid(410, 466, 96, "#d0702a", "#2a2a3a", "#2f5fc8", SKINS[1], HAIRS[2], "out",
              lambda hx, hy, s: f'<path d="M{F(hx)} {F(hy)}l{F(11 * s)} {F(-6 * s)}" stroke="#e8701a" stroke-width="{F(3.2 * s)}" '
                  f'stroke-linecap="round"/><path d="M{F(hx + 2 * s)} {F(hy - 1.6 * s)}l{F(2 * s)} {F(1.6 * s)}M{F(hx + 6 * s)} {F(hy - 3.6 * s)}l{F(1.4 * s)} '
                  f'{F(1.4 * s)}" stroke="#b04a0a" stroke-width="{F(.5 * s)}"/><path d="M{F(hx)} {F(hy)}l{F(-3 * s)} {F(-4 * s)}M{F(hx)} '
@@ -420,47 +414,6 @@ def saint_nicholas(dark):
 
 
 # --------------------------------------------------------------------------------------- common
-def room(dark, wall, wall2, floor, floor2, wx=-10, wy=110, ww=160, wh=170, outside=None, stripes=True):
-    """An interior: papered wall, a window on the outside (`outside(wx, wy, ww, wh)` draws the
-    view), curtains, wooden floor with boards and a skirting board."""
-    o = f'<rect x="-360" y="0" width="1080" height="400" fill="{big(wall)}"/>'
-    if stripes:
-        o += f'<path d="{"".join(f"M{x} 0v400" for x in range(-360, 720, 20))}" stroke="{wall2}" stroke-width="6"/>'
-    o += '<rect x="-360" y="0" width="1080" height="400" fill="url(#roomlight)"/>'
-    o += f'<rect x="-360" y="380" width="1080" height="100" fill="{big(floor)}"/>'
-    o += "".join(f'<path d="M-360 {380 + k * 14 + k * k}H720" stroke="{floor2}" stroke-width="1.2"/>' for k in range(7))
-    o += "".join(f'<path d="M{-360 + k * 60 + (k % 3) * 17} {380 + (k % 7) * 14}v14" stroke="{floor2}" stroke-width="1"/>' for k in range(18))
-    o += f'<rect x="-360" y="372" width="1080" height="10" fill="{blend(wall, "#ffffff", .5) if not dark else blend(wall, "#ffffff", .2)}"/><path d="M-360 382H720" stroke="#000" stroke-width="1.4" opacity=".15"/>'
-    o += f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" fill="url(#outside)"/>'
-    if outside:
-        o += outside(wx, wy, ww, wh)
-    fr = "#fbfaf6" if not dark else "#b8b4c4"
-    o += (f'<path d="M{wx} {wy}h{ww}v{wh}h{-ww}zM{wx + ww / 2} {wy}v{wh}M{wx} {wy + wh * .42}h{ww}" stroke="{fr}" stroke-width="6" fill="none"/><path d="M{wx + 8} {wy + wh - 8}L{wx + 60} {wy + 10}h16L{wx + 24} {wy + wh - 8}z" '
-          f'fill="#fff" opacity="{.12 if not dark else .05}"/><rect x="{wx - 12}" y="{wy + wh}" width="{ww + 24}" height="9" fill="{fr}"/><path d="M{wx - 12} {wy + wh + 9}h{ww + 24}" stroke="#000" stroke-width="2" opacity=".12"/>')
-    return o
-
-
-def curtains(wx, wy, ww, wh, c, dark):
-    c = nightc(c, dark)
-    o = f'<path d="M{wx - 40} {wy - 16}h{ww + 80}" stroke="#6a4a30" stroke-width="3.4"/>'
-    for side in (-1, 1):
-        cx0 = wx - 24 if side < 0 else wx + ww + 24
-        o += (f'<path d="M{cx0 - 20} {wy - 14}h40c-6 70 -2 150 {side * -12} {wh + 30}l-28 6c-4 -80 -12 -150 -12 -{wh + 36}z" fill="{c}"/>'
-              + "".join(f'<path d="M{cx0 - 12 + k * 8} {wy - 12}c-2 70 {k} 150 {-4 + k} {wh + 30}" stroke="{blend(c, "#000000", .3) if k % 2 else blend(c, "#ffffff", .2)}" stroke-width="2" opacity=".5" fill="none"/>' for k in range(4)))
-    return o
-
-
-def table(x0, x1, y, cloth, dark, leg="#6a4428"):
-    """A table seen slightly from above: a cloth with a hanging hem and folds, two legs."""
-    cl = nightc(cloth, dark, .2)
-    o = (f'<path d="M{x0 + 16} {y + 40}v66M{x1 - 16} {y + 40}v66" stroke="{nightc(leg, dark)}" stroke-width="7"/>'
-         f'<path d="M{x0} {y}h{x1 - x0}l6 44q{-(x1 - x0) / 2 - 6:.0f} 6 {-(x1 - x0) - 12} 0z" fill="{cl}"/>'
-         f'<path d="M{x0} {y}h{x1 - x0}l6 44q{-(x1 - x0) / 2 - 6:.0f} 6 {-(x1 - x0) - 12} 0z" fill="url(#clothsh)"/>'
-         + "".join(f'<path d="M{x0 + k * (x1 - x0) / 6:.0f} {y + 2}q{-2 + k * .6:.1f} 22 {-4 + k * 1.4:.1f} 44" stroke="{blend(cl, "#000000", .2)}" stroke-width="1.2" fill="none" opacity=".6"/>' for k in range(1, 6))
-         + f'<path d="M{x0 - 14} {y - 12}h{x1 - x0 + 28}l-14 12h{-(x1 - x0)}z" fill="{blend(cl, "#ffffff", .2)}"/>')
-    return o
-
-
 def plate(x, y, w):
     return (f'<ellipse cx="{x}" cy="{y}" rx="{w}" ry="{w * .28:.1f}" fill="#e8e6e0"/><ellipse cx="{x}" cy="{y - .6:.1f}" rx="{w * .8:.1f}" ry="{w * .2:.1f}" fill="#fbfaf6"/>')
 
@@ -473,45 +426,6 @@ def candle(x, y, h, c, i, lit=True):
 
 def string_lights(x0, y0, x1, y1, sag, n, dark):
     return fairy(x0, y0, x1, y1, sag, n, "#3a3a3a", ["#ffe08a", "#fff4c8", "#ffc861"], dark, .9)
-
-
-def room_defs(dark, out_top, out_bottom, warm="#fff2d8"):
-    """Light falling in from the window on the left, fading across the room, and the outside view."""
-    return (lin("outside", [(0, out_top), (1, out_bottom)])
-            + f'<linearGradient id="roomlight" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{warm if not dark else "#000"}" stop-opacity="{.25 if not dark else .3}"/>'
-                f'<stop offset=".5" stop-color="{warm if not dark else "#000"}" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="{.12 if not dark else .05}"/></linearGradient>'
-            '<linearGradient id="clothsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".12"/>'
-            '<stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>')
-
-
-def bare_tree(x, base, h, c, snow=None):
-    """A leafless tree: trunk and forking branches drawn with tapering strokes."""
-    r = random.Random(int(x * 7 + h))
-    o = []
-
-    def br(x0, y0, ang, ln, w, d):
-        x1, y1 = x0 + math.cos(ang) * ln, y0 + math.sin(ang) * ln
-        o.append(f'<path d="M{F(x0)} {F(y0)}L{F(x1)} {F(y1)}" stroke="{c}" stroke-width="{F(w)}" stroke-linecap="round"/>')
-        if snow and d < 3 and w > 1.4:
-            o.append(f'<path d="M{F(x0)} {F(y0 - w * .4)}L{F(x1)} {F(y1 - w * .4)}" stroke="{snow}" stroke-width="{F(w * .4)}" stroke-linecap="round"/>')
-        if d < 5:
-            for da in (-.45, .4):
-                br(x1, y1, ang + da + r.uniform(-.15, .15), ln * r.uniform(.62, .78), w * .62, d + 1)
-    br(x, base, -math.pi / 2, h * .38, h * .07, 0)
-    return "".join(o)
-
-
-def winter_view(dark):
-    def view(wx, wy, ww, wh):
-        o = ""
-        if dark:
-            r = random.Random(5)
-            o += "".join(f'<circle cx="{F(r.uniform(wx + 4, wx + ww - 4))}" cy="{F(r.uniform(wy + 4, wy + wh * .55))}" r="{F(r.uniform(.4, 1.1))}" fill="#fff"/>' for _ in range(26))
-        o += f'<path d="M{wx} {wy + wh * .7}q{ww * .3} -14 {ww * .6} -6t{ww * .4} 2v{wh * .3 + 1}h{-ww}z" fill="{"#f4f7fb" if not dark else "#a8b4cc"}"/>'
-        o += bare_tree(wx + ww * .7, wy + wh * .78, wh * .9, "#5a4a42" if not dark else "#1a1a2a", "#fbfcfe" if not dark else "#c8d2e6")
-        o += "".join(conifer(wx + 12 + k * 22, wy + wh * .74, 22 + k % 2 * 8, "#4e6e5a" if not dark else "#14223a", "#f4f7fb" if not dark else "#b8c4dc", random.Random(k)) for k in range(3))
-        return o
-    return view
 
 
 def star_rays(x, y, r, c):
@@ -554,13 +468,12 @@ def santon_king(x, base, robe, mantle, skin, gift, s=1):
 
 
 def epiphany(dark):
-    wall, wall2, floor, floor2 = (("#f3e6d2", "#ecdcc4", "#b98a58", "#9a6e42") if not dark else ("#3a2e40", "#342838", "#4e3626", "#3e2a1e"))
-    defs = room_defs(dark, "#c8d8ea" if not dark else "#0a1030", "#eef2f8" if not dark else "#1e2a52") + common_defs(dark, "#6a5040")
+    wall, motif, floor = ("#f3e6d2", "#e4d0b2", "#b98a58") if not dark else ("#3a2e40", "#4a3c50", "#4e3626")
+    defs = IN.defs(dark, "#c8d8ea" if not dark else "#0a1030", "#eef2f8" if not dark else "#1e2a52") + common_defs(dark, "#6a5040")
     defs += SC.rad("galette", [(0, "#f2c060", 1), (.7, "#d89236", 1), (1, "#b06a1e", 1)])
-    o = room(dark, wall, wall2, floor, floor2, wx=-20, wy=100, ww=170, wh=180, outside=winter_view(dark))
-    o += curtains(-20, 100, 170, 180, "#8a2a3a", dark) + FLAMES
+    o = IN.room(dark, wall, motif, floor, -10, 96, 156, 178, IN.snowy(dark)) + IN.curtains(-10, 96, 156, 178, "#8a2a3a", dark) + FLAMES
     if dark:
-        o += star_rays(110, 140, 12, "#fff6d0")
+        o += star_rays(34, 128, 11, "#fff6d0")
     # a wall shelf with the three kings coming to the crib, a garland of gold paper stars
     o += f'<rect x="250" y="196" width="150" height="6" fill="{nightc("#7a5232", dark)}"/><path d="M256 202l6 10M394 202l-6 10" stroke="{nightc("#5a3a22", dark)}" stroke-width="3"/>'
     o += santon_king(276, 196, "#6a2a8a", "#c83a3a", SKINS[0], "#e2b84a") + santon_king(300, 196, "#2a5a9a", "#e2b84a", SKINS[4], "#8a4a2a") + santon_king(324, 196, "#2a7a4a", "#6a2a8a", SKINS[2], "#c8c8d0")
@@ -569,13 +482,11 @@ def epiphany(dark):
     for i, (x, y, _t) in enumerate(curve_pts(190, 60, 720, 66, 18, 14)):
         o += motion(f'<g>{sway(x, y, 6, 3.6 + i % 3 * .4, i * .3)}<path d="M{F(x)} {F(y)}v8" stroke="#a87e22" stroke-width=".7"/><path d="M{F(x)} {F(y + 6)}l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.8-5 2.8 1.2-5.6-4.2-3.8 5.6-.6z" fill="url(#goldh)"/></g>')
     o += cord(190, 60, 720, 66, 18, "#a87e22", .8)
-    o += framed_picture(430, 120, 84, 64, dark) + pendant_lamp(612, 0, 150, dark)
+    o += frame(430, 112, 84, 64, dark, "#a8c8e0", "#7a9a5a") + pendant_lamp(612, 0, 150, dark)
     # the mother behind the table, the table, the galette, crowns, cider
-    o += figure(640, 432, 200, "#3a5a8a", "#2a2a3a", SKINS[1], HAIRS[2], pose=("front", "front"), hair_style="bun", dark=dark, cast=False,
+    o += figure(640, 430, 200, "#3a5a8a", "#2a2a3a", SKINS[1], HAIRS[2], pose=("front", "front"), hair_style="bun", dark=dark, cast=False,
                 hold=lambda hr, hl, u: "")
-    o += chair(532, 452, 1.3, "#7a4a2a", dark) + chair(706, 452, 1.3, "#7a4a2a", dark)
-    o += table(470, 720, 352, "#f2ece0", dark)
-    o += "".join(f'<path d="M{x} 354h8l-4 4z" fill="{nightc("#c8202a", dark)}"/>' for x in range(470, 720, 16))
+    o += IN.table(480, 736, 354, "#f2ece0", dark, 82, "#c8202a")
     o += plate(530, 348, 15) + plate(694, 348, 14) + galette(608, 348, 27)
     o += '<path d="M578 354l22-8" stroke="#c8ccd4" stroke-width="1.8" stroke-linecap="round"/><path d="M570 357l9-3.2" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>'
     o += paper_crown_flat(668, 346, .6) + '<path d="M524 346l12-4 2 5z" fill="#e8b460"/><path d="M524 346l12-4" stroke="#b06a1e" stroke-width="1.4"/>'
@@ -602,21 +513,26 @@ def crepe(rx, ry):
 
 
 def candlemas(dark):
-    wall, wall2, floor, floor2 = (("#eef0f0", "#e2e6e6", "#9a7a5a", "#7e6044") if not dark else ("#2a3040", "#262a3a", "#3e3024", "#30241a"))
-    defs = room_defs(dark, "#c8d8ea" if not dark else "#0a1030", "#eef2f8" if not dark else "#1e2a52") + common_defs(dark, "#5a5a6a")
-    o = room(dark, wall, wall2, floor, floor2, wx=-60, wy=110, ww=160, wh=170, outside=winter_view(dark), stripes=False)
+    wall, floor = ("#eae6dc", "#a8845e") if not dark else ("#2a3040", "#3e3024")
+    defs = IN.defs(dark, "#c8d8ea" if not dark else "#0a1030", "#eef2f8" if not dark else "#1e2a52") + common_defs(dark, "#5a5a6a")
+    o = IN.room(dark, wall, wall, floor, -50, 104, 144, 166, IN.snowy(dark), panels=False, sprigs=False)
     # white metro tiles behind the worktop, copper pans, a shelf with jars
     tile = "#d8dde2" if not dark else "#3a4050"
     o += f'<path d="{"".join(f"M180 {y}H720" for y in range(190, 300, 12))}" stroke="{tile}" stroke-width="1"/>'
     o += f'<path d="{"".join(f"M{x + (k % 2) * 12} {190 + k * 12}v12" for k in range(9) for x in range(180, 720, 24))}" stroke="{tile}" stroke-width="1"/>'
-    o += curtains(-60, 110, 160, 170, "#e8c84a", dark) + FLAMES
+    o += IN.curtains(-50, 104, 144, 166, "#d8b040", dark) + FLAMES
     for (cx, r) in ((240, 16), (282, 13), (318, 11)):
         o += (f'<path d="M{cx} 110v{60 - r}" stroke="#6a4a30" stroke-width="1"/><circle cx="{cx}" cy="{170}" r="{r}" fill="{nightc("#c8743a", dark)}"/><circle '
               f'cx="{cx - r * .3}" cy="{170 - r * .3}" r="{r * .45}" fill="#fff" opacity=".18"/><path d="M{cx} {170 - r}v{-8}" stroke="{nightc("#a85a2a", dark)}" stroke-width="3"/>')
-    o += '<path d="M110 110H340" stroke="#6a4a30" stroke-width="2"/>'
+    o += '<path d="M218 110H340" stroke="#6a4a30" stroke-width="3" stroke-linecap="round"/><path d="M226 110v-9M332 110v-9" stroke="#6a4a30" stroke-width="2"/>'
     # candles of Candlemas on the window sill
     for k in range(4):
-        o += candle(-48 + k * 44, 290, 16 + k % 2 * 6, "#f6f0e0", k)
+        o += candle(-38 + k * 40, 276, 16 + k % 2 * 6, "#f6f0e0", k)
+    # a shelf of jars above the tiles
+    o += f'<rect x="440" y="150" width="150" height="6" fill="{nightc("#8a6238", dark)}"/><path d="M452 156v9q0 4 6 4M578 156v9q0 4-6 4" stroke="{nightc("#5a3a22", dark)}" stroke-width="2.4" fill="none"/>'
+    for jx, jh, c in ((452, 26, "#e8d2a0"), (474, 32, "#b8683a"), (498, 24, "#f2ece0"), (520, 30, "#7a3a28"), (546, 26, "#d8b85a"), (568, 20, "#8a9a5a")):
+        o += (f'<path d="M{jx - 9} 150v{-jh}h18v{jh}z" fill="{nightc("#dfe8ec", dark)}" opacity=".7"/><path d="M{jx - 7.5} 149v{-jh * .7:.0f}h15v{jh * .7:.0f}z" fill="{nightc(c, dark)}"/><path d="M{jx - 10} {150 - jh}h20v-5h-20z" '
+              f'fill="{nightc("#a87840", dark)}"/><path d="M{jx - 6} {148 - jh * .2:.0f}v{-jh * .5:.0f}" stroke="#fff" stroke-width="1.6" opacity=".5"/>')
     # worktop and stove
     top = "#d8cdbd" if not dark else "#4a4250"
     o += f'<rect x="180" y="300" width="560" height="84" fill="{nightc("#5a7a8a", dark)}"/><path d="M180 342H740" stroke="#000" stroke-width="1" opacity=".2"/>'
@@ -670,42 +586,26 @@ def pie(x, y, w, filling, crust="#d8a058"):
             + f'<ellipse cx="{F(x - w * .3)}" cy="{F(y - w * .08)}" rx="{F(w * .25)}" ry="{F(w * .06)}" fill="#fff" opacity=".2"/>')
 
 
-def autumn_view(dark):
-    def view(wx, wy, ww, wh):
-        o = f'<path d="M{wx} {wy + wh * .72}q{ww * .5} -10 {ww} -4v{wh * .3}h{-ww}z" fill="{"#8a9a4a" if not dark else "#1e2a1e"}"/>'
-        cols = ["#d8642a", "#e89a2a", "#b8402a", "#c8a03a"] if not dark else ["#5a2a1a", "#6a4a1a", "#4a1e14", "#5a4a1e"]
-        r = random.Random(9)
-        for tx in (wx + 30, wx + 110):
-            o += f'<path d="M{tx} {wy + wh * .76}v{-wh * .3}" stroke="{"#4a3424" if not dark else "#14100c"}" stroke-width="5"/>'
-            o += "".join(f'<circle cx="{F(tx + r.uniform(-34, 34))}" cy="{F(wy + wh * .3 + r.uniform(-26, 22))}" r="{F(r.uniform(6, 14))}" fill="{cols[k % 4]}"/>' for k in range(26))
-        return o
-    return view
-
-
 def thanksgiving(dark):
-    wall, wall2, floor, floor2 = (("#efe0c8", "#e6d4b8", "#8a5a34", "#6e4626") if not dark else ("#3a2c28", "#342622", "#3a2618", "#2c1c12"))
-    defs = room_defs(dark, "#a8c8e4" if not dark else "#0a1030", "#f2e2c8" if not dark else "#2a2a4a", "#ffe2b0") + common_defs(dark, "#5a4030")
+    wall, motif, floor = ("#efe0c8", "#dcc49c", "#9a683e") if not dark else ("#3a2c28", "#4c3a32", "#442e1e")
+    defs = IN.defs(dark, "#a8c8e4" if not dark else "#0a1030", "#f2e2c8" if not dark else "#2a2a4a", "#ffe2b0") + common_defs(dark, "#5a4030")
     defs += SC.rad("roast", [(0, "#e8a24a", 1), (.6, "#c06a1e", 1), (1, "#8a400e", 1)])
-    o = room(dark, wall, wall2, floor, floor2, wx=-30, wy=100, ww=190, wh=180, outside=autumn_view(dark))
-    o += curtains(-30, 100, 190, 180, "#7a3a1a", dark) + FLAMES
+    o = IN.room(dark, wall, motif, floor, -20, 96, 176, 178, IN.fall(dark)) + IN.curtains(-20, 96, 176, 178, "#8a3e1c", dark) + FLAMES
     # a framed landscape, a wreath of autumn leaves on the wall, a sideboard
-    o += f'<rect x="250" y="120" width="96" height="70" fill="{nightc("#7a5232", dark)}"/><rect x="256" y="126" width="84" height="58" fill="{nightc("#c8d8a8", dark)}"/>'
-    o += f'<path d="M256 184l20-24 14 12 16-18 34 30z" fill="{nightc("#c86a2a", dark)}"/><path d="M256 184l30-14 20 8 34-4v10z" fill="{nightc("#7a8a3a", dark)}"/>'
+    o += frame(262, 116, 92, 68, dark, "#e8d2a0", "#b8602a")
     o += "".join(f'<ellipse cx="{F(400 + 26 * math.cos(a))}" cy="{F(150 + 26 * math.sin(a))}" rx="7" ry="4" transform="rotate({F(math.degrees(a) + 90)} {F(400 + 26 * math.cos(a))} {F(150 + 26 * math.sin(a))})"'
                  f' fill="{nightc(["#d8642a", "#e89a2a", "#b8402a", "#8a6a2a"][k % 4], dark)}"/>' for k, a in enumerate([k * math.pi / 9 for k in range(18)]))
     o += f'<path d="M392 178q8 8 16 0l-2 10-6-4-6 4z" fill="{nightc("#a8242c", dark)}"/>'
     # family: grandfather carving, mother bringing a pie, a child — the table in front of them
     knife = lambda hr, hl, u: (f'<path d="M{F(hr[0])} {F(hr[1])}l{F(8 * u)} {F(4 * u)}" stroke="#c8ccd4" stroke-width="{F(1.4 * u)}" stroke-linecap="round"/>'  # noqa: E731
                                f'<path d="M{F(hl[0])} {F(hl[1])}l{F(6 * u)} {F(5 * u)}" stroke="#8a8a8a" stroke-width="{F(.9 * u)}"/>')
-    o += figure(560, 440, 205, "#6a3a2a", "#2a2a30", SKINS[0], HAIRS[6], pose=((-2, -60), (-4, -58)), hair_style="bald", beard="#d8d8d8", collar="#f2f0ea", dark=dark, cast=False, hold=knife)
+    o += figure(560, 430, 200, "#6a3a2a", "#2a2a30", SKINS[0], HAIRS[6], pose=((-2, -60), (-4, -58)), hair_style="bald", beard="#d8d8d8", collar="#f2f0ea", dark=dark, cast=False, hold=knife)
     piehold = lambda hr, hl, u: pie((hr[0] + hl[0]) / 2, hr[1] - 2 * u, 12 * u, "#c8641e")  # noqa: E731
-    o += figure(670, 446, 196, "#2a5a4a", "#2a2a3a", SKINS[2], HAIRS[1], pose=((-4, -60), (-4, -60)), hair_style="long", dark=dark, cast=False, hold=piehold)
+    o += figure(670, 432, 192, "#2a5a4a", "#2a2a3a", SKINS[2], HAIRS[1], pose=((-4, -60), (-4, -60)), hair_style="long", dark=dark, cast=False, hold=piehold)
     o += pendant_lamp(566, 0, 140, dark, "#7a4a2a")
-    o += chair(470, 456, 1.3, "#6a3a1a", dark) + chair(714, 456, 1.3, "#6a3a1a", dark)
-    o += table(430, 720, 354, "#f4ecdc", dark, "#4a2e1a")
-    o += f'<path d="M430 342H720" stroke="{nightc("#b8402a", dark)}" stroke-width="6" opacity=".6"/>'
+    o += IN.table(452, 736, 354, "#f4ecdc", dark, 82, "#b8602a")
     o += turkey(566, 350, .72)
-    o += pie(474, 350, 13, "#c8641e") + plate(660, 350, 14)
+    o += pie(484, 350, 13, "#c8641e") + plate(660, 350, 14)
     o += ('<path d="M628 350q0-11 11-11t11 11z" fill="#f4f4f0"/><ellipse cx="639" cy="339" rx="9.5" ry="2.4" fill="#fbf2d8"/>'
           '<path d="M692 350q0-8 10-8t10 8z" fill="#e8e6e0"/><ellipse cx="702" cy="342" rx="8.5" ry="2.2" fill="#a8142a"/>')
     for (gx, gc) in ((500, "#e88a2a"), (510, "#c8a03a"), (614, "#d8642a")):
@@ -727,6 +627,8 @@ def leafy(x, base, h, dark, seed, tones=None, dots=None):
     if tones is None:
         tones = ([("#3e6a32", "#5a8a3e", "#86b45a"), ("#4a7a36", "#6a9a46", "#9ac46a")] if not dark
                  else [("#14281a", "#1e3824", "#2a4a30"), ("#16301c", "#22402a", "#2e5236")])
+    if h > 150:
+        return art("green", x, base, h / 195, dark)
     return SC.crown_tree(x, base, h, "#5a4434" if not dark else "#1e1814", tones, dots or ("#a8d07a" if not dark else "#2e5236"), seed)
 
 
@@ -787,16 +689,17 @@ def may_day(dark):
         if 420 < x < 720 and y < 440:
             continue
         o += muguet(x, y, r.uniform(1.1, 1.6), dark)
-    # a girl offers a bunch of muguet wrapped in paper with a ribbon
-    bunch = lambda hr, hl, u: (f'<path d="M{F(hr[0] - 4 * u)} {F(hr[1] - 6 * u)}l{F(4 * u)} {F(10 * u)} {F(4 * u)} {F(-10 * u)}z" fill="#f4efe2"/>'  # noqa: E731
-                               + "".join(muguet(hr[0] + dx * u, hr[1] - 5 * u, .32 * u, dark) for dx in (-2, 0, 2))
-                               + f'<path d="M{F(hr[0] - 2 * u)} {F(hr[1])}h{F(4 * u)}" stroke="#d83a5a" stroke-width="{F(1 * u)}"/>')
-    o += figure(500, 462, 128, "#f2f0ea", "#6a8ac8", SKINS[0], HAIRS[4], kind="child", pose=("out", "down"), dress=-20, hair_style="braids", hat="wreath", dark=dark, hold=bunch)
-    basket = lambda hr, hl, u: (f'<path d="M{F(hl[0] - 9 * u)} {F(hl[1] + 2 * u)}h{F(18 * u)}l{F(-2 * u)} {F(9 * u)}h{F(-14 * u)}z" fill="{nightc("#c8964a", dark)}"/>'  # noqa: E731
-                                + "".join(f'<path d="M{F(hl[0] - 8.6 * u + k * .2 * u)} {F(hl[1] + (3.6 + k * 2) * u)}h{F((17.2 - k * .4) * u)}" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.5 * u)}"/>' for k in range(4))
-                                + f'<path d="M{F(hl[0] - 8 * u)} {F(hl[1] + 2 * u)}q{F(8 * u)} {F(-14 * u)} {F(16 * u)} 0" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.9 * u)}" fill="none"/>'
-                                + "".join(muguet(hl[0] + dx * u, hl[1] + 2 * u, .22 * u, dark) for dx in (-6, -2, 2, 6)))
-    o += figure(430, 450, 200, "#7a9a5a", "#3a3a4a", SKINS[2], HAIRS[1], pose=("hip", (1, -50)), hair_style="ponytail", dark=dark, hold=basket)
+    if not dark:
+        # a girl offers a bunch of muguet wrapped in paper with a ribbon
+        bunch = lambda hr, hl, u: (f'<path d="M{F(hr[0] - 4 * u)} {F(hr[1] - 6 * u)}l{F(4 * u)} {F(10 * u)} {F(4 * u)} {F(-10 * u)}z" fill="#f4efe2"/>'  # noqa: E731
+                                   + "".join(muguet(hr[0] + dx * u, hr[1] - 5 * u, .32 * u, dark) for dx in (-2, 0, 2))
+                                   + f'<path d="M{F(hr[0] - 2 * u)} {F(hr[1])}h{F(4 * u)}" stroke="#d83a5a" stroke-width="{F(1 * u)}"/>')
+        o += figure(500, 462, 128, "#f2f0ea", "#6a8ac8", SKINS[0], HAIRS[4], kind="child", pose=("out", "down"), dress=-20, hair_style="braids", hat="wreath", dark=dark, hold=bunch)
+        basket = lambda hr, hl, u: (f'<path d="M{F(hl[0] - 9 * u)} {F(hl[1] + 2 * u)}h{F(18 * u)}l{F(-2 * u)} {F(9 * u)}h{F(-14 * u)}z" fill="{nightc("#c8964a", dark)}"/>'  # noqa: E731
+                                    + "".join(f'<path d="M{F(hl[0] - 8.6 * u + k * .2 * u)} {F(hl[1] + (3.6 + k * 2) * u)}h{F((17.2 - k * .4) * u)}" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.5 * u)}"/>' for k in range(4))
+                                    + f'<path d="M{F(hl[0] - 8 * u)} {F(hl[1] + 2 * u)}q{F(8 * u)} {F(-14 * u)} {F(16 * u)} 0" stroke="{nightc("#8a6420", dark)}" stroke-width="{F(.9 * u)}" fill="none"/>'
+                                    + "".join(muguet(hl[0] + dx * u, hl[1] + 2 * u, .22 * u, dark) for dx in (-6, -2, 2, 6)))
+        o += figure(430, 450, 200, "#7a9a5a", "#3a3a4a", SKINS[2], HAIRS[1], pose=("hip", (1, -50)), hair_style="ponytail", dark=dark, hold=basket)
     for k, c in enumerate(("#f6f2e6", "#f2c84a", "#a8c8f0")):
         o += butterfly(380 + k * 110, 300 + k * 30, c if not dark else blend(c, "#141a40", .4), 9 + k * 2, k * 3)
     return svg(o, defs)
@@ -841,19 +744,17 @@ def mothers_day(dark):
     o += SC.grove(lambda x: 262 + 5 * math.sin(x / 60), -360, 720, dark, "#e0eef8" if not dark else "#1a2450", 72)
     o += meadow(dark, 300, ("#86c064", "#6aa64e"), seed=73)
     # the house with a climbing rose, the picket fence, the rose bushes
-    wall = nightc("#f2e6d4", dark)
-    o += f'<rect x="580" y="150" width="160" height="200" fill="{wall}"/><path d="M570 154l90-60 90 60z" fill="{nightc("#a8523a", dark)}"/>'
-    o += FE.window(604, 200, 40, 54, "#fbfaf6", "#9ab8d0", dark, curtain="#e8a0b0") + FE.window(668, 200, 40, 54, "#fbfaf6", "#9ab8d0", dark)
-    o += f'<rect x="640" y="286" width="40" height="64" fill="{nightc("#4a7a8a", dark)}"/><circle cx="672" cy="320" r="2" fill="#e2b84a"/>'
-    o += rose_bush(596, 300, 14, "#e8507a", dark, 74) + rose_bush(708, 290, 12, "#f2a6c0", dark, 75)
-    o += picket_fence(-360, 580, 352, dark)
+    o += art("green", 700, 344, .95, dark)
+    o += '<ellipse cx="620" cy="350" rx="150" ry="8" fill="#0b2239" opacity="0.14"/>' + art("blue-house", 472, 350 - 645 * .29, .29, dark)
+    o += art("hydrangea", 482, 352, .8, dark) + art("hydrangea", 668, 352, .8, dark)
+    o += picket_fence(-360, 470, 352, dark)
     o += rose_bush(80, 350, 30, "#e8507a", dark, 76) + rose_bush(-160, 350, 26, "#f2d24a", dark, 77) + rose_bush(300, 350, 30, "#f2a6c0", dark, 78)
     # a garden table set for breakfast, a heart garland between the tree and the house
-    o += leafy(470, 330, 190, dark, 79)
+    o += art("cherry", 400, 352, .95, dark)
     o += wildflowers(80, 360, 478, 70, dark)
     for k in range(40):
         tx = -350 + k * 23
-        if 420 < tx < 590:
+        if 460 < tx < 730:
             continue
         c = nightc(["#e8304a", "#f2c42a", "#f28ab0", "#e8642a"][k % 4], dark)
         o += f'<path d="M{tx} 368v-16" stroke="#3a7a2a" stroke-width="1.4"/><path d="M{tx - 4} 360q-2-6 4-4q6-2 4 4" fill="#4a8a3a"/><path d="M{tx - 3.4} 352q0-7 3.4-7t3.4 7q-3.4 3-6.8 0z" fill="{c}"/>'
@@ -862,16 +763,18 @@ def mothers_day(dark):
           f'<path d="M434 390h10l-1 3h-8z" fill="#fff"/><path d="M474 390q4-4 8 0" fill="#d8903a"/>' + "".join(f'<path d="{SC.heart(452 + k * 4, 383, 1.2)}" fill="#e8507a"/>' for k in range(2)))
     o += (f'<path d="M700 352h16l-2 -20h-12z" fill="{nightc("#5a9a8a", dark)}"/><path d="M702 334l-10-10" stroke="{nightc("#5a9a8a", dark)}" '
         f'stroke-width="2.4"/><path d="M714 334q8-2 6 10" stroke="{nightc("#4a8a7a", dark)}" stroke-width="2" fill="none"/>')
-    o += cord(400, 190, 590, 200, 14, "#c8a080")
-    for i, (x, y, _t) in enumerate(curve_pts(400, 190, 590, 200, 14, 8)):
+    o += cord(440, 236, 600, 262, 14, "#c8a080")
+    for i, (x, y, _t) in enumerate(curve_pts(440, 236, 600, 262, 14, 8)):
         o += motion(f'<g>{sway(x, y, 7, 3.6 + i % 3 * .4, i * .3)}<path d="M{F(x)} {F(y)}v5" stroke="#c8a080" stroke-width=".7"/><path '
             f'd="{SC.heart(x, y + 13, 7)}" fill="{nightc("#e8507a", dark)}"/><path d="{SC.heart(x - 1.6, y + 11, 2.4)}" fill="#fff" opacity=".3"/></g>')
-    # the child gives a bouquet and a card to their mother
+    # by day the child gives a bouquet and a card to their mother; in the evening the child is in bed and she keeps the bouquet
     gift = lambda hr, hl, u: bouquet(hr[0], hr[1] - 2 * u, 1.3 * u, dark) + (  # noqa: E731
         f'<g transform="rotate(-8 {F(hl[0])} {F(hl[1])})"><rect x="{F(hl[0] - 5 * u)}" y="{F(hl[1] - 7 * u)}" width="{F(10 * u)}" height="{F(7 * u)}" fill="#fbf6ee"/>'
         f'<path d="{SC.heart(hl[0], hl[1] - 3.4 * u, 2.4 * u)}" fill="#e8507a"/></g>')
-    o += figure(540, 462, 126, "#f2c84a", "#3a5a8a", SKINS[1], HAIRS[2], kind="child", pose=("raise", "forward"), hair_style="short", dark=dark, hold=gift)
-    o += figure(640, 452, 200, "#d86a8a", "#3a3a4a", SKINS[1], HAIRS[1], pose=("chest", "down"), dress=-14, hair_style="long", dark=dark)
+    if not dark:
+        o += figure(540, 462, 126, "#f2c84a", "#3a5a8a", SKINS[1], HAIRS[2], kind="child", pose=("raise", "forward"), hair_style="short", dark=dark, hold=gift)
+    o += figure(640, 452, 200, "#d86a8a", "#3a3a4a", SKINS[1], HAIRS[1], pose=("chest", "down"), dress=-14, hair_style="long", dark=dark,
+                hold=(lambda hr, hl, u: bouquet(hr[0], hr[1] - 1 * u, .8 * u, dark)) if dark else None)
     return svg(o, defs)
 
 
@@ -891,6 +794,7 @@ def fathers_day(dark):
     for k in range(48):
         conifer(-350 + k * 23 + (k * 7) % 9, 248, 26 + (k * 11) % 18, "#3e5a46" if not dark else "#0e1a26", None, random.Random(k), parts)
     o += "".join(f'<path d="{"".join(d)}" fill="{c}"/>' for c, d in parts.items())
+    o += art("pine", 474, 250, .72, dark) + art("pine-left", 712, 250, 1.0, dark) + f'<path d="M440 252Q500 241 600 242T720 240V254H500Z" fill="{"#8a9a5c" if not dark else "#16261e"}"/>' + art("mobile-home", 556, 247-278*.27, .27, dark)
     o += '<rect x="-360" y="246" width="1080" height="234" fill="url(#lake)"/>'
     o += f'<path d="M-360 246H720" stroke="{"#fff2d0" if not dark else "#3a3a6a"}" stroke-width="1" opacity=".6"/>'
     # reflections of the forest, sun glitter (or the moon's path)
@@ -937,7 +841,10 @@ def fathers_day(dark):
     o += (f'<rect x="488" y="378" width="22" height="12" rx="1.5" fill="{nightc("#3a7a4a", dark)}"/><path d="M488 382h22" stroke="#2a5a3a" stroke-width="1"/><rect x="496" y="375" width="6" height="3" fill="#2a2a2a"/>'
           f'<path d="M672 380l12-14M684 380l-12-14" stroke="{nightc("#5a5a62", dark)}" stroke-width="1.6"/><path d="M670 366h16" stroke="{nightc("#3a5a8a", dark)}" stroke-width="3"/>')
     o += duck(260, 330, 1.2, dark, 30, 0, -80) + duck(240, 340, .9, dark, 30, 1, -80) + duck(90, 380, 1.1, dark, 26, 5, 70)
-    o += figure(636, 384, 120, "#e8642a", "#3a4a6a", SKINS[1], HAIRS[3], kind="child", pose=("hip", "down"), hat="cap", dark=dark, cast=False, hold=net)
+    if dark:  # the child is in bed: the landing net lies on the jetty
+        o += (f'<path d="M618 380L652 372" stroke="{nightc("#7a5a3a", dark)}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="660" cy="370" rx="9" ry="4.5" fill="#fff" fill-opacity=".12" stroke="#3a3a3a" stroke-width="1.4"/>')
+    else:
+        o += figure(636, 384, 120, "#e8642a", "#3a4a6a", SKINS[1], HAIRS[3], kind="child", pose=("hip", "down"), hat="cap", dark=dark, cast=False, hold=net)
     o += f'<path d="M676 380l-3-16h16l-3 16z" fill="{nightc("#7a8a9a", dark)}"/><path d="M673 364q8-8 16 0" stroke="#5a5a5a" stroke-width="1" fill="none"/>'
     o += (f'<rect x="460" y="372" width="12" height="16" fill="{"#2a2a2a"}"/><rect x="462" y="375" width="8" height="10" '
           f'fill="{"#ffd98a" if dark else "#d8e0e8"}"/><path d="M466 372v-4M462 368h8" stroke="#2a2a2a" stroke-width="1.4"/>' + (flame(466, 384, .5, 1) if dark else ""))
@@ -955,75 +862,33 @@ def back_to_school(dark):
     if dark:
         o += stars(40, 41, "#fff", 160)
     else:
-        o += cloud(180, 60, .9, "#ffffff", .9, 20, 90) + cloud(470, 40, .7, "#ffffff", .85, -14, 80)
+        o += cloud(180, 60, .9, "#ffffff", .9, 0, 90) + cloud(470, 40, .7, "#ffffff", .85, 0, 80)
     o += ridge(250, 10, 8, 41, "#b0c8b8" if not dark else "#1a2440", op=.9)
-    # the school: dressed stone, slate roof, a clock, tall windows, a playground wall and gate
-    stone = nightc("#e8dcc4", dark)
-    slate = nightc("#5a6070", dark)
-    o += f'<rect x="250" y="160" width="470" height="200" fill="{stone}"/><rect x="250" y="160" width="470" height="200" fill="url(#roomlight)"/>'
-    o += "".join(f'<path d="M250 {160 + k * 10}H720" stroke="{blend(stone, "#000000", .1)}" stroke-width=".6"/>' for k in range(20))
-    o += f'<path d="M240 162l20-40h450l20 40z" fill="{slate}"/>' + "".join(f'<path d="M{260 + k * 30} 122l-6 40" stroke="#000" stroke-width=".5" opacity=".25"/>' for k in range(16))
-    o += f'<path d="M430 122l55-46 55 46z" fill="{slate}"/><rect x="440" y="122" width="90" height="40" fill="{stone}"/>'
-    o += '<circle cx="485" cy="140" r="14" fill="#fbfaf6" stroke="#2a2a2a" stroke-width="2"/><path d="M485 140v-9M485 140l6 3" stroke="#2a2a2a" stroke-width="1.6" stroke-linecap="round"/>'
-    o += (f'<path d="M485 76v-20" stroke="#4a4a4a" stroke-width="2"/><path d="M485 58h18v12h-18z" fill="{nightc("#2a4a9a", dark)}"/>'
-          f'<path d="M491 58v12" stroke="#fff" stroke-width="6"/><path d="M497 58v12" stroke="{nightc("#d82a2a", dark)}" stroke-width="6"/>')
-    for f_ in range(2):
-        for c in range(7):
-            if c == 3 and f_ == 1:
-                continue
-            o += FE.window(268 + c * 64, 186 + f_ * 84, 34, 56, "#f4f2ec", "#9ab8d0", dark and (c + f_) % 2 == 0, arch=f_ == 0, seed=c)
-    o += f'<path d="M458 360v-50q27-22 54 0v50z" fill="{nightc("#3a5a7a", dark)}"/><path d="M485 316v44" stroke="#000" stroke-width="1" opacity=".3"/>'
-    o += f'<rect x="-360" y="340" width="610" height="30" fill="{nightc("#d8ccb4", dark)}"/><rect x="-360" y="336" width="610" height="5" fill="{nightc("#c4b498", dark)}"/>'
-    o += f'<path d="M-360 370H720V480H-360z" fill="{big(nightc("#c8beb0", dark))}"/>'
-    o += "".join(f'<path d="M{x} 380l-{12 + (x % 5)} 100" stroke="{nightc("#b8ae9e", dark)}" stroke-width="1"/>' for x in range(-340, 720, 60))
-    # hopscotch chalked on the ground
-    ch = "#fbfaf6" if not dark else "#c8ccd8"
-    o += "".join(f'<rect x="{-60 + c * 26}" y="{450 - k * 18}" width="26" height="18" fill="none" stroke="{ch}" stroke-width="1.2" transform="skewX(-20)"/>' for k, c in ((0, 0), (1, 0), (2, -.5), (2, .5), (3, 0)))
+    o += SC.grove(lambda x: 262 + 5 * math.sin(x / 60), -360, 240, dark, "#dcebf4" if not dark else "#1a2450", 43)
+    o += school.school(dark, nightc, blend)
+    o += school.yard(dark, nightc, blend)
     # plane trees with a few yellow leaves
     o += leafy(170, 372, 240, dark, 42, tones=[("#4a6a2a", "#6a8a3a", "#9ab45a"), ("#6a7a2a", "#9aa03a", "#d0c25a")] if not dark else None)
     leaf = '<path d="M0-4q4 2 0 8q-4-6 0-8z" fill="#d8b03a"/>'
     o += "".join(falling(leaf, 100 + k * 40, 30, 9 + k % 3, k * 2.3) for k in range(6))
     # a parent walks a child in, two pupils with satchels
-    o += bicycle(300, 372, 1.3, "#c83a3a", dark) + bicycle(350, 374, 1.2, "#2a6ac8", dark) + bicycle(396, 374, 1.1, "#3a9a5a", dark)
-    o += '<path d="M280 372h140" stroke="#8a8a90" stroke-width="2"/>'
-    o += figure(485, 362, 150, "#8a3a5a", "#2a2a3a", SKINS[2], HAIRS[1], pose=("down", "chest"), hair_style="bun", dress=-16, dark=dark, cast=False)
-    o += figure(560, 452, 198, "#7a8a9a", "#2a2a3a", SKINS[0], HAIRS[1], pose=("down", (2, -46)), coat=-40, hair_style="short", beard="#3a2a1e", dark=dark)
-    o += figure(610, 462, 120, "#e8a82a", "#2a4a7a", SKINS[0], HAIRS[4], kind="child", pose=((-8, -44), "down"), hair_style="ponytail", dark=dark,
-                hold_back=lambda hr, hl, u: backpack(610 - 1 * u, 462 - 60 * u, 1.3 * u, nightc("#d83a5a", dark)))
-    o += figure(680, 456, 116, "#3a8a5a", "#3a3a4a", SKINS[4], HAIRS[0], kind="child", pose=("wave", "down"), hair_style="curly", dark=dark,
-                hold_back=lambda hr, hl, u: backpack(680, 456 - 60 * u, 1.3 * u, nightc("#2a6ac8", dark)))
-    o += figure(470, 468, 124, "#c84a3a", "#2a2a3a", SKINS[3], HAIRS[0], kind="child", pose=("down", "down"), hair_style="short", dark=dark,
-                hold=lambda hr, hl, u: f'<rect x="{F(hr[0] - 1 * u)}" y="{F(hr[1] - 1 * u)}" width="{F(14 * u)}" height="{F(10 * u)}" rx="{F(1.4 * u)}" fill="{nightc("#7a4a2a", dark)}"/><path '
-                    f'd="M{F(hr[0])} {F(hr[1])}h{F(4 * u)}" stroke="#3a2a1a" stroke-width="{F(1 * u)}"/><path d="M{F(hr[0] + 4 * u)} {F(hr[1] + 3 * u)}h{F(6 * u)}" stroke="#e2b84a" stroke-width="{F(.8 * u)}"/>')
-    defs += room_defs(dark, "#000", "#000")
+    if not dark:  # in the evening everyone has gone home: the ball and a satchel stay in the yard
+        o += bicycle(262, 376, 1.25, "#c83a3a", dark) + bicycle(310, 378, 1.15, "#2a6ac8", dark) + bicycle(354, 378, 1.05, "#3a9a5a", dark)
+        o += '<path d="M244 376h132" stroke="#8a8a90" stroke-width="2"/>'
+        o += figure(468, 366, 128, "#8a3a5a", "#2a2a3a", SKINS[2], HAIRS[1], pose=("down", "chest"), hair_style="bun", dress=-16, dark=dark, cast=False)
+        o += figure(560, 452, 198, "#7a8a9a", "#2a2a3a", SKINS[0], HAIRS[1], pose=("down", (2, -46)), coat=-40, hair_style="short", beard="#3a2a1e", dark=dark)
+        o += figure(610, 462, 120, "#e8a82a", "#2a4a7a", SKINS[0], HAIRS[4], kind="child", pose=((-8, -44), "down"), hair_style="ponytail", dark=dark,
+                    hold_back=lambda hr, hl, u: backpack(610 - 1 * u, 462 - 60 * u, 1.3 * u, nightc("#d83a5a", dark)))
+        o += figure(680, 456, 116, "#3a8a5a", "#3a3a4a", SKINS[4], HAIRS[0], kind="child", pose=("wave", "down"), hair_style="curly", dark=dark,
+                    hold_back=lambda hr, hl, u: backpack(680, 456 - 60 * u, 1.3 * u, nightc("#2a6ac8", dark)))
+        o += figure(494, 470, 122, "#c84a3a", "#2a2a3a", SKINS[3], HAIRS[0], kind="child", pose=("down", "down"), hair_style="short", dark=dark,
+                    hold=lambda hr, hl, u: f'<rect x="{F(hr[0] - 1 * u)}" y="{F(hr[1] - 1 * u)}" width="{F(14 * u)}" height="{F(10 * u)}" rx="{F(1.4 * u)}" fill="{nightc("#7a4a2a", dark)}"/><path '
+                        f'd="M{F(hr[0])} {F(hr[1])}h{F(4 * u)}" stroke="#3a2a1a" stroke-width="{F(1 * u)}"/><path d="M{F(hr[0] + 4 * u)} {F(hr[1] + 3 * u)}h{F(6 * u)}" stroke="#e2b84a" stroke-width="{F(.8 * u)}"/>')
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
 # ---------------------------------------------------------------------------------- town & crowds
-def facade(x, base, w, h, wall, roof, dark, seed, shutters=None, balcony=False, floors=None):
-    """A town house front: rendered wall with a shaded edge, tiled roof, rows of shuttered
-    windows (lit at random at night), a door, an optional wrought-iron balcony."""
-    r = random.Random(seed)
-    wall, roof = nightc(wall, dark), nightc(roof, dark)
-    o = f'<rect x="{x}" y="{base - h}" width="{w}" height="{h}" fill="{wall}"/><rect x="{x + w - 5}" y="{base - h}" width="5" height="{h}" fill="#000" opacity=".12"/>'
-    o += f'<path d="M{x - 4} {base - h}h{w + 8}l-6-10h{-w + 4}z" fill="{roof}"/><path d="M{x - 4} {base - h}h{w + 8}" stroke="#000" stroke-width="1.4" opacity=".2"/>'
-    n = floors or max(2, int((h - 34) / 40))
-    cols = max(2, int(w / 30))
-    gap = w / cols
-    for f_ in range(n):
-        for c in range(cols):
-            wx, wy = x + c * gap + gap / 2 - 7, base - h + 14 + f_ * 40
-            o += FE.window(wx, wy, 14, 24, "#f4f2ec", "#7a9ab8", dark and r.random() < .6, seed=seed + f_ * 7 + c)
-            if shutters:
-                sc = nightc(shutters, dark)
-                o += f'<rect x="{F(wx - 7)}" y="{wy}" width="6" height="24" fill="{sc}"/><rect x="{F(wx + 15)}" y="{wy}" width="6" height="24" fill="{sc}"/>'
-                o += f'<path d="M{F(wx - 7)} {wy + 6}h6M{F(wx - 7)} {wy + 12}h6M{F(wx - 7)} {wy + 18}h6M{F(wx + 15)} {wy + 6}h6M{F(wx + 15)} {wy + 12}h6M{F(wx + 15)} {wy + 18}h6" stroke="#000" stroke-width=".6" opacity=".25"/>'
-        if balcony and f_ == 0:
-            o += f'<path d="M{x + 4} {base - h + 40}h{w - 8}" stroke="#2a2a30" stroke-width="2"/>' + "".join(f'<path d="M{x + 6 + k * 5} {base - h + 40}v-9" stroke="#2a2a30" stroke-width=".8"/>' for k in range(int((w - 10) / 5)))
-    o += f'<rect x="{F(x + w / 2 - 8)}" y="{base - 26}" width="16" height="26" fill="{blend(wall, "#000000", .45)}"/><path d="M{F(x + w / 2 - 10)} {base - 27}h20" stroke="{blend(wall, "#ffffff", .3)}" stroke-width="2"/>'
-    return o
-
-
 def confetti(n, seed, cols, x0=-300, x1=720):
     r = random.Random(seed)
     out = ""
@@ -1069,15 +934,15 @@ def carnival(dark):
         o += stars(50, 31, "#fff", 160)
     else:
         o += cloud(200, 70, .9, "#ffffff", .9, 20, 90)
-    walls = ["#f2c8a0", "#f6e2a8", "#e8a890", "#f4d8c0", "#d8c8a0", "#f0b8a0"]
-    for k in range(13):
-        x = -360 + k * 84
-        o += facade(x, 360, 80, 170 + (k * 37) % 60, walls[k % 6], "#a8523a", dark, k + 3, shutters=["#3a7a6a", "#4a6a9a", "#7a8a3a"][k % 3], balcony=k % 2 == 0)
-    o += f'<rect x="-360" y="360" width="1080" height="120" fill="{big(nightc("#b8aa98", dark))}"/>'
-    o += FE.cobbles(368, 480, -360, 720, nightc("#b8aa98", dark), nightc("#9a8c78", dark), 32)
+    o += ST.terrace([(80, ST.southern(80, h, wall, sh, "#b0583c", dark, k)) for k, (h, wall, sh) in enumerate(
+        ((172, "#f4d3a8", "#3a7a6a"), (206, "#f0b8a4", "#4a6a9a"), (184, "#f7e4b0", "#7a8a3a"), (216, "#f6dcc6", "#3a6a7a"), (164, "#dcc9a2", "#8a4a3a")))],
+        [0, 1, 2, 3, 4, 1, 0, 3, 2, 4, 1, 3, 0, 2]) + ST.paving(dark, "#bcae9b")
     o += bunting(-360, 140, 720, 150, 24, 40, cols, "#5a5a5a", 12, 5, "tri")
     # the float: a decorated platform on wheels, flowers along its skirt, the king on top
     o += f'<path d="M440 400h280v-40h-280z" fill="{nightc("#3a7ac8", dark)}"/><path d="M440 360h280v6h-280z" fill="{nightc("#2a5a9a", dark)}"/>'
+    o += "".join(f'<path d="M{440 + k * 40} 367h40q-3 22-20 23t-20-23z" fill="{nightc(("#f2b12a", "#e8437a")[k % 2], dark)}"/>'
+        f'<path d="M{446 + k * 40} 370q4 13 14 14M{452 + k * 40} 368q3 8 8 9" stroke="#fff" stroke-width="1.2" fill="none" opacity=".45"/>'
+                 f'<path d="M{440 + k * 40} 364l-4 14 4-3 4 3z" fill="{nightc("#f8e08a", dark)}"/>' for k in range(7))
     r = random.Random(33)
     o += "".join(f'<circle cx="{F(440 + k * 7)}" cy="{F(400 + r.uniform(-2, 2))}" r="5" fill="{nightc(cols[k % 6], dark, .2)}"/><circle cx="{F(440 + k * 7)}" cy="{F(400)}" r="1.6" fill="#fff6c0"/>' for k in range(41))
     o += "".join(f'<circle cx="{wx}" cy="414" r="12" fill="#2a2a2a"/><circle cx="{wx}" cy="414" r="5" fill="#8a8a8a"/>' for wx in (480, 680))
@@ -1105,6 +970,7 @@ def carnival(dark):
     for k in range(8):
         o += FE.back_person(470 + k * 34, 480, 40 + (k * 7) % 8, nightc(tops[k % 6], dark), nightc(HAIRS[k % 7], dark), SKINS[k % 6], hat=cols[k % 6] if k % 3 == 0 else None)
     o += confetti(60, 34, cols)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1127,10 +993,9 @@ def music_day(dark):
         o += stars(50, 21, "#fff", 140)
     else:
         o += cloud(160, 60, .8, "#fff0e0", .9, 20, 90)
-    walls = ["#e8c8a0", "#f2dcb0", "#d8a888", "#e8d0b8"]
-    for k in range(14):
-        o += facade(-360 + k * 80, 360, 76, 160 + (k * 29) % 50, walls[k % 4], "#8a4a3a", dark, k + 40, shutters=["#5a7a8a", "#7a5a3a"][k % 2])
-    o += f'<rect x="-360" y="360" width="1080" height="120" fill="{big(nightc("#a89a88", dark))}"/>' + FE.cobbles(366, 480, -360, 720, nightc("#a89a88", dark), nightc("#8a7c6a", dark), 22)
+    o += ST.terrace([(80, ST.southern(80, h, wall, sh, "#94503a", dark, k)) for k, (h, wall, sh) in enumerate(
+        ((164, "#ecd0a6", "#5a7a8a"), (196, "#dcae8c", "#7a5a3a"), (178, "#f4e0b6", "#4f7a68"), (204, "#ecd4bc", "#6a5a7a")))],
+        [0, 1, 2, 3, 1, 0, 3, 2, 1, 3, 0, 2, 3, 1]) + ST.paving(dark, "#b0a18e")
     for x in (-300, -80, 140, 380):
         o += string_lights(x, 150, x + 220, 150, 26, 14, dark)
     # the stage: plank floor, a truss with spotlights, speakers, a drum kit
@@ -1163,6 +1028,7 @@ def music_day(dark):
         o += FE.back_person(x, 480, 34 + (k * 7) % 8, nightc(tops[k % 7], dark), nightc(HAIRS[k % 7], dark), SKINS[k % 6])
     for k in range(6):
         o += music_note(500 + k * 36, 250 - (k % 2) * 20, "#2a2a30" if not dark else "#fff0c0", 4 + k % 3, k * 1.1)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1264,13 +1130,14 @@ def eiffel(x, base, h, c, lit, dark):
 
 
 def jets(dark):
-    """La Patrouille de France: three jets crossing the sky trailing blue, white and red smoke."""
+    """La Patrouille de France: three jets crossing the sky trailing blue, white and red smoke, from beyond
+    the left edge until their smoke has left the right one."""
     o = ""
     for k in range(3):
         y = 96 + k * 12
         jet = (f'<path d="M0 0l-14-2-4-6h-3l2 7-8 1v2l8 1-2 7h3l4-6 14-2q4-1 0-2z" fill="#3a4250"/><path d="M-2 0h-26" stroke="#5a6270" stroke-width=".8"/>'
                f'<rect x="-280" y="-3" width="270" height="6" fill="url(#smoke{k})"/>')
-        o += motion(f'<g transform="translate(300 {y})"><animateTransform attributeName="transform" type="translate" values="-100 {y + 30};900 {y - 20}" dur="9s" begin="-{2 + k * .15}s" repeatCount="indefinite"/>{jet}</g>')
+        o += motion(f'<g transform="translate(300 {y})"><animateTransform attributeName="transform" type="translate" values="-400 {y + 36};1030 {y - 24}" dur="13s" begin="-{4.5 + k * .1:.1f}s" repeatCount="indefinite"/>{jet}</g>')
     return o
 
 
@@ -1282,19 +1149,19 @@ def bastille_day(dark):
     if dark:
         o += stars(50, 14, "#fff", 140)
         for i, (fx, fy, rr, n, c, dl) in enumerate(((560, 110, 44, 26, "#4a7aff", 0), (650, 160, 34, 22, "#ffffff", 1.1), (470, 150, 30, 20, "#ff4a4a", 2.2), (680, 90, 26, 18, "#ffd86a", 1.6), (220, 120, 34, 20, "#ffffff", .7))):
-            o += nicholas_firework(i, fx, fy, rr, n, c, dl, dark)
+            o += shell(i, fx, fy, rr, n, c, dl)
     else:
         o += cloud(150, 70, .9, "#ffffff", .9, 20, 90) + cloud(420, 46, .6, "#ffffff", .85, -10, 80) + jets(dark)
     o += ridge(270, 6, 10, 15, "#b8c8d8" if not dark else "#1a2244", op=.9)
+    # the lawns and clipped trees of the Champ-de-Mars at the foot of the tower
+    far = ("#8fb48a", "#6f9a68") if not dark else ("#182c2a", "#12221f")
+    o += "".join(f'<ellipse cx="{x}" cy="{338 - (x // 9) % 4}" rx="{13 + x % 5}" ry="{12 + x % 3}" fill="{far[(x // 18) % 2]}"/>' for x in range(420, 720, 18)) + f'<path d="M400 336H720V364H400z" fill="{far[1]}"/>'
     o += eiffel(560, 352, 300, "#5e4a3a", dark, dark)
     # Haussmann buildings: cream stone, zinc mansard roofs, balconies; the trees of the quays
-    for k in range(15):
-        x = -360 + k * 74
-        if 470 < x < 640:
-            continue
-        o += facade(x, 360, 70, 130 + (k * 13) % 20, "#eee2cc", "#7a8494", dark, k + 60, balcony=True, floors=3)
+    o += ST.terrace([(74, ST.haussmann(74, h, dark, k)) for k, h in enumerate((132, 138, 126, 134))],
+                    [0, 1, 2, 3, 1, 0, 3, 2, 1, 0, 3, 2, 1, 3, 0], skip=lambda x, w: 440 < x + w / 2 < 660)
     o += "".join(leafy(x, 380, 90, dark, 100 + x) for x in (-300, -120, 60, 240, 690))
-    o += f'<rect x="-360" y="370" width="1080" height="110" fill="{big(nightc("#b0a490", dark))}"/>'
+    o += ST.paving(dark, "#b8ac98", 362)
     for fx in (-330, -182, 40, 188, 336):
         o += motion(f'<g>{sway(fx, 232, 4, 3 + (fx % 5) * .3, fx % 3)}<path d="M{fx} 232l4 -16" stroke="#5a5a5a" stroke-width="1"/><rect x="{fx + 4}" y="214" width="5" '
             f'height="12" fill="#2a5ad8"/><rect x="{fx + 9}" y="214" width="5" height="12" fill="#fff"/><rect x="{fx + 14}" y="214" width="5" height="12" fill="#e8303a"/></g>')
@@ -1304,8 +1171,8 @@ def bastille_day(dark):
     o += bunting(-360, 200, 720, 214, 26, 44, ["#2a5ad8", "#ffffff", "#e8303a"], "#5a5a5a", 12, 5, "tri")
     # the crowd waves little flags
     tops = ["#3a5a8a", "#f2f0ea", "#c84a3a", "#2a2a2a", "#e8a82a", "#5a8a4a"]
-    for k in range(13):
-        x = 420 + k * 24 + (k % 2) * 6
+    for k in range(10):
+        x = 492 + k * 24 + (k % 2) * 6
         o += FE.back_person(x, 480, 34 + (k * 7) % 8, nightc(tops[k % 6], dark), nightc(HAIRS[k % 7], dark), SKINS[k % 6])
         if k % 3 == 1:
             fx, fy = x + 8, 480 - 40
@@ -1317,6 +1184,7 @@ def bastille_day(dark):
     o += figure(440, 466, 198, "#2a3a6a", "#c8c0b0", SKINS[0], HAIRS[3], pose=("wave", (-8, -50)), hair_style="long", dress=-20, dark=dark,
                 hold=lambda hr, hl, u: flagk(hr, hl, u))
     o += figure(380, 470, 126, "#f2f0ea", "#2a3a6a", SKINS[0], HAIRS[3], kind="child", pose=("up", "down"), hat="beret", hair_style="short", dark=dark, hold=flagk)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1339,7 +1207,7 @@ def oktoberfest(dark):
     if dark:
         o += stars(40, 12, "#fff", 150)
     else:
-        o += cloud(160, 70, .9, "#ffffff", .9, 20, 90) + cloud(470, 50, .7, "#ffffff", .85, -12, 80)
+        o += cloud(160, 70, .9, "#ffffff", .9, 0, 90) + cloud(470, 50, .7, "#ffffff", .85, -12, 80)
     o += ridge(270, 10, 10, 13, "#a8c0a8" if not dark else "#1a2440", op=.9)
     # the Ferris wheel behind the tents
     cx, cy, rr = 250, 190, 100
@@ -1355,27 +1223,49 @@ def oktoberfest(dark):
             o += motion(f'<circle cx="{F(cx + (rr + 4) * math.cos(a))}" cy="{F(cy + (rr + 4) * math.sin(a))}" r="1.6" fill="#fff0b0">{SC.twinkle(1.2 + k % 3 * .3, k * .2)}</circle>')
     o += f'<circle cx="{cx}" cy="{cy}" r="6" fill="{wheel}"/>'
     # the festival tent: blue and white striped roof, timber front, flags
-    o += f'<path d="M260 250L480 200L720 250V360H260z" fill="{nightc("#f4f2ea", dark)}"/>'
-    o += "".join(f'<path d="M{260 + k * 23} {250 - min(k, 20 - k) * 2.3:.0f}L{272 + k * 23} {250 - min(k + .5, 19.5 - k) * 2.3:.0f}V262H{260 + k * 23}z" fill="{nightc("#2a6ac8", dark)}"/>' for k in range(0, 20, 2))
-    o += f'<path d="M260 250L480 200L720 250" stroke="{nightc("#1a4a9a", dark)}" stroke-width="3" fill="none"/>'
+    # smaller tents and chestnut trees behind
+    for tx, tw in ((-330, 190), (-60, 170)):
+        o += f'<path d="M{tx} 326L{tx + tw / 2:.0f} 286L{tx + tw} 326V362H{tx}z" fill="{nightc("#efece2", dark)}"/>' + "".join(f'<path d="M{F(tx + tw / 2)} 286L{F(tx + q * tw / 10)} 326V340H{F(tx + (q + 1) * tw / 10)}V326z" '
+            f'fill="{nightc("#c83a3a" if tx < -99 else "#2a6ac8", dark)}"/>' for q in range(0, 10, 2))
+        o += f'<path d="M{tx} 340h{tw}v22h{-tw}z" fill="{nightc("#a8743a", dark)}"/>'
+    o += leafy(104, 364, 96, dark, 61) + leafy(-120, 364, 104, dark, 62)
+    o += f'<path d="M260 250L490 200L720 250V360H260z" fill="{nightc("#f4f2ea", dark)}"/>'
+    o += "".join(f'<path d="M490 200L{260 + k * 23} 250V262H{283 + k * 23}V250z" fill="{nightc("#2a6ac8", dark)}"/>' for k in range(0, 20, 2))
+    o += f'<path d="M260 250L490 200L720 250" stroke="{nightc("#1a4a9a", dark)}" stroke-width="3" fill="none"/>'
     timber = nightc("#a8743a", dark)
     o += f'<rect x="260" y="262" width="460" height="98" fill="{timber}"/>' + "".join(f'<path d="M{260 + k * 20} 262v98" stroke="{blend(timber, "#000000", .25)}" stroke-width="1"/>' for k in range(24))
     for k in range(6):
         wx = 290 + k * 72
         o += f'<path d="M{wx} 330v-44q16-14 32 0v44z" fill="{"#ffc861" if dark else blend(timber, "#000000", .45)}"/>'
     o += f'<path d="M260 262h460" stroke="{blend(timber, "#ffffff", .3)}" stroke-width="3"/>'
+    # a garland of fir and ribbons under the eaves, the sign of the tent
+    o += "".join(f'<path d="M{260 + k * 46} 266q23 20 46 0" stroke="{nightc("#3a6a3a", dark)}" stroke-width="6" fill="none"/>'
+        f'<path d="M{260 + k * 46} 266q23 20 46 0" stroke="{nightc("#6a9a4a", dark)}" stroke-width="5" stroke-dasharray="1.4 3" fill="none"/>'
+                 f'<path d="M{260 + k * 46} 262l-5 16 5-3 5 3z" fill="{nightc("#f4f2ea" if k % 2 else "#2a6ac8", dark)}"/>' for k in range(10))
+    o += (f'<path d="M412 236h156v24H412z" fill="{nightc("#6a4420", dark)}"/><path d="M415 239h150v18H415z" fill="{nightc("#f8f2e0", dark, .2)}"/>'
+          f'<text x="490" y="253" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#1a4a9a">BIERZELT</text>')
     for k, fx in enumerate((300, 420, 560, 680)):
         o += f'<path d="M{fx} 262v-90" stroke="#e8e6e0" stroke-width="2.4"/>'
         rh = "".join(f'<path d="M{fx + (c * 5)} {176 + r_ * 6}l2.5-3 2.5 3-2.5 3z" fill="{"#2a6ac8" if (c + r_) % 2 else "#ffffff"}"/>' for c in range(4) for r_ in range(5))
         o += motion(f'<g>{sway(fx, 176, 5, 3 + k * .4, k)}{rh}</g>')
-    o += f'<rect x="-360" y="360" width="1080" height="120" fill="{big(nightc("#c8b898", dark))}"/><path d="M-360 362H720" stroke="#fff" stroke-width="1" opacity=".3"/>'
+    o += ST.paving(dark, "#c9ba9c", rows=9, col=60, seed=8)
     o += lebkuchen_stall(150, 366, dark) + barrel(712, 396, 1.3, dark) + barrel(690, 400, 1.1, dark)
     tops = ["#2a5a3a", "#f2f0ea", "#5a3a22", "#4a7ac8", "#c83a3a"]
-    for k in range(5):
-        o += FE.back_person(250 + k * 34, 420, 40, nightc(tops[k], dark), nightc(HAIRS[k + 1], dark), SKINS[k])
-    o += bunting(-360, 150, 260, 140, 18, 30, ["#2a6ac8", "#ffffff"], "#5a5a5a", 11, 5, "tri")
+    # drinkers seen from behind at their long table: the table, the drinkers, then their bench
+    wood = nightc("#9a6a34", dark)
+    for x0, n, y in ((-190, 6, 402), (206, 5, 408)):
+        w = n * 32 + 16
+        o += f'<path d="M{x0 - 8} {y - 12}h{w + 16}l-8 8h{-w}z" fill="{blend(wood, "#ffffff", .2)}"/><path d="M{x0} {y - 4}h{w}v5h{-w}z" fill="{wood}"/>'
+        o += "".join(stein(x0 + 24 + k * 32, y - 8, 1.1) for k in range(n)) + pretzel(x0 + 42, y - 13, .7)
+        for k in range(n):
+            o += FE.back_person(x0 + 22 + k * 32, y + 24, 42 + (k * 5) % 6, nightc(tops[k % 5], dark), nightc(HAIRS[(k + 1) % 7], dark), SKINS[k % 6], hat="#3a5a3a" if k % 3 == 1 else None)
+        o += (f'<path d="M{x0 - 2} {y + 22}h{w + 4}v6h{-w - 4}z" fill="{blend(wood, "#ffffff", .12)}"/><path d="M{x0 - 2} {y + 28}h{w + 4}" stroke="#000" stroke-width="1.4" opacity=".3"/>'
+              f'<path d="M{x0 + 14} {y + 28}l-6 18M{x0 + 14} {y + 28}l6 18M{x0 + w - 14} {y + 28}l-6 18M{x0 + w - 14} {y + 28}l6 18" stroke="{nightc("#4a4a50", dark)}" stroke-width="2.4"/>')
+    o += f'<path d="M34 366V130" stroke="{nightc("#d8d4c8", dark)}" stroke-width="3.4"/><circle cx="34" cy="129" r="3.4" fill="#d8a83a"/>'
+    o += bunting(-360, 150, 34, 136, 18, 20, ["#2a6ac8", "#ffffff"], "#5a5a5a", 11, 5, "tri") + bunting(34, 136, 300, 178, 20, 13, ["#2a6ac8", "#ffffff"], "#5a5a5a", 11, 5, "tri")
     # a beer bench with steins and a giant pretzel
-    o += f'<rect x="420" y="392" width="200" height="8" fill="{nightc("#8a5a2a", dark)}"/><path d="M432 400v40M608 400v40" stroke="{nightc("#6a4420", dark)}" stroke-width="5"/>'
+    o += (f'<path d="M412 386h216l8 8H404z" fill="{nightc("#b8803e", dark)}"/><path d="M404 394h232v6H404z" fill="{nightc("#8a5a2a", dark)}"/>'
+          f'<path d="M430 400l-9 46M430 400l9 46M610 400l-9 46M610 400l9 46" stroke="{nightc("#4a4a50", dark)}" stroke-width="3.4"/>')
     o += stein(450, 392, 1.6) + stein(472, 392, 1.6) + pretzel(530, 380, 1.4)
     # a waitress in dirndl with an armful of steins, a man in lederhosen raising his
     steins = lambda hr, hl, u: "".join(stein(hr[0] + dx * u, hr[1] + 4 * u, 1.1 * u) for dx in (-6, 0, 6)) + "".join(stein(hl[0] + dx * u, hl[1] + 4 * u, 1.1 * u) for dx in (-6, 0, 6))  # noqa: E731
@@ -1383,26 +1273,64 @@ def oktoberfest(dark):
     o += figure(400, 470, 204, "#e8e2d4", "#5a3a22", SKINS[1], HAIRS[2], pose=("raise", "hip"), hat="tyrolean", beard="#5a3a22", hair_style="short", dark=dark,
                 hold=lambda hr, hl, u: stein(hr[0], hr[1] + 3 * u, 1.3 * u))
     o += f'<path d="M393 {470 - 80 * 2.04:.0f}v{34 * 2.04:.0f}M407 {470 - 80 * 2.04:.0f}v{34 * 2.04:.0f}" stroke="#5a3a22" stroke-width="3"/>'
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
 # ------------------------------------------------------------------------------- Saint Lucy, Holi
-def falu_house(x, base, w, h, dark, seed, candles=True):
-    """A Swedish cottage: Falu red board siding, white trims and corners, snow on the roof, an
-    advent candle arch in each window."""
-    red = nightc("#9a2a22", dark, .35)
-    snow = "#f6f8fc" if not dark else "#c8d2e6"
-    o = f'<rect x="{x}" y="{base - h}" width="{w}" height="{h}" fill="{red}"/>' + "".join(f'<path d="M{x + k * 4} {base - h}v{h}" stroke="#000" stroke-width=".5" opacity=".2"/>' for k in range(int(w / 4)))
-    o += f'<path d="M{x - 6} {base - h + 1}l{F(w / 2 + 6)} {F(-w * .45)}l{F(w / 2 + 6)} {F(w * .45)}z" fill="{nightc("#3a3a40", dark)}"/>'
-    o += f'<path d="M{x - 7} {base - h + 1}l{F(w / 2 + 7)} {F(-w * .45 - 1)}l{F(w / 2 + 7)} {F(w * .45 + 1)}l-4 2-{F(w / 2 + 3)}-{F(w * .42)}-{F(w / 2 + 3)} {F(w * .42)}z" fill="{snow}"/>'
-    o += f'<path d="M{x} {base}v-{h}M{x + w} {base}v-{h}" stroke="#f4f2ec" stroke-width="3"/>'
-    for c in range(max(1, int(w / 40))):
-        wx, wy = x + 10 + c * 40, base - h + 14
-        o += (f'<rect x="{wx}" y="{wy}" width="20" height="24" fill="{"#ffc861" if dark else "#5a6a7a"}"/><rect x="{wx - 2}" y="{wy - 2}" width="24" '
-              f'height="28" fill="none" stroke="#f4f2ec" stroke-width="3"/><path d="M{wx + 10} {wy}v24M{wx} {wy + 12}h20" stroke="#f4f2ec" stroke-width="1.6"/>')
-        if candles:
-            o += f'<path d="M{wx + 2} {wy + 22}l8-8 8 8z" fill="#3a2a1a"/>' + "".join(f'<rect x="{wx + 3 + k * 2.4:.1f}" y="{wy + 17 - min(k, 6 - k) * 1.6:.1f}" width="1" height="3" fill="#fff6d0"/>' for k in range(7))
-    o += f'<rect x="{x + w - 22}" y="{base - 30}" width="14" height="30" fill="{blend(red, "#000000", .3)}"/><path d="M{x - 6} {base}h{w + 12}" stroke="{snow}" stroke-width="6"/>'
+def falu_house(x, base, w, h, dark, seed):
+    """A Swedish cottage in Falu red: battens over the boards, white corner boards and window trims,
+    a slab of snow on the roof with icicles, a brick chimney that smokes, a porch lamp by the door,
+    an advent arch of candles in each window."""
+    red, white = nightc("#9c2c23", dark, .3), "#f8f6f0" if not dark else "#b4b8cc"
+    snow, blue = ("#fbfcfe", "#cfdaec") if not dark else ("#c8d2e6", "#93a2c4")
+    r = random.Random(seed)
+    rise = round(w * .42)
+    m = x + w / 2
+    o = f'<path d="M{x} {base}v{-h}L{F(m)} {base - h - rise}L{x + w} {base - h}v{h}z" fill="{red}"/>'
+    o += f'<path d="{"".join(f"M{x + 4 + k * 5} {base}v{-round(h + rise * (1 - abs(2 * (4 + k * 5) / w - 1)))}" for k in range(int((w - 4) / 5)))}" stroke="#000" stroke-width=".8" opacity=".22"/>'
+    o += f'<path d="M{x + w} {base}v{-h}h-7v{h}z" fill="#000" opacity=".16"/>'
+    cx = x + w * (.7 if seed % 2 else .24)
+    cy = base - h - rise * (1 - abs(2 * (cx - x) / w - 1))
+    o += f'<path d="M{F(cx - 5)} {F(cy + 4)}v-22h11v22z" fill="{nightc("#a8604a", dark)}"/><path d="M{F(cx - 6)} {F(cy - 18)}h13v-4h-13z" fill="{snow}"/>'
+    o += motion("".join(f'<circle cx="{F(cx)}" cy="{F(cy - 28)}" r="4" fill="{"#e8ecf4" if not dark else "#5a6488"}" opacity="0"><animate attributeName="cy" values="{F(cy - 26)};{F(cy - 62)}" dur="6s" begin="-{q * 2}s" repeatCount="indefinite"/>'
+                        f'<animate attributeName="opacity" values="0;.5;0" dur="6s" begin="-{q * 2}s" repeatCount="indefinite"/><animate attributeName="r" values="3;9" dur="6s" begin="-{q * 2}s" repeatCount="indefinite"/>'
+                            f'</circle>' for q in range(3)))
+    # roof: white barge boards under a thick, uneven slab of snow
+    o += f'<path d="M{x - 7} {base - h + 6}L{F(m)} {base - h - rise - 2}L{x + w + 7} {base - h + 6}" stroke="{white}" stroke-width="4" fill="none"/>'
+    o += (f'<path d="M{x - 10} {base - h + 6}Q{x - 9} {base - h - 2} {x - 2} {base - h - 5}L{F(m - 5)} {base - h - rise - 10}q5-3 10 0L{x + w + 2} {base - h - 5}q8 4 8 11l-6-1L{F(m)} {base - h - rise + 1}L{x - 4} {base - h + 5}z" fill="{snow}"/>'
+          f'<path d="M{F(m)} {base - h - rise + 1}L{x + w + 4} {base - h + 5}l5 1q0-5-4-8L{F(m)} {base - h - rise - 5}z" fill="{blue}" opacity=".7"/>')
+    ice = "".join(f"M{F(px)} {F(py)}l1 {F(r.uniform(4, 8))} 1-{F(3)}z" for px, py in ((x - 5 + q * 6, base - h + 6 - q * 5.2) for q in range(4)))
+    o += f'<path d="{ice}" fill="{snow}"/><path d="M{x + 1} {base}v{-h}M{x + w - 1} {base}v{-h}" stroke="{white}" stroke-width="3.4"/>'
+    dx = x + w * (.62 if w < 100 else .44)
+    spots = [x + 9] + ([x + w - 29] if w < 100 else [x + w - 31, x + w - 58])
+    if w < 100:
+        dx = x + w / 2 - 8
+    for wx in spots:
+        wy = base - h + 12
+        o += (f'<path d="M{F(wx - 3)} {wy - 3}h26v33h-26z" fill="{white}"/><path d="M{F(wx)} {wy}h20v26h-20z" fill="{"#ffc861" if dark else "#5d7186"}"/>'
+              f'<path d="M{F(wx + 10)} {wy}v26M{F(wx)} {wy + 13}h20" stroke="{white}" stroke-width="1.6"/><path d="M{F(wx + 2)} {wy + 25}q8-15 16 0" stroke="#5a3a1e" stroke-width="1.6" fill="none"/>'
+              + f'<path d="{"".join(f"M{F(wx + 3 + q * 2.8)} {F(wy + 21 - math.sin((q + .5) * math.pi / 5) * 8)}v-3" for q in range(5))}" stroke="#fffbe8" stroke-width="1.3"/>'
+              f'<path d="M{F(wx - 4)} {wy + 30}h28" stroke="{snow}" stroke-width="3.6" stroke-linecap="round"/>')
+    o += (f'<path d="M{F(dx - 2)} {base}v-36h20v36z" fill="{white}"/><path d="M{F(dx + 1)} {base}v-33h14v33z" fill="{nightc("#2f5a4a", dark)}"/>'
+        f'<path d="M{F(dx + 3)} {base - 4}v-10h10v10zM{F(dx + 3)} {base - 18}v-11h10v11z" stroke="#000" stroke-width=".8" fill="none" opacity=".35"/>'
+          f'<path d="M{F(dx + 8)} {base - 26}m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0" stroke="{nightc("#4a8a4a", dark)}" stroke-width="2.4" fill="none"/><path d="M{F(dx + 6.5)} {base - 22}l1.5-2 1.5 2 .5 3-2-1.5-2 1.500z" fill="#d8242f"/>'
+          f'<path d="M{F(dx - 4)} {base - 37}h24" stroke="{snow}" stroke-width="4" stroke-linecap="round"/>')
+    return o + f'<path d="M{x - 8} {base + 3}q{w * .2:.0f}-9 {w * .45:.0f}-4t{w * .55 + 16:.0f} 2v4h{-w - 16}z" fill="{snow}"/>'
+
+
+def white_church(x, base, dark):
+    """A whitewashed country church on its rise: a tower with a shingled spire, a nave, lit windows."""
+    w, sh = ("#f6f4ee", "#d8dce6") if not dark else ("#8b95b6", "#6a7498")
+    slate, snow, glass = nightc("#454b58", dark), "#fbfcfe" if not dark else "#c8d2e6", "#ffc861" if dark else "#5d7186"
+    o = (f'<path d="M{x} {base}v-46h84v46z" fill="{w}"/><path d="M{x + 60} {base}v-46h24v46z" fill="{sh}"/><path d="M{x - 2} {base - 44}l12-26h66l12 26z" fill="{slate}"/>'
+        f'<path d="M{x} {base - 50}l10-22h66l10 22-6 2-4-6-8 5-9-7-10 6-12-6-11 6-10-6-8 7z" fill="{snow}"/>'
+         f'<path d="M{x - 26} {base}v-92h28v92z" fill="{w}"/><path d="M{x - 6} {base}v-92h8v92z" fill="{sh}"/><path d="M{x - 30} {base - 90}l5-14q10-14 13-52q3 38 13 52l5 14z" fill="{slate}"/>'
+             f'<path d="M{x - 25} {base - 104}q10-14 13-52q-2 40-6 52z" fill="{snow}" opacity=".85"/>'
+         f'<path d="M{x - 12} {base - 156}v-13M{x - 16} {base - 164}h8" stroke="#c8a858" stroke-width="1.8"/><circle cx="{x - 13}" cy="{base - 76}" r="6" fill="{snow}" stroke="{slate}" stroke-width="1.2"/>'
+             f'<path d="M{x - 13} {base - 76}v-4M{x - 13} {base - 76}l3 1" stroke="{slate}" stroke-width="1"/>'
+         f'<path d="M{x - 17} {base - 46}v-11q4-6 8 0v11z" fill="{glass}"/><path d="M{x - 19} {base}v-20q6-8 12 0v20z" fill="{nightc("#6a4428", dark)}"/>')
+    o += "".join(f'<path d="M{x + 14 + k * 20} {base - 10}v-20q5-7 10 0v20z" fill="{glass}"/><path d="M{x + 19 + k * 20} {base - 10}v-23M{x + 14 + k * 20} {base - 21}h10" stroke="{w}" stroke-width="1"/>' for k in range(3))
     return o
 
 
@@ -1421,13 +1349,12 @@ def saint_lucy(dark):
     for k in range(40):
         conifer(-350 + k * 28 + (k * 7) % 9, 286, 26 + (k * 11) % 16, "#2a4a4a" if not dark else "#0c1a2a", "#e8eef8" if not dark else "#b8c4dc", random.Random(k + 7), parts)
     o += "".join(f'<path d="{"".join(d)}" fill="{c}"/>' for c, d in parts.items())
+    o += white_church(188, 300, dark)
     for k in range(9):
         x = -340 + k * 112
-        o += falu_house(x, 340, 86 + (k * 13) % 24, 56 + (k * 7) % 14, dark, k)
-    wch = "#f4f2ec" if not dark else "#7a84a4"
-    o += (f'<rect x="150" y="250" width="70" height="44" fill="{wch}"/><path d="M146 252l39-26 39 26z" fill="{nightc("#3a3a40", dark)}"/><rect x="128" y="214" width="24" height="80" fill="{wch}"/>'
-          f'<path d="M126 216l14-40 14 40z" fill="{nightc("#3a3a40", dark)}"/><path d="M140 176v-10M136 171h8" stroke="#c8a858" stroke-width="1.4"/>'
-          + "".join(f'<path d="M{164 + k * 16} 286v-18q4-6 8 0v18z" fill="{"#ffc861" if dark else "#5a6a7a"}"/>' for k in range(3)))
+        if k == 4:
+            continue
+        o += falu_house(x, 342, 86 + (k * 13) % 24, 58 + (k * 7) % 14, dark, k)
     snow = "#eef2fa" if not dark else "#c4cee4"
     o += f'<path d="M-360 338Q100 326 760 344V480H-360z" fill="{big(snow)}"/><path d="M-360 400Q200 386 760 412" stroke="#b8c4dc" stroke-width="1.4" fill="none"/>'
     # the procession: Lucia with her crown of candles and red sash, her attendants with candles,
@@ -1447,21 +1374,30 @@ def saint_lucy(dark):
     o += figure(560, 452, 192, "#fbf9f4", "#fbf9f4", SKINS[0], HAIRS[4], pose=("front", "front"), dress=-2, hair_style="long", hat="candles", belt="#c8202a", dark=dark, smile=False, hold=buns)
     o += f'<path d="M{560 - 9.5 * 1.92:.0f} {452 - 48 * 1.92:.0f}q{9.5 * 1.92:.0f} 6 {19 * 1.92:.0f} 0" stroke="#c8202a" stroke-width="5" fill="none"/>'
     o += figure(640, 458, 186, "#fbf9f4", "#fbf9f4", SKINS[5], HAIRS[2], pose=("front", "front"), dress=-2, hair_style="bun", hat="wreath", dark=dark, hold=cand)
-    for lx in (300, 330, 700):
-        o += (f'<circle cx="{lx}" cy="466" r="9" fill="#f6f8fc"/><circle cx="{lx}" cy="452" r="7" fill="#eef2f8"/><circle cx="{lx}" cy="441" r="5" fill="#f6f8fc"/>'
-              f'<path d="M{lx - 3} 458h6v5h-6z" fill="{"#ffc861" if dark else "#c8d0dc"}"/>' + (flame(lx, 462, .5, lx % 4) if dark else ""))
+    lit, side = ("#fbfdff", "#b9c8e2") if not dark else ("#d6deee", "#8e9dc0")
+    for lx in (306, 524, 700):  # snow lanterns: a pyramid of snowballs around a candle
+        o += f'<ellipse cx="{lx}" cy="472" rx="22" ry="3.6" fill="{side}" opacity=".7"/><path d="M{lx - 9} 470l9-30 9 30z" fill="{"#ffd27a" if dark else "#ffe9b8"}"/>' + flame(lx, 462, .8, lx % 4)
+        o += "".join(f'<circle cx="{F(lx + bx)}" cy="{by}" r="5.6" fill="{side}"/>'
+            f'<circle cx="{F(lx + bx - .8)}" cy="{by - .8:.1f}" r="4.7" fill="{lit}"/>' for bx, by in ((-14, 467), (-5, 468), (5, 468), (14, 467), (-10, 458), (10, 458), (-6, 449), (6, 449), (0, 441)))
     o += straw_goat(250, 470, 1.4)
     r = random.Random(14)
     o += "".join(falling('<circle r="1.5" fill="#fff"/>', r.uniform(-50, 720), r.uniform(-40, 40), r.uniform(10, 18), r.uniform(0, 16), False) for _ in range(44))
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
 def gulal_puff(x, y, c, dur, delay, size=26):
-    """A cloud of colored powder thrown in the air: billowing lumps that swell and fade."""
+    """A handful of powder thrown in the air: a soft, uneven cloud, denser at its heart, that breaks
+    into grains at the edge, swells and thins out."""
     r = random.Random(int(x * 3 + y))
-    lumps = "".join(f'<ellipse cx="{F(r.uniform(-size, size) * .6)}" cy="{F(r.uniform(-size, size) * .4)}" rx="{F(r.uniform(.3, .6) * size)}" ry="{F(r.uniform(.25, .45) * size)}" fill="{c}"/>' for _ in range(7))
-    return motion(f'<g transform="translate({x} {y})"><g opacity=".7"><animate attributeName="opacity" values="0;.85;0" keyTimes="0;.2;1" dur="{dur}s" begin="-{delay}s" '
-        f'repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values=".2;1;1.5" keyTimes="0;.3;1" dur="{dur}s" begin="-{delay}s" repeatCount="indefinite"/>{lumps}</g></g>')
+    uid = f"gul{x}"
+    soft = f'<radialGradient id="{uid}"><stop offset="0" stop-color="{c}" stop-opacity=".62"/><stop offset=".55" stop-color="{c}" stop-opacity=".3"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>'
+    lumps = "".join(f'<ellipse cx="{F(r.gauss(0, size * .5))}" cy="{F(r.gauss(0, size * .3))}" rx="{F(r.uniform(.5, .95) * size)}" ry="{F(r.uniform(.4, .75) * size)}" fill="url(#{uid})"/>' for _ in range(9))
+    grains = "".join(f"M{F(r.gauss(0, size * .8))} {F(r.gauss(0, size * .55))}h0" for _ in range(70))
+    dust = f'<path d="{grains}" stroke="{c}" stroke-width="1.5" stroke-linecap="round"/><path d="{"".join(f"M{F(r.gauss(0, size * .5))} "
+        f"{F(r.gauss(0, size * .35))}h0" for _ in range(24))}" stroke="{blend(c, "#ffffff", .5)}" stroke-width="1.3" stroke-linecap="round"/>'
+    return soft + motion(f'<g transform="translate({x} {y})"><g><animate attributeName="opacity" values="0;1;0" keyTimes="0;.2;1" dur="{dur}s" begin="-{delay}s" '
+        f'repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values=".2;1;1.5" keyTimes="0;.3;1" dur="{dur}s" begin="-{delay}s" repeatCount="indefinite"/>{lumps}{dust}</g></g>')
 
 
 def splash(x, y, s, cols, seed):
@@ -1517,10 +1453,10 @@ def holi(dark):
     if dark:
         o += stars(50, 25, "#fff", 160) + '<circle cx="140" cy="80" r="16" fill="#f8f2dc"/>'
     else:
-        o += cloud(160, 70, .9, "#ffffff", .9, 20, 90)
+        o += cloud(160, 70, .9, "#ffffff", .9, 0, 90)
     o += FE.haveli(-120, 360, dark)
     o += FE.haveli(140, 360, dark, clear=((318, 740),))
-    o += f'<rect x="-360" y="358" width="1080" height="122" fill="{big(nightc("#d8bc98", dark))}"/><path d="M-360 360H720" stroke="#fff" stroke-width="1" opacity=".3"/>'
+    o += ST.paving(dark, "#d8bc98", 358, rows=11, seed=6)
     r = random.Random(26)
     o += "".join(f'<ellipse cx="{F(r.uniform(-340, 720))}" cy="{F(r.uniform(372, 476))}" rx="{F(r.uniform(4, 16))}" ry="{F(r.uniform(1.6, 4))}" fill="{nightc(r.choice(cols), dark, .3)}" opacity=".55"/>' for _ in range(40))
     o += bunting(-360, 130, 720, 140, 22, 40, ["#f2b11a", "#e8306a", "#2a9a4a", "#f06a1a"], "#5a5a5a", 11, 5, "tri")
@@ -1569,6 +1505,7 @@ def holi(dark):
     o += splash(360, 420, 1.2, cols, 9)
     for k, (gx, gy) in enumerate(((600, 250), (520, 230), (690, 270), (450, 280), (640, 190))):
         o += gulal_puff(gx, gy, cols[k % 6], 3.2 + k % 3 * .6, k * .9, 30 + k % 2 * 10)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1600,6 +1537,17 @@ def calavera(x, y, s, c):
         f'{F(-3 * s)} {F(10 * s)} 0" stroke="#2a9a4a" stroke-width="{F(.9 * s)}" fill="none" stroke-dasharray="{F(1 * s)} {F(.8 * s)}"/>')
 
 
+def drape(x, y, w, h, c, dark):
+    """A tier of the altar: its top seen from slightly above, a cloth in folds, a scalloped lace hem."""
+    c = nightc(c, dark, .3)
+    n = round(w / 16)
+    st = w / n
+    folds = "".join(f"M{F(x + (k + .5) * st)} {y}l{F(-3 + k % 3)} {h}h{5 + k % 3}l{F(-1 - k % 2)} {-h}z" for k in range(n))
+    return (f'<path d="M{x} {y}h{w}v{h}h{-w}z" fill="{c}"/><path d="{folds}" fill="#000" opacity=".1"/><path d="M{x + w} {y}v{h}h-16v{-h}z" fill="#000" opacity=".12"/>'
+            f'<path d="M{x - 3} {y - 6}h{w + 6}l-3 7h{-w}z" fill="{blend(c, "#ffffff", .3)}"/><path d="M{x} {y + h - 6}h{w}v6{"q" + F(-st / 4) + " 5 " + F(-st / 2) + " 0"}{("q" + F(-st / 4) + " 5 " + F(-st / 2) + " 0") * (2 * n - 1)}z" '
+            f'fill="{nightc("#fffaf0", dark, .3)}" opacity=".9"/><path d="{"".join(f"M{F(x + st / 4 + k * st / 2)} {y + h - 1}h0" for k in range(2 * n))}" stroke="{c}" stroke-width="2" stroke-linecap="round"/>')
+
+
 def day_of_the_dead(dark):
     defs = day_sky(dark, "#5aa8e8", "#a8d4f4", "#f8e4c8", "#0a0a2a", "#24184a", "#4a2a4a") + common_defs(dark, "#4a2a3a")
     cols = ["#e8306a", "#f2b11a", "#2a9a8a", "#3a6ae8", "#9a3ac8", "#f06a1a"]
@@ -1609,22 +1557,13 @@ def day_of_the_dead(dark):
     else:
         o += cloud(180, 60, .8, "#ffffff", .9, 20, 90)
     # a courtyard: colored plaster walls, an arcade, terracotta tiles
-    walls = ["#e86a8a", "#3a9ac8", "#f2c24a", "#e8885a", "#6ab88a"]
-    for k in range(10):
-        x = -360 + k * 110
-        wall = nightc(walls[k % 5], dark, .4)
-        o += f'<rect x="{x}" y="{170 + (k * 23) % 40}" width="110" height="{190 - (k * 23) % 40}" fill="{wall}"/><rect x="{x}" y="{170 + (k * 23) % 40}" width="110" height="6" fill="{blend(wall, "#ffffff", .25)}"/>'
-        o += f'<path d="M{x + 30} 360v-60q25-26 50 0v60z" fill="{blend(wall, "#000000", .4)}"/><rect x="{x + 18}" y="{200 + (k * 23) % 40}" width="20" height="26" fill="{"#ffc861" if dark else blend(wall, "#000000", .3)}"/>'
-        o += f'<rect x="{x + 72}" y="{200 + (k * 23) % 40}" width="20" height="26" fill="{"#ffc861" if dark and k % 2 else blend(wall, "#000000", .3)}"/>'
-    o += f'<rect x="-360" y="360" width="1080" height="120" fill="{big(nightc("#c8744a", dark, .4))}"/>'
-    o += "".join(f'<path d="M-360 {370 + k * 16}H720" stroke="{nightc("#a85a3a", dark, .4)}" stroke-width="1"/>' for k in range(7))
-    o += "".join(f'<path d="M{x + (k % 2) * 20} {370 + k * 16}v16" stroke="{nightc("#a85a3a", dark, .4)}" stroke-width="1"/>' for k in range(7) for x in range(-360, 720, 40))
+    o += ST.terrace([(108, ST.mexican(108, h, wall, trim, dark, k)) for k, (h, wall, trim) in enumerate(
+        ((186, "#e86a8a", "#a83a5a"), (166, "#3a9ac8", "#f2c24a"), (178, "#f2c24a", "#c8503a"), (160, "#e8885a", "#2f7a7a"), (172, "#6ab88a", "#e86a8a")))],
+        [0, 1, 2, 3, 4, 0, 3, 1, 2, 4]) + ST.paving(dark, "#c98058", rows=10)
     o += papel_picado(-360, 120, 720, 130, 20, 44, cols)
     # the ofrenda: three tiers draped with cloth, an arch of marigolds, candles, sugar skulls,
     # pan de muerto, framed photographs, a path of marigold petals
-    o += (f'<rect x="480" y="300" width="230" height="90" fill="{nightc("#f2ece0", dark, .3)}"/><rect x="500" y="250" width="190" '
-          f'height="52" fill="{nightc("#9a3ac8", dark, .3)}"/><rect x="520" y="210" width="150" height="42" fill="{nightc("#e8306a", dark, .3)}"/>')
-    o += "".join(f'<path d="M{480 + k * 10} 300l5 8 5-8" fill="{nightc(cols[k % 6], dark, .3)}"/>' for k in range(23))
+    o += drape(520, 210, 150, 42, "#e8306a", dark) + drape(500, 250, 190, 52, "#9a3ac8", dark) + drape(480, 300, 230, 88, "#f2ece0", dark)
     arch = "".join(marigold(595 + 120 * math.cos(a), 300 - 150 * math.sin(a), 5) for a in [math.pi * k / 26 for k in range(27)])
     o += arch
     for (fx, fc) in ((548, "#c8a068"), (595, "#8a6a4a"), (642, "#c8a068")):
@@ -1633,8 +1572,8 @@ def day_of_the_dead(dark):
     o += calavera(530, 246, 1.3, cols[2]) + calavera(660, 246, 1.3, cols[3]) + calavera(595, 296, 1.5, cols[0]) + calavera(520, 296, 1.2, cols[4]) + calavera(670, 296, 1.2, cols[1])
     o += ('<path d="M548 296q0-16 18-16t18 16z" fill="#d8903a"/><path d="M556 286l8-6M570 282l6 4M560 290h12" stroke="#a8641a" '
           'stroke-width="2.4" stroke-linecap="round"/><path d="M616 296q0-14 16-14t16 14z" fill="#d8903a"/><circle cx="632" cy="282" r="3" fill="#b8742a"/>')
-    for k, cx_ in enumerate((492, 510, 690, 704, 540, 650, 595)):
-        base_y = 386 if k < 4 else 340
+    for k, cx_ in enumerate((492, 510, 690, 704, 546, 650, 614)):
+        base_y = 388 if k < 4 else 299
         o += candle(cx_, base_y, 16 + k % 3 * 6, "#fbf2e0", k)
     for k in range(18):
         o += marigold(430 + k * 3 + (k % 3) * 6 - k * 6, 470 - k * 4, 3)
@@ -1652,6 +1591,7 @@ def day_of_the_dead(dark):
                 hold=lambda hr, hl, u: candle((hr[0] + hl[0]) / 2, hr[1] + 1 * u, 8 * u, "#fbf2e0", 3))
     for k in range(3):
         o += butterfly(420 + k * 90, 200 + k * 24, "#f07a1a", 10 + k * 2, k * 2.5, 80)
+    o += SC.veil(dark)
     return svg(o, defs)
 
 
@@ -1716,13 +1656,6 @@ def pendant_lamp(x, y0, y1, dark, c="#2a5a4a"):
         o += (f'<linearGradient id="lampbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".22"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></linearGradient>'
               f'<path d="M{x - 20} {y1 + 18}L{x - 90} {y1 + 150}H{x + 90}L{x + 20} {y1 + 18}z" fill="url(#lampbeam)"/>')
     return o
-
-
-def framed_picture(x, y, w, h, dark, sky="#a8c8e0", land="#7a9a5a"):
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{nightc("#8a6a3a", dark)}"/><rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="{h - 8}" fill="{nightc("#f4ecd8", dark)}"/>'
-            f'<rect x="{x + 8}" y="{y + 8}" width="{w - 16}" height="{h - 16}" fill="{nightc(sky, dark)}"/>'
-            f'<path d="M{x + 8} {y + h - 8}l{F((w - 16) * .3)} {F(-(h - 16) * .45)} {F((w - 16) * .2)} {F((h - 16) * .2)} {F((w - 16) * .2)} {F(-(h - 16) * .3)} {F((w - 16) * .3)} {F((h - 16) * .55)}z" fill="{nightc(land, dark)}"/>'
-            f'<path d="M{x} {y}l4 4M{x + w} {y}l-4 4" stroke="#000" stroke-width=".6" opacity=".2"/>')
 
 
 def dog(x, base, s, coat, dark, facing=1):
