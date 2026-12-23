@@ -379,64 +379,6 @@ def far_houses(dark):
     return o
 
 
-def dragon(dark):
-    xs = list(range(306, 661, 14))
-
-    def by(x, ph):
-        return 398 - 17 * math.sin((x - 306) / 44 + ph)
-
-    def path(ph, dy=0):
-        return "M" + " L".join(f"{x} {by(x, ph) + dy:.1f}" for x in xs)
-
-    def anim(dy=0):
-        return f'<animate attributeName="d" values="{";".join(path(p, dy) for p in (0, 2.1, 4.2, 6.283))}" dur="4.4s" repeatCount="indefinite"/>'
-
-    red, red2, gold, belly, fringe = ("#c8202c", "#9a121e", "#e8b33c", "#f4d27a", "#3aa06a") if not dark else ("#b11c28", "#7e0e18", "#d9a233", "#e8c46a", "#2e8a5a")
-    o = ""
-    skins = SKINS
-    for k in range(7):
-        x = 330 + k * 50
-        o += f'<path d="M{x} {by(x, 0) + 8:.0f}V430" stroke="#6a4a30" stroke-width="1.8"/>'
-        o += person(x - 3, 474, 56, "#f2c230" if k % 2 else "#e04a2a", "#1f1f2a", skins[k % 5], HAIRS[k % 3], arm="both",
-                    accent="#1f1f2a", shoes="#111")
-    # fringe below the body; the body ripples (motion layer), head, tail and pearl bob with it
-    body = f'<path d="{path(0, 10)}" stroke="{fringe}" stroke-width="7" stroke-dasharray="1.4 1.6" fill="none">{anim(10)}</path>'
-    body += f'<path d="{path(0)}" stroke="{red}" stroke-width="22" fill="none" stroke-linecap="round">{anim()}</path>'
-    body += f'<path d="{path(0, -4)}" stroke="#fff" stroke-width="3" fill="none" opacity=".14">{anim(-4)}</path>'
-    body += f'<path d="{path(0)}" stroke="{red2}" stroke-width="18" stroke-dasharray="2.6 3.4" fill="none" opacity=".55">{anim()}</path>'
-    body += f'<path d="{path(0, 2)}" stroke="{gold}" stroke-width="12" stroke-dasharray="1.2 4.8" stroke-dashoffset="2" fill="none" opacity=".55">{anim(2)}</path>'
-    body += f'<path d="{path(0, 8)}" stroke="{belly}" stroke-width="4" fill="none">{anim(8)}</path>'
-    body += f'<path d="{path(0, -11)}" stroke="{gold}" stroke-width="5" stroke-dasharray="2 5" fill="none">{anim(-11)}</path>'
-    # tail
-    body += f'<path d="M656 390q18-6 26-22q-2 14 4 20q-14 0-30 10z" fill="{gold}"><animateTransform attributeName="transform" type="rotate" values="-6 656 396;8 656 396;-6 656 396" dur="4.4s" repeatCount="indefinite"/></path>'
-    # head (leader's pole), with mane, horns, whiskers and an open jaw
-    hx, hy = 300, 394
-    head = (f'<path d="M{hx + 14} {hy - 16}q-14-12-30-6q-12 4-20 12l-4 7 16 1-13 9q8 5 20 4q14-2 24-10z" fill="{red}"/>'
-            f'<path d="M{hx - 40} {hy - 3}l16 1-13 9" fill="#fff" opacity=".9"/>'
-            f'<path d="M{hx - 38} {hy - 3}l2 3 2-3 2 3 2-3 2 3 2-3" stroke="#fff" stroke-width=".8" fill="none"/>'
-            f'<path d="M{hx - 40} {hy - 3}q-4-6 2-10q6-3 10 0" fill="{gold}"/>'
-            f'<circle cx="{hx - 36}" cy="{hy - 10}" r="1.4" fill="#2a1010"/>'
-            f'<ellipse cx="{hx - 13}" cy="{hy - 12}" rx="4.2" ry="3.2" fill="#fff"/><circle cx="{hx - 13.6}" cy="{hy - 12}" r="2" fill="#1a1010"/><circle cx="{hx - 14.4}" cy="{hy - 13}" r=".7" fill="#fff"/>'
-            f'<path d="M{hx - 19} {hy - 17}q6-5 12-1" stroke="#1a1010" stroke-width="1.4" fill="none"/>'
-            f'<path d="M{hx - 2} {hy - 18}q4-16 18-22M{hx + 6} {hy - 15}q8-12 20-12" stroke="{gold}" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
-            f'<path d="M{hx - 30} {hy + 8}q-10 8-6 20M{hx - 24} {hy + 10}q-4 10 2 16M{hx - 36} {hy}q-14 2-20 12" stroke="{belly}" stroke-width="1.6" fill="none"/>'
-            f'<path d="M{hx + 6} {hy - 18}q8 6 6 20q4-6 10-6q-2 8 2 14q-10 0-18-8z" fill="{fringe}"/>'
-            f'<path d="M{hx + 2} {hy - 20}q2 10 10 16M{hx + 8} {hy - 12}q4 6 8 8" stroke="{belly}" stroke-width="1" fill="none"/>'
-            f'<path d="M{hx - 12} {hy + 4}q8 6 18 2" stroke="{gold}" stroke-width="2" fill="none"/>')
-    body += f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0" dur="4.4s" repeatCount="indefinite"/>{head}</g>'
-    o += motion(body)
-    o += f'<path d="M{hx} {hy + 12}V430" stroke="#6a4a30" stroke-width="1.8"/>' + person(hx, 474, 56, "#e04a2a", "#1f1f2a", SKINS[2], HAIRS[0], arm="both", accent="#1f1f2a", shoes="#111")
-    # the pearl on its pole, held by the leader in front
-    px = 238
-    o += motion(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;-4 -10;0 0" dur="2.2s" repeatCount="indefinite"/>'
-          f'<path d="M{px + 8} 432L{px} 380" stroke="#6a4a30" stroke-width="1.6"/>'
-          f'<circle cx="{px}" cy="374" r="9" fill="url(#pearl)"/>'
-          + "".join(f'<path d="M{px} 374m{F(9 * math.cos(a))} {F(9 * math.sin(a))}l{F(5 * math.cos(a))} {F(5 * math.sin(a))}" stroke="#e8602a" stroke-width="2" stroke-linecap="round"/>' for a in [k * math.pi / 5 for k in range(10)])
-          + "</g>")
-    o += person(px + 10, 474, 58, "#f2c230", "#1f1f2a", SKINS[0], HAIRS[0], arm="up", accent="#c8202c", shoes="#111")
-    return o
-
-
 def plum(dark):
     bark = "#3b2a22" if not dark else "#1a1210"
     o = ""
@@ -463,6 +405,8 @@ def plum(dark):
 
 
 def lunar(dark):
+    import dragon  # noqa: PLC0415 — dragon.py builds on this module
+
     defs = lin("sky", [(0, "#f6e9d6"), (.5, "#f3d6b8"), (1, "#eec29c")] if not dark else [(0, "#0e0816"), (.5, "#24101e"), (1, "#45181e")])
     defs += lin("landay", [(0, "#9a0e1c"), (.45, "#e8403a"), (.55, "#f05a44"), (1, "#9a0e1c")], 1, 0)
     defs += lin("lanlit", [(0, "#b8281a"), (.4, "#ff9a40"), (.5, "#ffd07a"), (.6, "#ff9a40"), (1, "#b8281a")], 1, 0)
@@ -491,11 +435,11 @@ def lunar(dark):
     r = random.Random(9)
     o += "".join(f'<rect x="{F(r.uniform(-40, 720))}" y="{F(r.uniform(350, 478))}" width="{F(r.uniform(2, 4))}" height="1.6" fill="#d42a2a" transform="rotate({r.randint(0, 180)} 0 0)" opacity=".0"/>' for _ in range(0))
     o += "".join(f'<path d="M{F(r.uniform(-40, 720))} {F(r.uniform(350, 478))}l{F(r.uniform(2, 4))} {F(r.uniform(-1, 1))}" stroke="#d42a2a" stroke-width="1.6"/>' for _ in range(70))
-    o += dragon(dark)
+    o += dragon.dragon(dark)
     # spectators in the foreground, seen from behind
     tops = ["#2a3a5a", "#7a2a2a", "#3a5a3a", "#5a4a3a", "#c8202c", "#2a2a2a"]
     for k in range(9):
-        x = -30 + k * 36 + (k % 2) * 8
+        x = -110 + k * 36 + (k % 2) * 8
         o += back_person(x, 482, 34 + (k % 3) * 3, tops[k % 6], HAIRS[k % 3], SKINS[k % 4], hat="#c8202c" if k == 4 else None)
     # lanterns
     for (x0, y0, x1, y1, sag, n, s) in [(300, 14, 740, 6, 30, 7, 1.15), (440, 118, 740, 92, 22, 4, .9)]:

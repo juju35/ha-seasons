@@ -126,7 +126,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Lunar New Year
 
-*Optional · New Year's Eve to the third day* — A three-tiered pagoda with gilded brackets, wind bells, guardian lions and red couplets, misty mountains, red lanterns over the street, a plum branch in bloom, and a dragon dance rippling over the paving behind its pearl.
+*Optional · New Year's Eve to the third day* — A three-tiered pagoda with gilded brackets, wind bells, guardian lions and red couplets, misty mountains, red lanterns over the street, a plum branch in bloom, and a dragon dance: a scaled dragon with golden horns and a jade mane, carried on poles behind its flaming pearl.
 
 | Light | Dark |
 |---|---|
