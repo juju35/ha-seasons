@@ -19,11 +19,11 @@ repos:
   - repo: local
     hooks:
       - id: build-themes
-        name: themes/seasons.yaml up to date and readable over the scenery
+        name: themes/seasons.yaml and scenery/ up to date and readable over the scenery
         entry: python scripts/build_themes.py --check
         language: python
         pass_filenames: false
-        files: ^(scripts/(?!check_|screenshots)\w+\.py|themes/.*)$
+        files: ^(scripts/(?!check_|screenshots)\w+\.py|themes/.*|scenery/.*|CHANGELOG\.md)$
       - id: blueprint
         name: blueprint inputs and the period it picks on known dates
         entry: python scripts/check_blueprint.py

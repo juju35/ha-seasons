@@ -55,7 +55,10 @@ jobs:
         run: npx --yes jscpd@5.4.2 --exit-code 1 .
 
       - name: Generated theme is up to date and readable over the scenery
-        run: python scripts/build_themes.py --check
+        # The release tags let the build check that each scenery address serves the drawing expected.
+        run: |
+          git fetch --quiet --depth=1 --filter=blob:none origin '+refs/tags/v*:refs/tags/v*'
+          python scripts/build_themes.py --check
 
       - name: Lint themes and blueprint
         run: |

@@ -18,13 +18,13 @@ reproducible and only changes when the theme does. Needs ffmpeg.
 
 from __future__ import annotations
 
+import base64
 import itertools
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from urllib.parse import unquote
 
 import yaml
 from playwright.sync_api import sync_playwright
@@ -71,7 +71,7 @@ FPS, SECONDS, GIF_WIDTH = 8, 6, 560
 # Santa's 30 s ride where he flies over the free sky right of the cards, at full rate (the
 # presentation video shows its 7th second, with the sleigh fully in view).
 GIF_TIMING = {"christmas": (11, 16, 8)}
-LAYER = re.compile(r' no-repeat fixed url\("(?P<uri>data:image/svg\+xml,[^"]*)"\)')
+LAYER = re.compile(r' no-repeat fixed url\("https://[^"]*/scenery/(?P<file>[\w-]+\.svg)"\)')
 
 ICONS = {
     "thermo": '<path d="M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z"/>',
@@ -116,11 +116,11 @@ def _tokens(text: str) -> list[str]:
 _LAYER_IDS = itertools.count()
 
 
-def _inline(place: str, uri: str) -> str:
+def _inline(place: str, file: str) -> str:
     """One background layer (`position / size`) as a fixed inline SVG placed the same way."""
     position, size = (part.strip() for part in place.split(" / "))
-    svg = unquote(uri.split(",", 1)[1])
-    vb = [float(n) for n in re.search(r"viewBox='([^']+)'", svg).group(1).split()]
+    svg = (ROOT / "scenery" / file).read_text()
+    vb = [float(n) for n in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
     width, height = _tokens(size)
     if width == "auto":
         width = f"calc({height} * {vb[2] / vb[3]:.5f})"
@@ -142,17 +142,25 @@ def _inline(place: str, uri: str) -> str:
     return svg.replace("<svg ", f'<svg id="{scope}" class="layer" style="position:fixed;{";".join(style)}" ', 1)
 
 
+def _data_uri(file: str) -> str:
+    return "data:image/svg+xml;base64," + base64.b64encode((ROOT / "scenery" / file).read_bytes()).decode()
+
+
 def page(v: dict) -> str:
-    """Mock dashboard; an animated theme's scenery is drawn as inline SVGs (see the module doc)."""
+    """Mock dashboard: an animated theme's scenery is drawn as inline SVGs (see the module doc), a still
+    one as images; both come from scenery/, not from the CDN (a new scene is only there once released)."""
     v, layers = dict(v), ""
-    if "data:image/svg" in v["ha-panel-background"] and "<animate" in unquote(v["ha-panel-background"]):
-        bg, start, parts = v["ha-panel-background"], 0, []
-        found = list(LAYER.finditer(bg))
+    bg = v["ha-panel-background"]
+    found = list(LAYER.finditer(bg))
+    if not any("<animate" in (ROOT / "scenery" / m["file"]).read_text() for m in found):
+        v["ha-panel-background"] = LAYER.sub(lambda m: f' no-repeat fixed url("{_data_uri(m["file"])}")', bg)
+    else:
+        start, parts = 0, []
         for m in found:
-            parts.append(_inline(bg[start:m.start()].lstrip(", "), m["uri"]))
+            parts.append(_inline(bg[start:m.start()].lstrip(", "), m["file"]))
             start = m.end()
         layers = "".join(reversed(parts))
-        v["ha-panel-background"] = v["ha-panel-background"][found[-1].end():].lstrip(", ")
+        v["ha-panel-background"] = bg[found[-1].end():].lstrip(", ")
     css = ";".join(f"--{k}:{val}" for k, val in v.items())
     tiles = "".join(
         f'<div class="card tile"><span class="pastille" style="background:rgba(var(--rgb-{c}-color),.2);color:var(--{c}-color)">'
