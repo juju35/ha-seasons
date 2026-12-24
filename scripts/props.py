@@ -5,6 +5,7 @@ foot of a drawing is at y = 0 and it is centred on x = 0.
 from __future__ import annotations
 
 import math
+import random
 from functools import partial
 
 from houses import DRAWINGS, GRANITE, Rng, n, oval, rect, stones
@@ -818,11 +819,113 @@ def jar_shelf(_on: bool) -> str:
     return o + p("M-152 0H152V13H-152Z", "#9a6a38") + p("M-152 1H152", stroke="#e0b47c", w=2.4) + p("M-140 7h60M-50 9h80M50 6h70", stroke="#6e4620", w=1.2) + p("M-150 13H150V17H-146Z", "#000000", extra='opacity=".2"')
 
 
+# ----------------------------------------------------------------------------- the moon, the snowy shore
+def lunar(x: float, y: float, r: float, tone: str, sea: str, op: float = 1) -> str:
+    """The full moon with its ragged seas, its craters and their rays, darker towards the limb. No halo."""
+    k = f"{n(x)}-{n(y)}".replace(".", "_")
+    q = random.Random(18)
+    # each sea is a cluster of patches along its middle line: (from, to, width), in radii
+    seas, thin = "", ""
+    for x0, y0, x1, y1, w in ((-.5, -.5, -.1, -.52, .2), (-.66, -.12, -.6, .22, .17), (-.5, .2, -.26, .36, .13), (.14, -.42, .32, -.36, .15), (.34, -.12, .5, .08, .15), (.5, .16, .58, .34, .09),
+                              (.7, -.36, .74, -.3, .08), (-.3, -.24, .06, -.16, .08), (.3, .3, .38, .36, .07)):
+        for t in range(7 if r > 30 else 4):
+            u = t / (6 if r > 30 else 3)
+            a, b, s = x0 + (x1 - x0) * u + q.gauss(0, w * .3), y0 + (y1 - y0) * u + q.gauss(0, w * .3), w * q.uniform(.45, .85)
+            seas += oval(x + a * r, y + b * r, s * r, s * r * .86)
+            thin += oval(x + a * r, y + b * r, s * r * 1.35, s * r * 1.2)
+    pits = rims = ""
+    for _ in range(46 if r > 30 else 12):
+        a, d, s = q.uniform(0, math.tau), q.random() ** .5 * .9, r * (.012 + q.random() ** 4 * .05)
+        cx, cy = x + math.cos(a) * d * r, y + math.sin(a) * d * r
+        pits += oval(cx, cy, s, s)
+        rims += f"M{n(cx - s)} {n(cy)}A{n(s)} {n(s)} 0 0 0 {n(cx + s)} {n(cy)}"
+    tx, ty = x + .1 * r, y + .68 * r  # Tycho and its rays
+    rays = "".join(f"M{n(tx + math.cos(a) * r * .08)} {n(ty + math.sin(a) * r * .08)}L{n(tx + math.cos(a) * r * h)} {n(ty + math.sin(a) * r * h * .8)}" for a, h in ((j * math.tau / 13, q.uniform(.16, .34)) for j in range(13)))
+    disc = f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r)}"'
+    return (f'<g opacity="{op}"><radialGradient id="moon{k}" cx=".42" cy=".4" r=".62"><stop offset=".5" stop-color="{sea}" stop-opacity="0"/><stop offset="1" stop-color="{sea}" stop-opacity=".7"/></radialGradient>'
+            f'<clipPath id="disc{k}">{disc}/></clipPath>{disc} fill="{tone}"/><g clip-path="url(#disc{k})">' + p(thin, sea, extra='opacity=".16"') + p(seas, sea, extra='opacity=".26"') + "</g>"
+            + p(rays, stroke="#ffffff", w=r * .016, extra='opacity=".35"') + p(pits, sea, extra='opacity=".42"') + p(rims, stroke="#ffffff", w=r * .012, extra='opacity=".55"') + p(oval(tx, ty, r * .05, r * .05), "#ffffff", extra='opacity=".5"')
+            + f'{disc} fill="url(#moon{k})"/></g>')
+
+
+def retriever(_on: bool) -> str:
+    """A golden retriever sitting in profile, looking right. 130 high, its paws on y = 0."""
+    coat, deep, pale, line = "#cc8f42", "#95602a", "#efc684", "#7a4a1e"
+    r = Rng(6)
+    body = "M8 -96C-8 -88 -24 -64 -34 -40C-44 -18 -42 -4 -30 0H20L26 -34C36 -46 40 -66 32 -88Z"
+    tufts = "".join(f"M{n(x)} {n(y)}q{n(4 + r() * 3)} 7 {n(1 + r() * 4)} 13" for x, y in ((16 + r() * 18, -82 + r() * 40) for _ in range(20)))
+    back = "".join(f"M{n(4 - t * 36 + r() * 5)} {n(-84 + t * 62)}q-7 5 -8 13" for t in [k / 12 for k in range(13)])
+    return (f'<defs>{grad("rtv", [(0, "#ffe2ac", .5), (.45, "#ffe2ac", 0), (1, "#5a3010", .4)])}</defs>' + p(oval(0, 0, 52, 5), "#1a1420", extra='opacity=".22"')
+            + p("M-32 -14C-48 -2 -66 -2 -80 -14C-78 6 -58 12 -28 0Z", coat) + p("M-40 -4q-8 8 -18 6M-54 -4q-8 6 -16 2M-66 -6q-6 3 -10 0", stroke=deep, w=2.4) + p("M-36 -10C-50 -2 -64 -4 -76 -11", stroke=pale, w=2.6)
+            # the far leg, the body, the haunch and the near leg
+            + p("M22 -46L30 -8Q30 0 36 0H46Q46 -7 38 -9L36 -50Z", deep) + p(body, coat) + p(body, "url(#rtv)") + p(back, stroke=deep, w=2, extra='opacity=".65"')
+            + p("M-34 -8C-42 -36 -16 -52 0 -38C12 -26 8 -10 0 -6L16 -7Q24 -6 22 0H-26Q-33 -2 -34 -8Z", coat) + p("M-30 -30C-18 -50 6 -42 5 -20Q4 -10 -2 -6", stroke=deep, w=2.4)
+            + p("M-28 -22q6 -14 18 -16M-26 -12q4 -12 14 -14", stroke=pale, w=2.2)
+            + p("M10 -54L14 -10Q12 0 20 0H34Q35 -7 27 -9L30 -54Z", coat) + p("M29 -50L26 -10", stroke=deep, w=2) + p("M23 0v-4M28 0v-4M11 0v-3M16 0v-3M40 0v-4", stroke=line, w=1.6)
+            + p("M10 -84Q28 -66 36 -84Q40 -60 28 -42Q14 -46 10 -84Z", pale) + p(tufts, stroke="#fbe2b4", w=2.2)
+            # the collar and its tag, the head
+            + p("M4 -92Q18 -80 35 -88L36 -80Q20 -72 5 -83Z", "#b8283a") + p(oval(25, -73, 4.6, 4.6), "#e8c04a", "#8a5a10", 1.2)
+            + p("M2 -106C0 -126 18 -136 34 -128C42 -124 44 -117 50 -114L64 -111C71 -109 71 -99 64 -97L46 -93C36 -82 6 -82 2 -106Z", coat) + p("M40 -121C44 -115 50 -113 64 -111C69 -109 70 -105 69 -102Q54 -104 42 -101Q34 -108 40 -121Z", pale)
+            + p("M40 -96Q54 -92 65 -98", stroke=line, w=2) + p("M46 -94Q52 -84 60 -92L62 -97Q54 -93 46 -94Z", "#d8606a") + p("M62 -114Q71 -114 71 -108Q69 -104 65 -105Q61 -108 62 -114Z", "#241a1c") + p("M65 -112h2", stroke="#8a7a80", w=1.6)
+            + p(oval(39, -114, 3.4, 3.8), "#241a1c") + p("M38 -115.500h.1", stroke="#ffffff", w=2) + p("M34 -120q5 -4 9 0", stroke=deep, w=2) + p("M48 -103h.1M52 -101h.1M56 -103h.1", stroke=deep, w=1.6)
+            + p("M14 -126C2 -124 -6 -104 0 -86C4 -80 12 -84 16 -94C20 -104 24 -112 24 -120Q20 -126 14 -126Z", deep) + p("M12 -120C4 -114 0 -100 4 -88M17 -118C12 -110 10 -100 9 -90", stroke="#b87c3a", w=2))
+
+
+def park_bench(_on: bool) -> str:
+    """A slatted bench on cast-iron legs under the snow, a tartan blanket over its back. 210 wide, 92 high."""
+    iron, wood, light, dark, snow, blue = "#2c3440", "#94603a", "#c08a58", "#5e3a20", "#ffffff", "#c4d0e8"
+    o = p(oval(4, 1, 108, 7), "#26304e", extra='opacity=".2"')
+    for x in (-84, 84):
+        o += (p(f"M{x} -40V-92M{x - 2} -40Q{x - 6} -18 {x - 13} 0M{x + 2} -40Q{x + 6} -18 {x + 13} 0", stroke=iron, w=6) + p(f"M{x - 9} -14Q{x} -26 {x + 9} -14M{x} -40q-13 4 -9 14q5 5 8 -2M{x} -40q13 4 9 14q-5 5 -8 -2", stroke=iron, w=3)
+              + p(f"M{x - 2} -88V-44", stroke="#6e7a8c", w=1.6) + p(f"M{x - 18} 0h10M{x + 8} 0h10", stroke=iron, w=5))
+    for y, h in ((-88, 10), (-74, 10), (-60, 10), (-42, 7), (-35, 7)):
+        o += (p(rect(-102, y, 204, h), wood) + p(f"M-102 {y + 1.4}H102", stroke=light, w=2) + p(f"M-102 {y + h - .8}H102", stroke=dark, w=1.6)
+            + p(f"M-70 {y + h / 2}h34M-20 {y + h / 2 + 1}h46M44 {y + h / 2}h30", stroke=dark, w=1, extra='opacity=".6"'))
+    o += p("M-92 -83h.1M-92 -69h.1M-92 -55h.1M92 -83h.1M92 -69h.1M92 -55h.1", stroke="#d8dce4", w=3)
+    o += (p("M-105 -87Q-98 -100 -74 -98Q-50 -104 -20 -99T40 -100T86 -98Q102 -98 105 -87Q88 -84 70 -87T24 -86T-30 -87T-80 -86T-105 -87Z", snow)
+        + p("M-103 -88Q-80 -91 -56 -88T0 -89T60 -88T103 -88Q88 -84 70 -87T24 -86T-30 -87T-80 -86T-103 -88Z", blue))
+    o += p("M-106 -41Q-96 -54 -60 -51T10 -52T72 -51Q100 -54 106 -41Q86 -36 60 -39T0 -38T-60 -39T-106 -41Z", snow) + p("M-104 -41Q-60 -45 -10 -42T104 -41Q86 -36 60 -39T0 -38T-60 -39T-104 -41Z", blue)
+    red, deep = "#b2303e", "#741626"
+    cloth = "M20 -100Q44 -106 70 -100L74 -50L78 -26Q52 -18 24 -26L22 -52Z"
+    o += (p(cloth, red) + p("M28 -102L31 -24M46 -103L48 -21M63 -102L69 -23M21 -86Q46 -90 71 -86M22 -66Q46 -70 73 -66M23 -40Q50 -34 76 -40", stroke=deep, w=5, extra='opacity=".7"')
+        + p("M37 -103L39 -22M55 -103L59 -21M21 -76Q46 -80 72 -76M22 -56Q48 -60 74 -56M24 -31Q50 -24 77 -31", stroke="#f0dca8", w=1.8)
+          + p("M22 -52Q48 -46 74 -50L75 -44Q48 -38 22.500 -45Z", "#3a0a18", extra='opacity=".28"') + p("".join(f"M{x} {n(-25 + (3 - abs(x - 51) * .11))}l{-1 + x % 3} 9" for x in range(26, 78, 5)), stroke="#f0dca8", w=1.8)
+          + p("M20 -100Q44 -106 70 -100", stroke="#e0707a", w=2))
+    return o
+
+
+def rockets(_on: bool) -> str:
+    """Three paper rockets on their sticks, planted in a mound of snow. 90 wide, 150 high."""
+    o = ""
+    for x, lean, c, c2, star in ((-26, -8, "#c8303e", "#7e1420", "#f6cc52"), (2, 1, "#2a6cb4", "#143e74", "#ffffff"), (30, 9, "#2f8a4c", "#14522a", "#f6cc52")):
+        o += (f'<g transform="translate({x} 2) rotate({lean})">' + p("M0 0V-104", stroke="#8a5e34", w=4.4) + p("M-1 0V-104", stroke="#d8ac74", w=1.6) + p(rect(-11, -126, 22, 58), c) + p(rect(4, -126, 7, 58), c2, extra='opacity=".6"')
+            + p(rect(-9, -126, 4, 58), "#ffffff", extra='opacity=".3"')
+              + p("M-11 -120H11V-114H-11ZM-11 -80H11V-74H-11Z", "#f6cc52") + p("M0 -106l3 6l6 1l-4.500 4.500l1 6.500l-5.500 -3l-5.500 3l1 -6.500l-4.500 -4.500l6 -1Z", star)
+              + p("M-15 -124L0 -154L15 -124Q0 -118 -15 -124Z", "#f2c23e", "#a87414", 1.4) + p("M-8 -127L-1 -146", stroke="#fff0b4", w=2.6)
+              + p("M-11 -68h22l-3 6h-16Z", "#4a3a34") + p("M4 -62q8 6 3 13t5 12", stroke="#e8e0d0", w=2) + p("M-3 -88h6M-3 -84h6", stroke="#f6cc52", w=2) + "</g>")
+    return p(oval(4, 6, 60, 6), "#26304e", extra='opacity=".18"') + o + p("M-56 8Q-46 -8 -26 -9Q-12 -16 4 -10Q22 -16 36 -8Q54 -6 60 8Z", "#ffffff") + p("M-56 8Q-30 -2 0 2T60 8Z", "#c4d0e8")
+
+
+def laid_cloth(_on: bool) -> str:
+    """The New Year's table: a damask cloth in deep folds with a gold braid. 200 wide, 100 high, its top at y = -100."""
+    r = Rng(14)
+    skirt = "M-98 -98H98L108 -4Q94 5 80 -2T54 -2T28 0T2 -2T-24 0T-50 -2T-78 -2T-108 -4Z"
+    folds = "".join(f"M{x} -96q{n(-3 + r() * 6)} 48 {n(x * .11 - 5)} 94h{n(7 + r() * 7)}q{n(-4 + r() * 5)} -48 {n(-x * .07)} -94Z" for x in range(-84, 90, 21))
+    lit = "".join(f"M{x} -92q{n(-2 + r() * 4)} 44 {n(x * .11)} 86" for x in range(-74, 90, 21))
+    braid = "M-103 -20Q-88 -10 -78 -18T-52 -17T-26 -16T0 -17T26 -16T52 -17T78 -18T104 -20"
+    return (f'<defs>{grad("lcl", [(0, "#ffffff", .3), (.4, "#ffffff", 0), (1, "#4a3a6a", .32)])}</defs>' + p(oval(4, 2, 118, 9), "#26304e", extra='opacity=".22"') + p(skirt, "#fbf7f0") + p(folds, "#b9aec8", extra='opacity=".55"')
+        + p(lit, stroke="#ffffff", w=3) + p(skirt, "url(#lcl)")
+            + p(braid, stroke="#8a6420", w=5) + p(braid, stroke="#e6bf58", w=3) + p("".join(f"M{x} {-12 - (x % 2)}v7" for x in range(-98, 102, 9)), stroke="#d0a23c", w=2)
+            + p("".join(f"M{x} -56l5 7l-5 7l-5 -7Z" for x in range(-78, 90, 26)), stroke="#d9c08a", w=1.6, extra='opacity=".7"')
+            + p("M-100 -92Q0 -78 100 -92L98 -100H-98Z", "#d6cce0") + p(oval(0, -100, 100, 11), "#ffffff", "#e0d8e6", 1.6) + p(oval(0, -100, 88, 8), stroke="#e6d6ac", w=1.4))
+
+
 DRAWINGS.update({
     "rowboat": rowboat, "guitar": guitar, "drums": drums, "accordion": accordion, "tea-table": tea_table, "painting": painting, "painting-autumn": lambda on: painting(on, True),
     "pendant": pendant, "pendant-copper": lambda on: pendant(on, "#8a4a2a"),
     "sheep": sheep, "fountain": fountain, "tulip-tub": tulip_tub, "flower-stall": flower_stall, "yule-goat": yule_goat, "country-church": country_church, "copper-pans": copper_pans,
     "carnival-float": carnival_float, "ofrenda": ofrenda, "marigold-pot": marigold_pot, "wedding-table": wedding_table, "kitchen": kitchen, "jar-shelf": jar_shelf,
+    "retriever": retriever, "park-bench": park_bench, "rockets": rockets, "laid-cloth": laid_cloth,
     "city-lamp": city_lamp, "pub": pub, "stall": stall, "tent-red": lambda on: small_tent(on, "#c23330"), "tent-blue": lambda on: small_tent(on, "#2a62b8"),
     "party-boat": party_boat, "iftar": iftar, "parade-truck": parade_truck,
     **{f"town-{k}": partial(town_house, k=k) for k in range(5)}, "town-menorah": partial(town_house, k=1, menorah=True),

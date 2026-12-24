@@ -106,10 +106,18 @@ def new_year(dark: bool) -> str:
     p = []
     if dark:
         p.append(stars(90, 121, "#ffffff", 230))
-    # smoke of the earlier shells: long thin veils, not discs
-    sm = "#5a5688" if dark else "#fff2ea"
-    p.append(f'<g fill="{sm}" opacity="{.16 if dark else .4}"><path d="M430 150Q500 128 560 142T700 134Q650 156 580 156T430 150Z"/><path d="M500 214Q560 200 620 208T720 204Q680 224 610 222T500 214Z"/>'
-        f'<path d="M-300 168Q-200 146 -120 158T40 150Q-20 176 -110 174T-300 168Z"/><path d="M60 118Q150 100 220 110T330 104Q280 124 210 124T60 118Z"/></g>')
+    # smoke of the earlier shells: thin drawn-out filaments fading at both ends
+    sm = "#6a66a0" if dark else "#fff2ea"
+    defs.append(f'<linearGradient id="veil{k}"><stop offset="0" stop-color="{sm}" stop-opacity="0"/><stop offset=".35" stop-color="{sm}" stop-opacity="{.3 if dark else .6}"/><stop offset=".6" stop-color="{sm}" stop-opacity="{.24 if dark else .5}"/>'
+                f'<stop offset="1" stop-color="{sm}" stop-opacity="0"/></linearGradient>')
+    rs = random.Random(52)
+    for x, y, w, h in ((570, 146, 300, 16), (640, 212, 260, 12), (-130, 162, 340, 17), (200, 112, 290, 14), (330, 178, 200, 9)):
+        d = ""
+        for _ in range(11):
+            a, b, l_, t = x + rs.gauss(0, w * .16), y + rs.gauss(0, h * .45), w * rs.uniform(.3, .75), rs.uniform(1.2, 4.2)
+            u, v = rs.uniform(-5, 5), rs.uniform(-5, 5)
+            d += f"M{f(a - l_ / 2)} {f(b)}C{f(a - l_ / 6)} {f(b - t + u)} {f(a + l_ / 6)} {f(b - t + v)} {f(a + l_ / 2)} {f(b - 3)}C{f(a + l_ / 6)} {f(b + t + v)} {f(a - l_ / 6)} {f(b + t + u)} {f(a - l_ / 2)} {f(b)}Z"
+        p.append(f'<path d="{d}" fill="url(#veil{k})"/>')
     r = random.Random(41)
     shells = [(584, 108, 62, 34, "chrys", 0, 4, 0), (500, 196, 40, 24, "peony", 1, 0, 1.1), (678, 190, 48, 26, "willow", 0, 0, 2.2), (512, 74, 31, 20, "peony", 3, 0, 1.7),
               (672, 74, 37, 24, "peony", 4, 1, .5), (-120, 130, 46, 26, "willow", 0, 0, 2.6), (160, 92, 38, 24, "chrys", 2, 1, 1.4), (-290, 100, 32, 20, "peony", 1, 0, 3.1)]
@@ -214,13 +222,18 @@ def new_year(dark: bool) -> str:
         return o
     p.append(art("fir", 262, 346, .46, dark) + lit_fir(296, 352, .62) + art("fir", 330, 350, .5, dark) + art("fir", 356, 354, .36, dark))
     # a rowing boat moored for the winter, snow on its thwarts
-    p.append(f'<path d="M96 408Q130 416 176 404L172 411Q136 424 104 417Z" fill="#000" opacity=".2"/><path d="M92 396Q134 408 182 390Q178 408 162 412Q124 420 106 412Q96 406 92 396Z" fill="{N("#a5563a")}"/>'
-        f'<path d="M94 401Q134 413 180 396" stroke="{N("#f1e6d2")}" stroke-width="2.2" fill="none"/><path d="M92 396Q134 408 182 390Q136 396 92 396Z" fill="{N("#5a3020")}"/>'
-             f'<path d="M108 397q8 -4 16 1l-2 3zM140 398q8 -5 16 -2l-1 3z" fill="{edge}"/><path d="M118 400L88 388M118 400l-34 -9l-4 -4l7 0z" stroke="{N("#c39a68")}" stroke-width="1.8" fill="{N("#c39a68")}"/>'
-                 f'<path d="M106 418q22 6 50 0M112 423h30" stroke="{edge}" stroke-width="1" opacity=".45" fill="none"/>')
-    # ice at the edge of the near shore
-    p.append(f'<g fill="{mix(shore, wt, .35)}" stroke="{edge}" stroke-width=".8"><path d="M-330 432l40 -8l52 4l30 -6l24 8l-40 8h-90z"/><path d="M-150 430l28 -7l46 5l-20 9h-44z"/><path d="M10 436l34 -9l40 3l26 -5l30 8l-36 8h-80z"/>'
-        f'<path d="M196 432l24 -6l44 4l-14 8h-46z"/><path d="M318 430l30 -8l40 4l-18 9h-44z"/></g>')
+    p.append(art("rowboat", 138, 412, .46, dark) + f'<path d="M94 396Q112 390 132 399Q152 393 181 397Q150 404 130 402T94 396Z" fill="{edge}"/><path d="M94 396Q112 399 130 402T181 397Q150 401 130 399.500T94 396Z" fill="{shore2}"/>')
+    # ice at the edge of the near shore: thick plates, cracked, snow lying on them
+    ri = random.Random(66)
+    for x, y, w, h in ((-300, 432, 110, 13), (-212, 436, 46, 8), (-112, 430, 76, 11), (-52, 436, 34, 6), (60, 436, 100, 13), (238, 432, 70, 10), (290, 435, 30, 6), (362, 429, 72, 10)):
+        rim = [(x + math.cos(a) * w / 2 * ri.uniform(.84, 1.08), y + math.sin(a) * h / 2 * ri.uniform(.8, 1.15)) for a in [j * math.tau / 13 for j in range(13)]]
+        front = [q for q in rim if q[1] >= y - 1]
+        front.sort()
+        side = "M" + "L".join(f"{f(a)} {f(b)}" for a, b in front) + "L" + "L".join(f"{f(a)} {f(b + 3.4)}" for a, b in reversed(front)) + "Z"
+        cracks = "".join(f"M{f(x + ri.uniform(-.3, .3) * w)} {f(y - h * .3)}l{f(ri.uniform(-5, 5))} {f(h * .3)}l{f(ri.uniform(-7, 7))} {f(h * .34)}" for _ in range(2 + w // 40))
+        p.append(f'<path d="{side}" fill="{mix(wt, wb, .35)}"/><path d="M{"L".join(f"{f(a)} {f(b)}" for a, b in rim)}Z" fill="{mix(shore, wt, .4)}" stroke="{edge}" stroke-width=".9" stroke-linejoin="round"/>'
+                 f'<path d="{cracks}" stroke="{mix(wt, wb, .3)}" stroke-width=".8" fill="none" opacity=".8"/>'
+                 f'<path d="M{f(x - w * .36)} {f(y - h * .1)}Q{f(x - w * .2)} {f(y - h * .42)} {f(x)} {f(y - h * .2)}T{f(x + w * .3)} {f(y - h * .06)}Q{f(x)} {f(y + h * .16)} {f(x - w * .36)} {f(y - h * .1)}Z" fill="{shore}"/>')
     # ── the near shore: drifts, blue hollows, footprints from the left to the party
     p.append(f'<path d="M{X0} 446Q-280 434 -190 442T0 440T190 442T360 430T540 424T720 420V480H{X0}Z" fill="url(#sh{k})"/><path d="M{X0} 446Q-280 434 -190 442T0 440T190 442T360 430T540 424T720 420" stroke="{edge}" stroke-width="2.6" fill="none"/>'
              f'<path d="M{X0} 462Q-240 450 -110 460T140 458Q60 470 -80 468T{X0} 462ZM180 466Q300 448 420 456T640 450Q560 464 440 466T180 466ZM-60 476Q60 466 200 474T420 472Q300 482 120 480Z" fill="{shore2}" opacity=".7"/>')
@@ -229,14 +242,7 @@ def new_year(dark: bool) -> str:
     r6 = random.Random(77)
     p.append(f'<path d="{"".join(f"M{f(r6.uniform(X0, W))} {f(r6.uniform(446, 478))}h.1" for _ in range(110))}" stroke="{edge}" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>')
     # rockets planted in the snow, one bench with a blanket
-    p.append(f'<g transform="translate(214 456)"><path d="M-20 6q22 -9 48 0z" fill="{edge}"/>' + "".join(
-        f'<path d="M{x} 4L{x + t} -38" stroke="{N("#c39a68")}" stroke-width="1.4"/><path d="M{x + t * .5 - 3} -24L{x + t - 3} -44h6L{x + t * .5 + 3} -24z" fill="{N(c)}"/>'
-            f'<path d="M{x + t - 4.5} -43l{t * .1 + 4.5} -10l{4.5 - t * .1} 10z" fill="{N("#f2c84a")}"/><path d="M{x + t * .62 - 3} -30h6M{x + t * .8 - 3} -37h6" stroke="{N("#ffffff")}" stroke-width="1.4"/>'
-        for x, t, c in [(-10, -5, "#d23b4a"), (2, 1, "#2f7fc0"), (14, 6, "#3a9a5a")]) + "</g>")
-    p.append(f'<g transform="translate(300 460)"><ellipse cx="0" cy="3" rx="42" ry="4" fill="{shore2}"/><path d="M-32 2V-26M32 2V-26M-24 2v-12M24 2v-12" stroke="{iron}" stroke-width="2.6"/>'
-        f'<path d="M-38 -14h76v4h-76zM-36 -27h72v4h-72zM-36 -20h72v3.500h-72z" fill="{N("#9a6238")}"/><path d="M-39 -15q10 -4 24 -2.500t24 -.5t30 2q-20 3 -39 1.500t-39 -.5zM-37 -28q16 -4 36 -2t38 1q-20 3 -38 1t-36 0z" fill="{edge}"/>'
-             f'<path d="M4 -29h22l3 19h-24z" fill="{N("#b83a4a")}"/><path d="M9 -29l1 19M15 -29l1.5 19M21 -29l2 19M4.5 -23h22.500M5 -17h23" stroke="{N("#f1dfb8")}" stroke-width="1.2" opacity=".8"/>'
-                 f'<path d="M5 -10v3M9 -10v3M13 -10v3M17 -10v3M21 -10v3M25 -10v3M28 -10v3" stroke="{N("#b83a4a")}" stroke-width="1"/></g>')
+    p.append(art("rockets", 214, 459, .38, dark) + art("park-bench", 304, 462, .42, dark))
     # ── the party: firs behind, posts carrying a string of bulbs
     p.append(art("fir", 708, 446, 1.35, dark) + lit_fir(668, 440, .92) + art("fir", 446, 444, .82, dark))
     wd, wd2 = N("#7a5236"), N("#a9774e")
@@ -254,19 +260,15 @@ def new_year(dark: bool) -> str:
         p.append(f'<path d="M{f(bx - 1.3)} {f(by)}h2.600v3h-2.600z" fill="{iron}"/><path d="M{f(bx - 1.2)} {f(by + 3)}q-2.6 2.5 -1.6 5.200q2.8 3.4 5.6 0q1 -2.7 -1.6 -5.200z" fill="{c}"/>'
             f'<path d="M{f(bx - 1.4)} {f(by + 5)}q-.8 1.6 .2 3" stroke="#fff" stroke-width=".8" fill="none" opacity=".85"/>')
     # fire bowl, its flames in three nested tongues
-    p.append(f'<g transform="translate(404 462)"><ellipse cx="0" cy="2" rx="26" ry="4" fill="{mix(shore2, shade, .4)}"/><path d="M-12 -10L-17 2M12 -10L17 2M0 -8V3" stroke="{iron}" stroke-width="2.4"/>'
+    p.append(f'<g transform="translate(393 462)"><ellipse cx="0" cy="2" rx="26" ry="4" fill="{mix(shore2, shade, .4)}"/><path d="M-12 -10L-17 2M12 -10L17 2M0 -8V3" stroke="{iron}" stroke-width="2.4"/>'
         f'<path d="M-20 -20H20Q17 -5 0 -5T-20 -20Z" fill="{mix(iron, "#5a4a4a", .4)}"/><path d="M-22 -21h44v3h-44z" fill="{iron}"/><path d="M-13 -20l16 -5l2 3l-14 5zM13 -20l-16 -6l-2 3l14 5z" fill="{N("#7a4c29")}"/></g>')
     for sc, c, du in ((1, "#f0642a", .9), (.72, "#ff9f2e", .7), (.42, "#ffe28a", .55)):
         a = "M0 0C-13 -3 -13 -14 -7 -20C-7 -15 -4 -14 -3 -17C-4 -25 0 -31 3 -35C3 -28 8 -26 8 -19C10 -20 10 -22 10 -24C15 -15 13 -3 0 0Z"
         b = "M0 0C-13 -3 -14 -12 -9 -22C-7 -16 -5 -13 -2 -18C-5 -27 -2 -33 0 -38C3 -30 7 -25 9 -17C10 -19 12 -21 11 -27C14 -14 13 -3 0 0Z"
-        p.append(motion(f'<g transform="translate(404 442) scale({sc})"><path d="{a}" fill="{c}"><animate attributeName="d" values="{a};{b};{a}" dur="{du}s" repeatCount="indefinite"/></path></g>'))
-    p.append(HO.dog(438, 466, 1.25, "#c8944a", dark, -1))
+        p.append(motion(f'<g transform="translate(393 442) scale({sc})"><path d="{a}" fill="{c}"><animate attributeName="d" values="{a};{b};{a}" dur="{du}s" repeatCount="indefinite"/></path></g>'))
+    p.append(HO.dog(447, 467, 1.35, dark, -1))
     # the table: a draped cloth, champagne on ice, coupes, a yule log, macarons, a candle
-    cl, cs = N("#fdfaf5"), N("#d8cfe0")
-    p.append(f'<ellipse cx="578" cy="469" rx="54" ry="5" fill="{mix(shore2, shade, .4)}"/><path d="M536 424H620L627 464q-5 4 -10 0t-11 1t-11 0t-11 1t-11 -1t-11 0t-11 0t-11 0t-10 -1z" fill="{cl}"/>'
-             f'<path d="M546 426q-5 20 -6 38M558 426l-3 39M572 426l-1 40M586 426l2 40M600 426l5 39M611 426q5 18 7 38" stroke="{cs}" stroke-width="1.8" fill="none"/><path d="M536 424l-1.3 8h87l-1.5 -8z" fill="{cs}" opacity=".7"/>'
-                 f'<ellipse cx="578" cy="424" rx="43" ry="5" fill="{mix(cl, "#ffffff", .5) if not dark else mix(cl, "#ffffff", .15)}"/>'
-             f'<path d="M541 440q10 8 19 0t19 0t19 0t18 0" stroke="{N("#c9a24a")}" stroke-width="1.3" fill="none"/>')
+    p.append(art("laid-cloth", 578, 467, .43, dark))
     gl, met, met2 = N("#eaf2f8"), N("#dfe5ec"), N("#98a4b2")
     p.append(f'<g transform="translate(556 424)"><path d="M3 -17L10 -42l5 1.500L9 -14z" fill="{N("#1f5a3c")}"/><path d="M10 -42l1.5 -7l5 1.300l-1.5 7z" fill="{N("#e2b84a")}"/>'
         f'<path d="M5.5 -26l6.5 2" stroke="{N("#f3e6c0")}" stroke-width="5"/><path d="M-9 -18H13L10 0H-6Z" fill="{met}"/><path d="M5 -18h8L10 0H4z" fill="{met2}"/><ellipse cx="2" cy="-18" rx="11" ry="2.6" fill="{met2}"/>'

@@ -3,7 +3,7 @@
 ## 1.11.0 - 2026-12-24
 
 ### Features
-- Finer details in 30 themes, after a review of every scene: what was still a plain shape is redrawn to the level of the houses and people around it.
+- Finer details in all 33 themes, after a review of every scene: what was still a plain shape is redrawn to the level of the houses and people around it.
 - Woods in the distance (Spring, Autumn, Easter, Valentine's Day, St Patrick's Day, May Day, Mother's Day, Back To School): real trees with leafy crowns, blossom, poplars and undergrowth instead of round lollipops; needled umbrella pines in Summer and on Father's Day.
 - Valentine's Day: the heart tree is covered in heart-shaped leaves to its edge, like the small ones in the distance. Spring: butterflies with real wings.
 - St Patrick's Day: a thatched pub of limewashed stone, woolly sheep.
@@ -18,6 +18,9 @@
 - Day of the Dead: an altar of embroidered cloths under a thick arch of marigolds, with portraits, sugar skulls, bread, fruit and a water jug, a path of petals and painted pots of marigolds.
 - Wedding: a tiered cake with piping and sugar roses on a draped table, champagne on ice. The two flower urns that stood on the guests are gone.
 - Candlemas: a fitted kitchen with panelled cupboards, an oak worktop, a stoneware sink with its brass tap, a range cooker, glazed tiles, copper pans and jars, and everything for the crêpes.
+- Halloween: a Victorian manor with a tower, carved gables, torn curtains and a boarded window, carved headstones and Celtic crosses, thorny thickets, a dead wood on the hills, ghosts in torn shrouds, bats with real wings, ribbed pumpkins with three different faces.
+- New Year: drawn-out smoke instead of flat veils, a clinker-built boat, cracked ice, a cast-iron bench, paper rockets, a damask tablecloth. The retriever, also on Father's Day, is redrawn.
+- The moon, in every night that has one: seas, craters and a halo that fades out. Christmas: shaded snow on the firs.
 
 ## 1.10.3 - 2026-12-24
 

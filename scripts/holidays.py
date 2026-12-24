@@ -855,7 +855,7 @@ def fathers_day(dark):
     net = lambda hr, hl, u: (f'<path d="M{F(hr[0])} {F(hr[1])}l{F(16 * u)} {F(-22 * u)}" stroke="#7a5a3a" stroke-width="{F(1 * u)}"/>'  # noqa: E731
                              f'<ellipse cx="{F(hr[0] + 19 * u)}" cy="{F(hr[1] - 26 * u)}" rx="{F(5 * u)}" ry="{F(4 * u)}" fill="none" stroke="#3a3a3a" stroke-width="{F(.7 * u)}"/>'
                              f'<path d="M{F(hr[0] + 14 * u)} {F(hr[1] - 26 * u)}q{F(5 * u)} {F(10 * u)} {F(10 * u)} 0" stroke="#5a5a5a" stroke-width="{F(.4 * u)}" fill="#fff" fill-opacity=".15"/>')
-    front += dog(596, 388, 1.15, "#c8944a", dark, 1)
+    front += dog(596, 388, 1.15, dark)
     o += (f'<rect x="488" y="378" width="22" height="12" rx="1.5" fill="{nightc("#3a7a4a", dark)}"/><path d="M488 382h22" stroke="#2a5a3a" stroke-width="1"/><rect x="496" y="375" width="6" height="3" fill="#2a2a2a"/>'
           f'<path d="M672 380l12-14M684 380l-12-14" stroke="{nightc("#5a5a62", dark)}" stroke-width="1.6"/><path d="M670 366h16" stroke="{nightc("#3a5a8a", dark)}" stroke-width="3"/>')
     if dark:  # the child is in bed: the landing net lies on the jetty
@@ -1591,19 +1591,9 @@ def pendant_lamp(x, y0, y1, dark, copper=False):
     return o
 
 
-def dog(x, base, s, coat, dark, facing=1):
-    """A sitting dog seen from the side: haunches, chest, a head with a muzzle and a floppy ear."""
-    c = nightc(coat, dark)
-    d, l_ = blend(c, "#000000", .3), blend(c, "#ffffff", .25)
-    f = facing
-    return (f'<g transform="translate({F(x)} {F(base)}) scale({F(f * s)} {F(s)})">'
-            '<ellipse cx="2" cy="1" rx="16" ry="2.4" fill="#000" opacity=".15"/>'
-            f'<path d="M8 0c4-2 6-10 2-16c-3-4-9-4-12-1l-6 6c-2-6-2-12 0-16l-4-1c-3 6-2 14 0 20l-2 7z" fill="{c}"/>'
-            f'<path d="M-12-6c-2-8 0-14 2-18" stroke="{l_}" stroke-width="1.4" fill="none" opacity=".6"/>'
-            f'<path d="M-10 0v-8M-6 0v-6" stroke="{d}" stroke-width="2.4"/><path d="M-12 0h4M-8 0h4" stroke="{d}" stroke-width="2"/>'
-            f'<path d="M-14-26c-2-6 2-10 7-9c4 1 5 5 3 8l5 2c2 1 1 4-1 4l-7 0c-3 2-6 1-7-5z" fill="{c}"/>'
-            f'<path d="M-12-32c-3 2-4 8-2 11c2-1 3-5 2-11z" fill="{d}"/><circle cx="-6" cy="-28" r=".9" fill="#1a1410"/><circle cx="1" cy="-24" r="1" fill="#1a1410"/>'
-            f'<path d="M12-4q8-2 9-8" stroke="{c}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>')
+def dog(x, base, s, dark, facing=1):
+    """The retriever sitting, looking right, or left when facing is -1."""
+    return f'<g transform="translate({F(x)} {F(base)}) scale({facing} 1)">{art("retriever", 0, 0, .3 * s, dark)}</g>'
 
 
 def duck(x, y, s, dark, kind="drake", bob=0.0):
