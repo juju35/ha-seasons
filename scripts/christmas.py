@@ -10,7 +10,6 @@ from __future__ import annotations
 import math
 import random
 from itertools import pairwise
-from urllib.parse import quote
 
 # Christmas Starry Night, as in ha-christmas.
 STARRY_NIGHT = {
@@ -736,22 +735,16 @@ def ground_svg(g: dict) -> str:
     return "".join(p)
 
 
-def data_uri(svg: str) -> str:
-    """SVG as a compact data URI: single-quoted attributes, only the characters that must be
-    escaped are (`<`, `>`, `#`, `%`…)."""
-    return "data:image/svg+xml," + quote(svg.replace('"', "'"), safe=" ='\":/;,()-._~!*")
-
-
-def layers(mode: str, animated: bool = True) -> list[str]:
+def layers(mode: str, animated: bool, url) -> list[str]:
     """The scenery layers of ha-panel-background (tree, snowy ground, sky), sized as in
     ha-christmas: viewport units measured from the top, so they stay put behind every page.
     Animated, the twinkling lights are a layer of their own over the still tree: the browser redraws
-    only them."""
+    only them. `url(part, svg)` gives the address of a drawing."""
     v = STARRY_NIGHT[mode]
     tree, ground = "min(46vh, 440px)", "17.5vw"
     return [
-        *(f'right 4vw top calc(98vh - {tree}) / auto {tree} no-repeat fixed url("{data_uri(tree_svg(v["tree"], animated, part))}")'
+        *(f'right 4vw top calc(98vh - {tree}) / auto {tree} no-repeat fixed url("{url(f"tree-{part}", tree_svg(v["tree"], animated, part))}")'
           for part in (("motion", "base") if animated else ("all",))),
-        f'left top calc(100vh - {ground}) / 100vw auto no-repeat fixed url("{data_uri(ground_svg(v["ground"]))}")',
-        f'center top / max(100vw, 177.78vh) auto no-repeat fixed url("{data_uri(sky_svg(v["sky"], animated))}")',
+        f'left top calc(100vh - {ground}) / 100vw auto no-repeat fixed url("{url("ground", ground_svg(v["ground"]))}")',
+        f'center top / max(100vw, 177.78vh) auto no-repeat fixed url("{url("sky" if animated else "sky-all", sky_svg(v["sky"], animated))}")',
     ]

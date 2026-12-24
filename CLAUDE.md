@@ -23,9 +23,8 @@ npx --yes jscpd@5.4.2 .
 ```
 
 ## Generated theme
-`themes/seasons.yaml` is **generated** by `scripts/build_themes.py` (palettes, SVG scenery
-embedded as data URIs): never edit the YAML by hand. Change the scripts, run
-`python scripts/build_themes.py`, and commit both. The scenery lives in `scripts/scenery.py`
+`themes/seasons.yaml` and `scenery/*.svg` are **generated** by `scripts/build_themes.py`: never edit
+them by hand. Change the scripts, run `python scripts/build_themes.py`, and commit everything. The scenery lives in `scripts/scenery.py`
 (seasons, Valentine's Day, St Patrick's Day, Easter, Halloween), `scripts/birthday.py`, `scripts/interiors.py`
 (the rooms of the indoor scenes: walls, floor, window, curtains, table), `scripts/street.py` (façades drawn once and repeated by
 `terrace()`, `paving()` in perspective), `scripts/fireworks.py`, `scripts/dragon.py` and `scripts/lunar_street.py` (Lunar New Year), `scripts/houses.py`
@@ -61,7 +60,19 @@ How a scene is built (`scenery.py`):
 - **Readability.** Register the large colors a card may sit on with `big()`: the build checks every
   status color, text and accent over them. Christmas uses the colors of `christmas.STARRY_NIGHT`.
 
-Keep the theme file small: it is sent to every browser. Prefer one path per color (leaves, grass,
+**Never embed an image in the YAML**: Home Assistant sends every theme to every browser each time it opens
+(an 18 MB file kept the interface from loading, #31), so the build fails above 1 MiB. The theme loads the
+scenery from jsDelivr, `…/gh/juju35/ha-seasons@vX.Y.Z/scenery/<theme>-<mode>-<layer>.svg`, where X.Y.Z is the release
+in which that file last changed (cached for a year by browsers; an unchanged scene keeps its address). So:
+- a change to the scenery always needs a **version bump**: set the version in `CHANGELOG.md` first, then build;
+- have the release tags at hand (`git fetch --tags`) when building: the build compares each file with the
+  release its address names, and fails if they differ (so does CI);
+- **any** bump made while the previous version is still unreleased needs a rebuild too, even without a change to
+  the scenery: a skipped version never gets a tag, so its addresses must move to the new one (CI checks it);
+- the scenery of a version is only online once that version is **released**: until then `main` shows the gradient
+  for the scenes it changed. Do not open those addresses before the release, the CDN could remember the miss.
+
+Keep the scenery light. Prefer one path per color (leaves, grass,
 distant trees, windows) and whole-unit coordinates for dense geometry.
 `svg()` compacts every scene losslessly (`compact()`, `dots()`, `classes()`: repeated paints become CSS
 classes) and writes a drawing of `houses.py` placed several times only once (`reuse()`): keep paint in presentation attributes (`fill`, `stroke`…), not in `style`, so it can be shared.

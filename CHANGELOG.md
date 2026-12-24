@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.2 - 2026-12-24
+
+### Fixes
+- The theme file weighs a few hundred KiB instead of 18 MB. Home Assistant sends every theme to every browser each time it opens, which could keep the interface from loading (#31). The scenery is unchanged, but its images are now downloaded from the jsDelivr CDN, only for the theme in use, and kept in the browser's cache for up to a year: a device needs internet access the first time it shows a scene, and shows the theme's gradient until then.
+
 ## 1.10.1 - 2026-12-23
 
 ### Fixes

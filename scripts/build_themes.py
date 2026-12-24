@@ -5,19 +5,22 @@ One theme per period — the four seasons, Valentine's Day, St Patrick's Day, Ea
 Christmas, New Year and birthdays, plus Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's
 Day, Pride and weddings (festivals.py) — each with a
 `light` and a `dark` mode, plus a still « Lite » twin for wall panels and low-power devices. The
-scenery is SVG embedded in `ha-panel-background` as data URIs (the background Home Assistant
-2026.12+ paints behind every page), so the theme stays a single YAML file that the Marketplace
-installs without any `/local/` asset. The blueprint picks the theme of the day.
+scenery is SVG, written to scenery/ and loaded by `ha-panel-background` (the background Home
+Assistant 2026.12+ paints behind every page) from the jsDelivr CDN: Home Assistant sends every theme
+to every browser each time it opens, so the images stay out of the YAML and a browser only downloads
+the scene it shows. The blueprint picks the theme of the day.
 
-    python scripts/build_themes.py          # write themes/seasons.yaml
-    python scripts/build_themes.py --check  # fail if themes/seasons.yaml is not up to date
+    python scripts/build_themes.py          # write themes/seasons.yaml and scenery/*.svg
+    python scripts/build_themes.py --check  # fail if they are not up to date
 """
 
 from __future__ import annotations
 
+import hashlib
+import re
+import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -30,6 +33,9 @@ import scenery  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "themes" / "seasons.yaml"
+SCENERY = ROOT / "scenery"
+CDN = "https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v{version}/scenery/{file}"
+MAX_KIB = 1024  # the YAML goes whole to every browser: no image may slip back into it
 
 # Status palettes of the ha-* cards (same as ha-neutral / ha-christmas): >= 4.5:1 as text on
 # the cards and inner tiles of every theme below, checked here and by the Validate workflow.
@@ -323,13 +329,57 @@ def scenery_errors() -> list[str]:
 # ---------------------------------------------------------------------------------------------
 # Theme YAML
 # ---------------------------------------------------------------------------------------------
-def data_uri(svg: str) -> str:
-    """SVG as a compact data URI: single-quoted attributes, only the characters that must be
-    escaped are (`<`, `>`, `#`, `%`…)."""
-    return "data:image/svg+xml," + quote(svg.replace('"', "'"), safe=" ='\":/;,()-._~!*")
+def _git(*args: str) -> str:
+    done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
+    return done.stdout if done.returncode == 0 else ""
 
 
-def background(name: str, mode: str, v: dict, animated: bool) -> str:
+class Images:
+    """The scenery files of a build and their addresses. An address names the release in which the
+    file last changed: browsers keep it for a year, and an update of the theme only makes them
+    download again the scenes it redraws."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, str] = {}
+        self.errors: list[str] = []
+        self.current = re.search(r"^## (\d+\.\d+\.\d+)", (ROOT / "CHANGELOG.md").read_text(), re.M)[1]
+        published = OUT.read_text() if OUT.is_file() else ""
+        self.versions = {file: version for version, file in re.findall(r"@v([\d.]+)/scenery/([\w-]+\.svg)", published)}
+        self.released = {tag: self._blobs(tag) for tag in _git("tag", "-l", "v*").split()
+                         if tag[1:] in {self.current, *self.versions.values()}}
+        self.has_tags = bool(_git("tag", "-l", "v*"))
+        if not self.has_tags:
+            print("no release tag here, scenery addresses not verified: run git fetch --tags", file=sys.stderr)
+
+    @staticmethod
+    def _blobs(tag: str) -> dict[str, str]:
+        """Git blob of each scenery file in a release."""
+        lines = _git("ls-tree", f"refs/tags/{tag}:scenery").splitlines()
+        return {file: meta.split()[2] for meta, file in (line.split("\t") for line in lines)}
+
+    def url(self, name: str, svg: str) -> str:
+        file = f"{name}.svg"
+        if self.files.setdefault(file, svg) != svg:
+            raise ValueError(f"two different drawings are named {file}")
+        path = SCENERY / file
+        version = self.versions.get(file, self.current)
+        if not self._holds(version, file, svg) or not path.is_file() or path.read_text() != svg:
+            version = self.current
+            if not self._holds(version, file, svg):
+                self.errors.append(f"scenery/{file} changed since v{version} was released: bump the version in CHANGELOG.md, then rebuild")
+        return CDN.format(version=version, file=file)
+
+    def _holds(self, version: str, file: str, svg: str) -> bool:
+        """Whether that release serves this very drawing. The version being prepared will; an older one
+        without a tag was never released on its own, and never will be: its address leads nowhere."""
+        if f"v{version}" not in self.released:
+            return version == self.current or not self.has_tags
+        data = svg.encode()
+        blob = hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+        return self.released[f"v{version}"].get(file) == blob
+
+
+def background(name: str, mode: str, v: dict, animated: bool, images: Images) -> str:
     """Scenery layers over the page gradient, all fixed to the window.
 
     A seasonal scene is two images: the still landscape, and on top a light layer holding only what
@@ -339,15 +389,15 @@ def background(name: str, mode: str, v: dict, animated: bool) -> str:
     page = v["page"]
     gradient = f"linear-gradient(180deg, {page[0]} 0%, {page[1]} 60%, {page[2]} 100%) fixed"
     scene = THEMES[name]["scene"]
+    slug = f"{name.removeprefix('Seasons ').lower().replace(' ', '-')}-{mode}"
     if scene is None:
-        return ", ".join(christmas.layers(mode, animated) + [gradient])
-    dark = mode == "dark"
-    layers = [scenery.render(scene, dark, "motion"), scenery.render(scene, dark, "base")] if animated else [scenery.render(scene, dark, "all")]
-    images = [f'left top / 100vw 100vh no-repeat fixed url("{data_uri(svg)}")' for svg in layers if svg]
-    return ", ".join(images + [gradient])
+        return ", ".join(christmas.layers(mode, animated, lambda part, svg: images.url(f"{slug}-{part}", svg)) + [gradient])
+    layers = [(part, scenery.render(scene, mode == "dark", part)) for part in (("motion", "base") if animated else ("all",))]
+    return ", ".join([f'left top / 100vw 100vh no-repeat fixed url("{images.url(f"{slug}-{part}", svg)}")' for part, svg in layers if svg]
+                     + [gradient])
 
 
-def mode_block(name: str, mode: str, v: dict, animated: bool) -> list[str]:
+def mode_block(name: str, mode: str, v: dict, animated: bool, images: Images) -> list[str]:
     s, h, a = STATUS[mode], HEADER[mode], v["accent"]
     on_accent = "#ffffff" if mode == "light" else "#1a1420"
     rows = [
@@ -355,7 +405,7 @@ def mode_block(name: str, mode: str, v: dict, animated: bool) -> list[str]:
         ("primary-color", a), ("accent-color", a), ("rgb-primary-color", rgb(a)), ("rgb-accent-color", rgb(a)),
         ("# Every page (dashboards, Settings, side panels): the period's scenery over a gradient"
          + ("" if animated else " — still, no animation"), None),
-        ("ha-panel-background", background(name, mode, v, animated)),
+        ("ha-panel-background", background(name, mode, v, animated, images)),
         ("# Dashboards: transparent, so the panel background shows (one painted layer, not two)", None),
         ("lovelace-background", "transparent"),
         ("primary-background-color", v["page"][1]),
@@ -396,7 +446,7 @@ def mode_block(name: str, mode: str, v: dict, animated: bool) -> list[str]:
     return out
 
 
-def build() -> str:
+def build(images: Images) -> str:
     lines = [
         "# Generated by scripts/build_themes.py — edit the script, not this file.",
         "# Seasonal themes for Home Assistant: spring, summer, autumn, winter, Valentine's Day, St Patrick's",
@@ -416,25 +466,33 @@ def build() -> str:
                 "  modes:",
             ]
             for mode in ("light", "dark"):
-                lines += mode_block(name, mode, resolved(mode, t[mode]), animated)
+                lines += mode_block(name, mode, resolved(mode, t[mode]), animated, images)
     return "\n".join(lines) + "\n"
 
 
 def main() -> int:
-    errors = scenery_errors()
+    images = Images()
+    text = build(images)
+    errors = scenery_errors() + images.errors
+    if len(text) > MAX_KIB * 1024:
+        errors.append(f"{OUT.name} is {len(text) // 1024} KiB (> {MAX_KIB} KiB): Home Assistant sends it whole to every browser")
     for error in errors:
         print(f"::error::{error}", file=sys.stderr)
-    text = build()
+    built = {OUT: text, **{SCENERY / file: svg for file, svg in images.files.items()}}
+    orphans = sorted(set(SCENERY.glob("*")) - set(built))
     if "--check" in sys.argv:
-        if not OUT.is_file() or OUT.read_text() != text:
-            print(f"{OUT.relative_to(ROOT)} is not up to date: run python scripts/build_themes.py", file=sys.stderr)
-            return 1
-        return 1 if errors else 0
+        stale = [path for path, content in built.items() if not path.is_file() or path.read_text() != content] + orphans
+        for path in stale:
+            print(f"{path.relative_to(ROOT)} is not up to date: run python scripts/build_themes.py", file=sys.stderr)
+        return 1 if stale or errors else 0
     if errors:
         return 1
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(text)
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(text) // 1024} KiB)")
+    for path, content in built.items():
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(content)
+    for path in orphans:
+        path.unlink()
+    print(f"wrote {OUT.relative_to(ROOT)} ({len(text) // 1024} KiB) and {len(images.files)} files in {SCENERY.name}/")
     return 0
 
 
