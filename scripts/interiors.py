@@ -8,8 +8,9 @@ import math
 import random
 
 import people as PE
-import scenery as SC
 from houses import art
+
+import scenery as SC
 
 f, blend, big, nightc = SC.f, SC._blend, SC.big, PE.nightc
 X0, W = -360, 720

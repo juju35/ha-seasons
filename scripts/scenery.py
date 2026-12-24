@@ -24,6 +24,7 @@ import re
 import zlib
 from decimal import Decimal
 
+import props  # noqa: F401 — registers the drawings of props.py for art()
 from houses import LAMP, art
 
 W, H = 720, 480
@@ -702,46 +703,54 @@ def grove(yfn, x0, x1, dark: bool, sky: str, seed: int, palette: dict | None = N
     green = [_blend(c, sky, hz) for c in green]
     lit, shade, trunk = _blend(lit, sky, hz), _blend(shade, sky, hz), _blend(trunk, sky, hz)
     bloom = [(_blend(a, sky, hz * .5), _blend(b, sky, hz * .5)) for a, b in bloom]
-    paths: dict[str, list[str]] = {}
+    # every crown is a cloud of leaf clumps, dark below and to the right, lit from the top-left; a hedge joins the trunks
+    dots: dict[tuple[str, float], list[str]] = {}
     trunks, shadows = [], []
 
-    def blob(c: str, cx: float, cy: float, rr: float) -> None:
-        paths.setdefault(c, []).append(disc(cx, cy, rr))
+    def leaf(c: str, size: float, x: float, y: float) -> None:
+        dots.setdefault((c, size), []).append(f"M{f(x)} {f(y)}h0")
+
+    def crown(x: float, y: float, rx: float, ry: float, body: str, light: str) -> None:
+        lobes = [(r.uniform(-.55, .55), r.uniform(-.5, .5)) for _ in range(5)]
+        for c, size, count, ox, oy, spread in ((shade, 5, 13, .1, .16, .95), (body, 4, 20, 0, -.02, .92), (light, 2.6, 13, -.16, -.24, .72), (_blend(light, "#ffffff", .22 if not dark else .06), 1.6, 7, -.24, -.36, .55)):
+            for i in range(count):
+                a, d = r.uniform(0, 6.283), math.sqrt(r.random()) * spread
+                lx, ly = lobes[i % 5]
+                leaf(c, size, x + (math.cos(a) * d * .62 + lx * .5 + ox) * rx, y + (math.sin(a) * d * .62 + ly * .5 + oy) * ry)
 
     x = x0
     while x <= x1:
         base = yfn(x) + 3
-        h = r.uniform(18, 34)
+        h = r.uniform(18, 35)
         kind = r.random()
         shadows.append(f"M{f(x - h * .3)} {f(base)}a{f(h * .3)} {f(h * .05)} 0 1 0 {f(h * .6)} 0a{f(h * .3)} {f(h * .05)} 0 1 0 {f(-h * .6)} 0")
-        if kind < .18:  # poplar
-            trunks.append(f"M{f(x - .8)} {f(base)}h1.6v{f(-h * .25)}h-1.6z")
-            c = r.choice(green)
-            paths.setdefault(c, []).append(f"M{f(x)} {f(base - h * 1.15)}C{f(x + h * .2)} {f(base - h * .8)} {f(x + h * .17)} {f(base - h * .3)} {f(x)} {f(base - h * .18)}"
-                                           f"C{f(x - h * .17)} {f(base - h * .3)} {f(x - h * .2)} {f(base - h * .8)} {f(x)} {f(base - h * 1.15)}Z")
-            paths.setdefault(lit, []).append(f"M{f(x - h * .04)} {f(base - h * 1.05)}C{f(x - h * .14)} {f(base - h * .8)} {f(x - h * .13)} {f(base - h * .45)} {f(x - h * .06)} {f(base - h * .3)}"
-                                             f"C{f(x - h * .02)} {f(base - h * .55)} {f(x - h * .02)} {f(base - h * .85)} {f(x - h * .04)} {f(base - h * 1.05)}Z")
+        body, light = r.choice(green), lit
+        for _ in range(3):  # undergrowth
+            hx = x + r.uniform(-9, 9)
+            leaf(shade, 5, hx, base - 1.5)
+            leaf(r.choice(green), 4, hx - .8, base - 3)
+        if kind < .16:  # poplar
+            trunks.append(f"M{f(x)} {f(base)}v{f(-h * .3)}")
+            for t in range(16):
+                q = t / 15
+                w = h * .12 * math.sin(.5 + q * 2.5)
+                size = 5 if .15 < q < .6 else 4 if q < .85 else 2.6
+                leaf(shade, size, x + w * .7, base - h * (.16 + q * .98))
+                leaf(body, size, x - w * .15, base - h * (.18 + q * .98))
+                if t % 2:
+                    leaf(light, 1.6, x - w * 1.1, base - h * (.2 + q * .98))
             x += r.uniform(9, 14)
             continue
-        R = h * .32
-        cx, cy = x, base - h * .66
-        trunks.append(f"M{f(x - 1.3)} {f(base)}l.4 {f(-h * .5)}h1.8l.4 {f(h * .5)}z"
-                      f"M{f(x)} {f(base - h * .38)}l{f(-R * .45)} {f(-R * .5)}M{f(x)} {f(base - h * .42)}l{f(R * .4)} {f(-R * .55)}")
-        if kind < .4:  # in blossom
-            body, top = r.choice(bloom)
-            base_c, lit_c = body, top
-        else:
-            base_c, lit_c = r.choice(green), lit
-        blob(shade, cx + R * .18, cy + R * .2, R * .95)
-        for dx, dy, k in [(-.55, .2, .7), (.55, .22, .68), (0, -.05, .85), (-.25, -.45, .62), (.3, -.38, .6)]:
-            blob(base_c, cx + dx * R, cy + dy * R, R * k)
-        blob(lit_c, cx - R * .32, cy - R * .38, R * .42)
-        blob(lit_c, cx + R * .05, cy - R * .55, R * .28)
-        x += r.uniform(14, 24)
+        if .16 <= kind < .36:  # in blossom
+            body, light = r.choice(bloom)
+        wide, tall = r.uniform(.4, .56), r.uniform(.34, .44)
+        lean = r.uniform(-.06, .06) * h
+        trunks.append(f"M{f(x)} {f(base)}q{f(lean * .2)} {f(-h * .2)} {f(lean)} {f(-h * .5)}M{f(x + lean * .4)} {f(base - h * .3)}l{f(-h * .16)} {f(-h * .2)}M{f(x + lean * .5)} {f(base - h * .34)}l{f(h * .15)} {f(-h * .2)}")
+        crown(x + lean, base - h * .64, h * wide, h * tall, body, light)
+        x += r.uniform(11, 21)
     out = [f'<path d="{"".join(shadows)}" fill="#000" opacity="0.08"/>',
-           f'<path d="{"".join(trunks)}" fill="{trunk}" stroke="{trunk}" stroke-width="1.2" stroke-linecap="round"/>']
-    order = [shade] + [c for c in paths if c not in (shade, lit) and c not in {b for _, b in bloom}] + [lit] + [b for _, b in bloom]
-    out += [f'<path d="{"".join(paths[c])}" fill="{c}"/>' for c in order if c in paths]
+           f'<path d="{"".join(trunks)}" fill="none" stroke="{trunk}" stroke-width="1.6" stroke-linecap="round"/>']
+    out += [f'<path d="{"".join(d)}" stroke="{c}" stroke-width="{size}" stroke-linecap="round"/>' for (c, size), d in sorted(dots.items(), key=lambda kv: (-kv[0][1], kv[0][0] != shade))]
     return "".join(out)
 
 
@@ -895,14 +904,9 @@ def spring(dark: bool, easter: bool = False) -> str:
                             f'<circle cx="{f(x)}" cy="{f(y)}" r="5" fill="#e8f58a" opacity="0.18">{twinkle(r.uniform(1.5, 3), r.uniform(0, 3), .05)}</circle>'
                             f'<circle cx="{f(x)}" cy="{f(y)}" r="1.6" fill="#f2ff9e">{twinkle(r.uniform(1.5, 3), r.uniform(0, 3), .1)}</circle></g>'))
     elif not easter:
-        for (x, y, c, dur) in [(470, 300, "#f6a623", 9), (380, 340, "#6aa7e8", 11)]:
-            def wing(side, c=c):
-                return (f'<ellipse cx="{side * 4}" cy="0" rx="6" ry="4" fill="{c}"><animate attributeName="rx" values="6;1.5;6" dur="0.35s" repeatCount="indefinite"/>'
-                                 f'<animate attributeName="cx" values="{side * 4};{side};{side * 4}" dur="0.35s" repeatCount="indefinite"/></ellipse>')
+        import holidays  # noqa: PLC0415 — holidays.py builds on this module
 
-            p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
-                            f'values="{x} {y};{x - 40} {y - 30};{x + 20} {y - 50};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
-                            f'{wing(-1)}{wing(1)}<rect x="-0.8" y="-4" width="1.6" height="8" rx="0.8" fill="#3a2a20"/></g>'))
+        p += [holidays.butterfly(x, y, c, dur, delay) for x, y, c, dur, delay in ((470, 300, "#f6a623", 9, 0), (380, 340, "#6aa7e8", 11, 3), (560, 420, "#f4f0e0", 10, 6))]
     if easter:
         p.append(easter_layer(dark))
     if not easter:
@@ -1550,7 +1554,7 @@ def heart_curve(t: float) -> tuple[float, float]:
     return 16 * math.sin(t) ** 3, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
 
 
-def heart_crown(cx: float, cy: float, scale: float, cols: list[str], seed: int, n: int = 170) -> str:
+def heart_crown(cx: float, cy: float, scale: float, cols: list[str], seed: int, n: int = 430) -> str:
     """A tree crown shaped like a heart, made of small hearts lit from the top-left.
 
     cols: [mass, dark, mid, light, highlight]."""
@@ -1559,16 +1563,15 @@ def heart_crown(cx: float, cy: float, scale: float, cols: list[str], seed: int, 
     out = [f'<path d="{d}" fill="{big(cols[0])}"/>']
     r = random.Random(seed)
     groups: dict[int, list[str]] = {1: [], 2: [], 3: [], 4: []}
-    placed = 0
-    while placed < n:
-        x, y = r.uniform(-1.2, 1.2), r.uniform(-1.05, 1.25)
-        yy = -y  # implicit heart, y up: (x² + y² - 1)³ - x² y³ <= 0
-        if (x * x + yy * yy - 1) ** 3 - x * x * yy ** 3 > -0.02:
-            continue
-        placed += 1
-        light = -x * .55 - y * .85 + r.uniform(-.45, .45)
-        idx = 1 if light < -.5 else 2 if light < .1 else 3 if light < .6 else 4
-        groups[idx].append(heart(cx + x * scale * 15, cy + y * scale * 13 - scale * 2, r.uniform(3.6, 6.2) * scale / 4))
+    for k in range(n):
+        if k < n * .21:  # the rim, so that no smooth edge is left
+            x, y = (v * r.uniform(.94, 1.05) for v in heart_curve(k * 2 * math.pi / (n * .21)))
+        else:
+            q = math.sqrt(r.random())
+            x, y = (v * q for v in heart_curve(r.uniform(0, 2 * math.pi)))
+        light = -x / 16 * .6 - y / 15 * .9 + r.uniform(-.5, .5)
+        idx = 1 if light < -.45 else 2 if light < .1 else 3 if light < .62 else 4
+        groups[idx].append(heart(cx + x * scale, cy + y * scale, r.uniform(2.6, 4.8) * (scale / 4 if scale > 2 else .42)))
     out += [f'<path d="{"".join(g)}" fill="{cols[i]}"/>' for i, g in groups.items() if g]
     return "".join(out)
 
@@ -1595,12 +1598,14 @@ def valentine(dark: bool) -> str:
     p.append(f'<path d="{ridge(300, 18, 6, 162)}" fill="{big(far)}"/>')
     line = (334, 14, 5, 163)
     p.append(f'<path d="{ridge(*line)}" fill="{big(mid)}"/>')
-    p.append(treeline(lambda x: ridge_y(*line, x), X0 - 10, 420, greens, 164, 14, 26, conifer_share=.35,
-                      haze=sky, haze_t=.4, hi_t=.2 if not dark else .06))
-    # a row of small heart-shaped trees along the far hill
-    for x in range(-330, 400, 92):
-        y = ridge_y(*line, x) + 4
-        p.append(f'<path d="M{x - 1} {y}v-16h2v16z" fill="{bark}"/><path d="{heart(x, y - 24, 9)}" fill="{_blend(crown[2], sky, .35)}"/>')
+    p.append(grove(lambda x: ridge_y(*line, x), X0 - 10, 425, dark, sky, 164,
+                   {"green": greens, "lit": _blend(greens[-1], "#ffffff", .3 if not dark else .1), "shade": _blend(greens[0], "#000000", .2), "trunk": bark,
+                    "bloom": [("#f2a6bc", "#ffd3df"), ("#e88aa6", "#fbc0d0")] if not dark else [("#6e3a52", "#8a4c66"), ("#5c3048", "#7c425c")]}))
+    # among them, small trees whose leaves are hearts too
+    for k, x in enumerate(range(-330, 400, 92)):
+        y = ridge_y(*line, x) + 5
+        p.append(f'<path d="M{x} {_n(y)}q1 -9 0 -17M{x} {_n(y - 9)}l-4 -7M{x} {_n(y - 8)}l4 -7" stroke="{bark}" stroke-width="1.8" fill="none" stroke-linecap="round"/>')
+        p.append(heart_crown(x, y - 25, .72, [_blend(c, sky, .22) for c in crown], 700 + k, 46))
     p.append(f'<path d="{ridge(384, 10, 5, 165)}" fill="{big(near)}"/>')
     p.append(f'<path d="{ridge(398, 8, 6, 166)}" fill="{near_hi}" opacity="0.6"/>')
     p.append(f'<path d="M280 480C320 446 400 420 520 408L560 408C470 422 400 450 380 480Z" fill="{path_c}" opacity="0.85"/>')
@@ -1721,39 +1726,11 @@ def stpatrick(dark: bool) -> str:
     p.append(f'<path d="{"".join(walls)}" stroke="{wall}" stroke-width="5" stroke-dasharray="7 2" stroke-linecap="round" fill="none"/>'
              f'<path d="{"".join(walls)}" stroke="{wall_hi}" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" fill="none" transform="translate(0 -2)"/>')
     # sheep grazing on the hill
-    fleece, face = ("#f4f2ea", "#2a2a2a") if not dark else ("#b8b8b0", "#101010")
     for (x, y, s) in [(-80, 360, .8), (40, 368, 1), (210, 362, .7)]:
-        p.append(f'<g transform="translate({x} {y}) scale({s})"><path d="M-8 6v6M6 6v6" stroke="{face}" stroke-width="2"/>'
-                 f'<g fill="{fleece}"><circle cx="-6" cy="0" r="7"/><circle cx="2" cy="-2" r="7"/><circle cx="7" cy="2" r="6"/><circle cx="-1" cy="4" r="6"/></g>'
-                 f'<ellipse cx="13" cy="1" rx="4" ry="5" fill="{face}"/></g>')
+        p.append(art("sheep", x, y + 12 * s, .27 * s, dark))
     # whitewashed pub under a thick thatch, its sign showing a pint
     hx, hy = 470, 398
-    wall_c, stone_c, thatch, thatch2, frame, door = (("#f7f3ea", "#a8a49a", "#c9973e", "#a8782c", "#2f6e3a", "#b3261e") if not dark
-                                                     else ("#b9b4a8", "#5e5a54", "#7a5c2c", "#5e441e", "#1f4a28", "#7e1c16"))
-    glass = "#ffd98a" if dark else "#9cc4dc"
-    p.append(f'<ellipse cx="{hx}" cy="{hy + 3}" rx="80" ry="7" fill="#000" opacity="0.14"/>'
-             # walls, slightly uneven, on a row of field stones
-             f'<path d="M{hx - 62} {hy}L{hx - 61} {hy - 44}Q{hx} {hy - 47} {hx + 61} {hy - 44}L{hx + 62} {hy}Z" fill="{wall_c}"/>'
-             + "".join(f'<ellipse cx="{hx - 58 + i * 11}" cy="{hy - 3}" rx="5.6" ry="3.4" fill="{stone_c}"/>' for i in range(11))
-             # stone chimneys at both gables
-             + f'<path d="M{hx - 54} {hy - 84}h14v34h-14zM{hx + 40} {hy - 84}h14v34h-14z" fill="{stone_c}"/>'
-             f'<path d="M{hx - 56} {hy - 86}h18v4h-18zM{hx + 38} {hy - 86}h18v4h-18z" fill="{_blend(stone_c, "#000000", .25)}"/>'
-             # thick rounded thatch, a ridge cap and straw texture
-             f'<path d="M{hx - 72} {hy - 38}Q{hx - 70} {hy - 76} {hx - 40} {hy - 80}H{hx + 40}Q{hx + 70} {hy - 76} {hx + 72} {hy - 38}'
-             + "".join(f"Q{hx + 72 - i * 12 - 6} {hy - 33 + (i % 2) * 2} {hx + 72 - (i + 1) * 12} {hy - 38}" for i in range(12)) + f'Z" fill="{thatch}"/>'
-             f'<path d="M{hx - 44} {hy - 79}Q{hx} {hy - 86} {hx + 44} {hy - 79}L{hx + 40} {hy - 74}Q{hx} {hy - 80} {hx - 40} {hy - 74}Z" fill="{thatch2}"/>'
-             f'<path d="{"".join(f"M{hx - 60 + i * 8} {hy - 42}l{(i % 3) - 1} -24" for i in range(16))}" stroke="{thatch2}" stroke-width="1.1" opacity="0.7"/>'
-             # half-door with a brass knob, a lantern beside it
-             f'<path d="M{hx - 9} {hy}v-24q9 -6 18 0v24z" fill="{door}"/><path d="M{hx - 9} {hy - 12}h18" stroke="#000" stroke-opacity="0.3" stroke-width="1.4"/>'
-             f'<circle cx="{hx + 5}" cy="{hy - 10}" r="1.4" fill="#e8c040"/>'
-             f'<path d="M{hx + 13} {hy - 30}h6v9h-6z" fill="#ffd56a" stroke="#2a2a2a" stroke-width="1.2"/>')
-    for wx in (hx - 40, hx + 26):
-        p.append(f'<rect x="{wx}" y="{hy - 32}" width="16" height="15" fill="{glass}"/>'
-                 f'<path d="M{wx} {hy - 32}h16v15h-16zM{wx + 8} {hy - 32}v15M{wx} {hy - 24.5}h16" stroke="{frame}" stroke-width="1.8" fill="none"/>'
-                 f'<rect x="{wx - 2}" y="{hy - 17}" width="20" height="4" fill="#7a4a22"/>'
-                 + "".join(f'<circle cx="{wx + 1 + i * 3.5}" cy="{hy - 18}" r="2" fill="{c}"/>' for i, c in enumerate(["#e8384a", "#f2557a", "#e8384a", "#ffd23a", "#e8384a", "#f2557a"])))
-    if dark:
-        p.append(f'<circle cx="{hx}" cy="{hy - 22}" r="70" fill="#ffd98a" opacity="0.09"/>')
+    p.append(f'<ellipse cx="{hx}" cy="{hy + 3}" rx="84" ry="7" fill="#000" opacity="0.14"/>' + art("pub", hx, hy, .44, dark))
     # the pub sign on its bracket, swinging gently around its hook (rotation in the translated frame)
     sx, sy = hx + 62, hy - 44
     p.append(f'<path d="M{sx} {sy}h26M{sx} {sy + 10}l14 -10" stroke="#1d1a1a" stroke-width="2" fill="none"/>')

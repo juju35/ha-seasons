@@ -1,0 +1,530 @@
+"""The things that furnish the scenes — boats, instruments, stalls, tables, small town houses — drawn like the
+houses (houses.py): in their own units, by day and by night, and placed with `art()`. Unless told otherwise the
+foot of a drawing is at y = 0 and it is centred on x = 0.
+"""
+from __future__ import annotations
+
+import math
+from functools import partial
+
+from houses import DRAWINGS, GRANITE, Rng, n, oval, rect, stones
+
+
+def grad(gid: str, stops, across: bool = False) -> str:
+    """A linear gradient from (offset, colour, opacity) stops, top to bottom or left to right."""
+    return (f'<linearGradient id="{gid}" x1="0" y1="0" x2="{int(across)}" y2="{int(not across)}">'
+            + "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in stops) + "</linearGradient>")
+
+
+def p(d: str, fill: str = "none", stroke: str = "", w: float = 1, extra: str = "") -> str:
+    """One path: filled, stroked with round ends, or both."""
+    line = f' stroke="{stroke}" stroke-width="{n(w)}" stroke-linecap="round" stroke-linejoin="round"' if stroke else ""
+    return f'<path d="{d}" fill="{fill}"{line}{f" {extra}" if extra else ""}/>'
+
+
+ROUND = [(0, "#0b1424", .34), (.3, "#0b1424", .08), (.55, "#ffffff", .22), (.8, "#0b1424", .06), (1, "#0b1424", .3)]  # the light on something round
+
+
+# ----------------------------------------------------------------------------- by the lake
+def rowboat(_on: bool) -> str:
+    """A clinker-built rowing boat with its oars, floating: the origin is on the waterline. 210 long."""
+    hull = "M-104 -36Q-20 -16 98 -32L88 2H-84Q-98 -14 -104 -36Z"
+    strakes = "".join(f"M{-102 + k * 5} {-28 + k * 8}Q-10 {-10 + k * 6} {96 - k * 3} {-24 + k * 8}" for k in range(3))
+    shine = "".join(f"M{x} {y}q14 -3 28 0t26 0" for x, y in ((-80, 9), (-16, 11), (38, 9), (-62, 18), (4, 20), (-34, 28)))
+    return (f'<defs>{grad("rbh", [(0, "#ffffff", .16), (.5, "#ffffff", 0), (1, "#1c1208", .4)])}</defs>' + p(shine, stroke="#7a4a2a", w=4, extra='opacity=".35"')
+            + p("M-98 -34Q-20 -22 92 -31Q-10 -40 -98 -34Z", "#4a2c18") + p("M-46 -31L-42 -24H-20L-18 -30ZM22 -30L24 -24H48L50 -31Z", "#c89a62") + p(hull, "#a4683c") + p(hull, "url(#rbh)")
+            + p(strakes, stroke="#5a3418", w=1.8, extra='opacity=".7"') + p("M-105 -37Q-20 -17 99 -33", stroke="#e0b67c", w=4.5) + p("M-90 -8Q0 0 91 -8L88 2H-84Z", "#2f5d50")
+            + p("M-30 -26L-84 12M34 -27L96 10", stroke="#d8b483", w=3.6) + p("M-84 12l-18 11l-5 -5l15 -11ZM96 10l20 10l4 -5l-17 -11Z", "#d8b483") + p("M-34 -31v7M38 -32v7", stroke="#3a3a40", w=3)
+            + p("M-88 4Q-40 -1 0 3T92 3Q40 8 0 7T-88 4Z", "#ffffff", extra='opacity=".7"'))
+
+
+# ----------------------------------------------------------------------------- the band
+def guitar(_on: bool) -> str:
+    """An acoustic guitar standing on its tail, the neck up: 340 high, the sound hole at the origin."""
+    body = "M-58 62C-62 20 -36 8 -34 -14C-32 -34 -50 -46 -46 -72C-42 -100 -18 -108 0 -108C18 -108 42 -100 46 -72C50 -46 32 -34 34 -14C36 8 62 20 58 62C54 98 26 106 0 106C-26 106 -54 98 -58 62Z"
+    frets = "".join(f"M{-6.5} {-112 - k * (13 - k * .45):.1f}h13" for k in range(12))
+    pegs = "".join(oval(s * 14, -258 + k * 13, 4, 3) for s in (-1, 1) for k in range(3))
+    strings = "".join(f"M{n(-4.5 + k * 1.8)} 52V-244" for k in range(6))
+    return (f'<defs>{grad("gtb", [(0, "#7a3410", .75), (.18, "#c4691e", .2), (.5, "#ffd694", .35), (.82, "#c4691e", .2), (1, "#7a3410", .75)], True)}</defs>'
+            + p(body, "#d98a3a", "#5a2a10", 5) + p(body, "url(#gtb)") + p("M-40 40q30 10 40 -4M-30 74q26 8 56 2M14 -80q-16 6 -30 0", stroke="#8a4a18", w=1.2, extra='opacity=".5"')
+            + '<circle cx="0" cy="-10" r="23" fill="#f0dcb0"/><circle cx="0" cy="-10" r="19.5" fill="#5a2a10"/><circle cx="0" cy="-10" r="17" fill="#1a0e06"/>'
+            + p("M20 4q22 6 20 34q-14 6 -24 -4q-8 -14 4 -30Z", "#3a1c0e") + p("M-26 50h52l4 10h-60Z", "#2a160c") + p("M-14 52h28", stroke="#f4eee0", w=2.4)
+            + p("M-8 -26H8V-236H-8Z", "#2e1a10") + p("M-8 -96Q0 -104 8 -96V-112H-8Z", "#7a4420") + p(frets, stroke="#c9c4b8", w=1.6) + p(oval(0, -150, 2, 2) + oval(0, -176, 2, 2), "#f4eee0")
+            + p("M-9 -236H9L13 -284Q0 -276 -13 -284Z", "#7a4420", "#3a1c0e", 2) + p(pegs, "#e4dfd2") + p(strings, stroke="#f0ece0", w=.7, extra='opacity=".85"'))
+
+
+def drums(_on: bool) -> str:
+    """A drum kit seen from the front: bass drum, toms, snare, cymbals. 260 wide."""
+    red, rim, chrome, dark = "#b3262e", "#e8e4da", "#c3cad2", "#5b6673"
+
+    def shell(x, y, w, h, tilt=0):
+        lugs = "".join(f"M{n(x - w * .5 + w * k / 4)} {y + 4}v{h - 8}" for k in range(1, 4))
+        return (f'<g transform="rotate({tilt} {x} {y})">' + p(f"M{x - w / 2} {y}V{y + h}Q{x} {y + h + 9} {x + w / 2} {y + h}V{y}Z", red) + p(f"M{x - w / 2} {y}V{y + h}Q{x} {y + h + 9} {x + w / 2} {y + h}V{y}Z", "url(#drr)")
+                + p(lugs, stroke=chrome, w=2.4) + p(f"M{x - w / 2} {y + h - 2}Q{x} {y + h + 7} {x + w / 2} {y + h - 2}", stroke=chrome, w=3.4)
+                + f'<ellipse cx="{x}" cy="{y}" rx="{w / 2 + 1}" ry="7" fill="#f6f3ea" stroke="{chrome}" stroke-width="3"/></g>')
+
+    def cymbal(x, y, w, tilt):
+        return (p(f"M{x} {y}V0M{x - 13} 0L{x} -20L{x + 13} 0", stroke=dark, w=2.6) + f'<g transform="rotate({tilt} {x} {y})"><ellipse cx="{x}" cy="{y}" rx="{w}" ry="5.5" fill="#d9ab3c"/>'
+                + p(f"M{x - w * .8} {y - 1}Q{x} {y - 5} {x + w * .8} {y - 1}M{x - w * .5} {y - 2}Q{x} {y - 4.5} {x + w * .5} {y - 2}", stroke="#f6dc8a", w=1.4) + f'<ellipse cx="{x}" cy="{y - 3}" rx="7" ry="3.6" fill="#f0c860"/></g>')
+    lugs = "".join(f"M{n(50 * math.cos(a))} {n(-54 + 50 * math.sin(a))}L{n(57 * math.cos(a))} {n(-54 + 57 * math.sin(a))}" for a in (math.pi * k / 5 for k in range(10)))
+    return (f'<defs>{grad("drr", ROUND, True)}</defs>' + cymbal(-112, -146, 34, -12) + cymbal(112, -154, 38, 10) + p("M-30 -96V-118M30 -96V-118", stroke=dark, w=4) + shell(-31, -146, 48, 34, -8) + shell(31, -146, 52, 36, 8)
+            + p("M-88 -52L-74 0M-60 -52L-76 0", stroke=dark, w=2.6) + shell(-74, -72, 52, 22) + p("M66 -6V-20M104 -6V-20", stroke=dark, w=3) + shell(85, -80, 56, 64)
+            + f'<circle cx="0" cy="-54" r="55" fill="{red}"/><circle cx="0" cy="-54" r="50" fill="{chrome}"/><circle cx="0" cy="-54" r="47" fill="#f8f5ec"/>' + p(lugs, stroke=chrome, w=5)
+            + p("M-36 -84Q-14 -100 14 -97", stroke="#ffffff", w=5) + p("M0 -36c-22 -14 -20 -32 -8 -32q7 0 8 9q1 -9 8 -9c12 0 14 18 -8 32Z", red) + p("M-44 -20L-58 0M44 -20L58 0", stroke=dark, w=4.5)
+            + p("M-34 -12Q0 6 34 -12", stroke=rim, w=1.4, extra='opacity=".6"'))
+
+
+def accordion(_on: bool) -> str:
+    """A piano accordion, its bellows half open: 200 wide, 130 high, centred on the origin."""
+    folds = "".join(f"M{-44 + k * 11} {-62 + abs(k - 4)}V{62 - abs(k - 4)}" for k in range(9))
+    whites = "".join(f"M52 {-56 + k * 11}h26" for k in range(11))
+    blacks = "".join(rect(64, -59 + k * 11, 14, 5) for k in (1, 2, 4, 5, 6, 8, 9))
+    buttons = "".join(oval(-84 + (k % 4) * 9, -44 + (k // 4) * 12, 2.6, 2.6) for k in range(32))
+    return (f'<defs>{grad("accordion-round", ROUND, True)}</defs>' + p("M-48 -60Q0 -68 48 -60V60Q0 68 -48 60Z", "#8a1a22") + p(folds, stroke="#3a0a10", w=3.6) + p(folds.replace("M-", "M-"), stroke="#e0b04a", w=1, extra='transform="translate(3 0)"')
+            + p("M-94 -58Q-96 -66 -86 -66H-46V66H-86Q-96 66 -94 58Z", "#c8202a") + p("M94 -58Q96 -66 86 -66H46V66H86Q96 66 94 58Z", "#c8202a") + p("M-94 -58Q-96 -66 -86 -66H-46V66H-86Q-96 66 -94 58Z", "url(#accordion-round)")
+            + p(buttons, "#f4f0e6") + p("M50 -60H80V60H50Z", "#f8f5ec", "#3a0a10", 1.4) + p(whites, stroke="#8a8478", w=1.1) + p(blacks, "#1c1c22") + p("M84 -50V50", stroke="#e0b04a", w=3) + p("M-90 -52V52", stroke="#e0b04a", w=2)
+            + p("M-88 -60Q-40 -96 0 -84T88 -60", stroke="#3a2418", w=5))
+
+
+# ----------------------------------------------------------------------------- the garden
+def tea_table(_on: bool) -> str:
+    """A garden table under an embroidered cloth, laid for breakfast, and its two iron chairs. 330 wide."""
+    iron, china, blue = "#4f5a58", "#fbf8f0", "#5a7ec0"
+
+    def chair(x, f):
+        back = f"M{x} -84C{x - 6 * f} -150 {x - 4 * f} -168 {x + 18 * f} -170S{x + 44 * f} -150 {x + 40 * f} -84"
+        scroll = f"M{x + 20 * f} -88V-158M{x + 20 * f} -120q{-14 * f} -4 {-12 * f} -18t{12 * f} -8M{x + 20 * f} -120q{14 * f} -4 {12 * f} -18t{-12 * f} -8"
+        return p(f"M{x} -84L{x - 6 * f} 0M{x + 40 * f} -84L{x + 46 * f} 0M{x + 8 * f} -80L{x + 6 * f} -6M{x + 32 * f} -80L{x + 34 * f} -6", stroke=iron, w=4.5) + p(back, stroke=iron, w=5) + p(scroll, stroke=iron, w=2.8) + (
+            f'<ellipse cx="{x + 20 * f}" cy="-84" rx="27" ry="7" fill="#e58ab4" stroke="{iron}" stroke-width="2.4"/>')
+    folds = "".join(f"M{x} {y}q{q} 24 {q * 2} 46" for x, y, q in ((-70, -98, -3), (-44, -93, -2), (-14, -90, 1), (18, -90, 1), (46, -93, 3), (72, -98, 3)))
+    hem = "M-92 -56" + "".join(f"q{n(92 / 8)} {8 if k % 2 else 13} {n(92 / 4)} 0" for k in range(8))
+    cup = lambda x, y: (f'<ellipse cx="{x}" cy="{y + 1}" rx="15" ry="4" fill="{china}" stroke="#c9d2e0" stroke-width="1"/>' + p(f"M{x - 9} {y - 13}H{x + 9}Q{x + 8} {y - 1} {x} {y}Q{x - 8} {y - 1} {x - 9} {y - 13}Z", china)  # noqa: E731
+                        + p(f"M{x + 9} {y - 11}q8 0 5 6t-8 2", stroke=china, w=2.2) + p(f"M{x - 8.6} {y - 8.5}H{x + 8.6}", stroke=blue, w=1.4) + f'<ellipse cx="{x}" cy="{y - 13}" rx="8" ry="2" fill="#7a4a28"/>')
+    return (f'<defs>{grad("ttc", ROUND, True)}</defs>' + chair(-150, 1) + chair(150, -1) + p("M0 -60V-8M0 -14Q-6 -6 -34 0M0 -14Q6 -6 34 0", stroke=iron, w=6)
+            + p("M-86 -104L-92 -56" + hem[8:] + "L86 -104Z", "#f7f3ea") + p("M-86 -104L-92 -56" + hem[8:] + "L86 -104Z", "url(#ttc)") + p(folds, stroke="#b9b2a2", w=2.2, extra='opacity=".6"') + p(hem, stroke="#e07a98", w=2)
+            + '<ellipse cx="0" cy="-104" rx="87" ry="14" fill="#fffdf6"/><ellipse cx="0" cy="-104" rx="76" ry="11" fill="none" stroke="#e9b5c4" stroke-width="1.4" stroke-dasharray="5 4"/>'
+            + p("M-22 -112C-28 -138 -14 -146 0 -146S28 -138 22 -112Q0 -104 -22 -112Z", china) + p("M-22 -112C-28 -138 -14 -146 0 -146S28 -138 22 -112Q0 -104 -22 -112Z", "url(#ttc)") + p("M22 -122q12 -2 20 -18", stroke=china, w=6)
+            + p("M-23 -136q-18 0 -16 12t18 8", stroke=china, w=4) + p("M-12 -146q12 -9 24 0Z", china) + p(oval(0, -153, 3.4, 3.4), blue) + p("M-8 -126q8 -10 8 0q0 -10 8 0q-2 8 -8 10q-6 -2 -8 -10Z", "#e8507a") + cup(-52, -102) + cup(56, -101)
+            + '<ellipse cx="-4" cy="-97" rx="20" ry="5" fill="#dfe6ee"/>' + p("M-20 -99q6 -11 14 -7q-8 2 -6 8ZM-4 -98q6 -11 15 -6q-9 1 -8 7Z", "#c9822e", "#8f5618", 1) + p("M34 -110v-14h12v14Z", "#e8a83a") + p("M33 -126h14v4h-14Z", "#c23b38"))
+
+
+# ----------------------------------------------------------------------------- pictures and lamps
+def painting(_on: bool, autumn: bool = False) -> str:
+    """A landscape in oils — a river, a village and its steeple, hills — in a gilt frame. 200 by 150, its corner at the origin."""
+    sky, far, mid, near, tree, lit = (("#f2d8a4", "#c99a6a", "#b8743a", "#8a4a22", "#a83c1a", "#e8963a") if autumn else ("#a9cde6", "#8fa9b4", "#7f9f62", "#587f40", "#3c6632", "#8fb35c"))
+    r, leaves, high = Rng(17 if autumn else 9), [], []
+    for cx, cy, w in ((48, 72, 15), (62, 80, 11), (150, 84, 9)):
+        for _ in range(26):
+            a, d = r() * 6.283, math.sqrt(r())
+            (leaves if r() < .68 else high).append(f"M{n(cx + math.cos(a) * d * w)} {n(cy + math.sin(a) * d * w)}h0")
+    gilt = "".join(f"M{x} 6v-3M{x} 147v-3" for x in range(14, 192, 8)) + "".join(f"M6 {y}h-3M197 {y}h-3" for y in range(14, 142, 8))
+    return (p("M6 8H206V158H6Z", "#000000", extra='opacity=".16"') + p("M0 0H200V150H0Z", "#9a6e2c") + p("M2 2H198L186 14H14V136L2 148Z", "#e2b860") + p("M198 2V148H2L14 136H186V14Z", "#6e4a18") + p(gilt, stroke="#f6dc96", w=2, extra='opacity=".7"')
+            + p("M14 14H186V136H14Z", "#f4ecd8") + p("M22 22H178V128H22Z", sky) + p("M22 44q30 -10 62 -2t94 -6V22H22Z", "#ffffff", extra='opacity=".32"') + p("M22 74Q48 50 76 66T126 58T178 70V128H22Z", far)
+            + p("M22 88Q60 72 104 84T178 80V128H22Z", mid) + p("M112 82V68h16v14ZM132 83V72h12v11Z", "#ead9ba") + p("M109 69L120 59L131 69ZM129 73L138 65L147 73Z", "#a5492f") + p("M103 82V54h7v28Z", "#d8c49a")
+            + p("M102 55L106.5 40L111 55Z", "#54606e")
+            + p("M178 100Q140 94 118 100T84 114T96 128H150Q116 118 140 110T178 108Z", "#c4dcea") + p("M22 104Q50 92 86 104Q70 112 88 128H22Z", near) + p("M47 104V80M61 104V86M150 98V88", stroke="#4a3020", w=3)
+            + p("".join(leaves), stroke=tree, w=7) + p("".join(high), stroke=lit, w=4.6) + p("M22 22H178V128H22Z", stroke="#5a3e18", w=1.6) + p("M22 70L84 22H112L22 94Z", "#ffffff", extra='opacity=".07"'))
+
+
+def pendant(on: bool, tone: str = "#2f6a58") -> str:
+    """An enamelled lamp hanging from its flex: the ceiling rose at y = -300, the rim of the shade at the origin."""
+    shade = "M-56 0C-54 -30 -34 -50 -14 -54H14C34 -50 54 -30 56 0Z"
+    return (f'<defs>{grad("pds", ROUND, True)}</defs>' + p("M0 -300V-70", stroke="#2a2a2a", w=2.6) + p("M-8 -54V-70Q0 -78 8 -70V-54Z", "#b98d3e") + p("M-8 -62H8", stroke="#7a5a20", w=2)
+            + f'<ellipse cx="0" cy="0" rx="56" ry="9" fill="{"#ffe9a6" if on else "#e9e4d6"}"/>' + p(oval(0, 1, 15, 13), "#fff0a0" if on else "#faf6ea") + p(shade + "M-56 0Q0 14 56 0", tone) + p(shade, "url(#pds)")
+            + p("M-56 0Q0 13 56 0", stroke="#f1e7cf", w=3) + p("M-40 -16Q-34 -36 -16 -46", stroke="#ffffff", w=4, extra='opacity=".45"'))
+
+
+# ----------------------------------------------------------------------------- towns in the distance
+TOWN = [  # wall, stone, roof, shutters, storeys, width — five small houses for a snowy street
+    ("#c9b190", "#a08a6c", "#8a4a36", "#4a6a58", 2, 168), ("#a9b7cc", "#7f8da3", "#56607a", "#2f4a6e", 3, 156), ("#b98f74", "#8c6a54", "#5e5048", "#6e3a34", 2, 176),
+    ("#d8c99a", "#a89868", "#7a4a3c", "#3f6a6a", 3, 164), ("#a6a0a8", "#7c7680", "#4e5566", "#7a4a4a", 2, 160)]
+
+
+def town_house(on: bool, k: int, menorah: bool = False) -> str:
+    """A small stone house in the snow: quoins, shutters, a dormer, a lamp by the door. About 170 wide."""
+    wall, stone, roof, blind, storeys, w = TOWN[k]
+    r, u = Rng(71 + k), f"tn{k}"
+    h, x = 44 + storeys * 52, -w / 2
+    top, rise = -h, w * .44
+    joints = "".join(f"M{n(x + 12 + r() * (w - 40))} {n(-14 - r() * (h - 24))}h{n(8 + r() * 14)}" for _ in range(24))
+    quoin = "".join(rect(x if s < 0 else -x - (13 if q % 2 else 9), top + q * 11, 13 if q % 2 else 9, 9.6) for s in (-1, 1) for q in range(int(h // 11)))
+    tiles = "".join(f"M{n(x * (1 - q / 7) - 4)} {n(top - rise * q / 7)}H{n(-x * (1 - q / 7) + 4)}" for q in range(1, 6))
+    o = (f'<defs>{grad(u, [(0, "#0b1424", .3), (.16, "#0b1424", .1), (.5, "#ffffff", .08), (1, "#0b1424", 0)], True)}</defs>' + p(rect(x, top, w, h), wall) + p(joints, stroke=stone, w=3, extra='opacity=".5"') + p(quoin, stone))
+    front = p(f"M{n(x)} {top}L0 {n(top - rise)}L{n(-x)} {top}Z", wall) + p(f"M-5 {n(top - rise * .62)}a7 7 0 1 0 10 0Z", "#ffe08a" if on else "#4a5a6e", stone, 2)
+    chim = p(rect(w * .2, top - rise * .98, 20, rise * .6), "#96604a") + p("".join(f"M{n(w * .2)} {n(top - rise * .98 + q * 7)}h20" for q in range(1, 5)), stroke="#6e4434", w=1) + p(f"M{n(w * .2 - 3)} {n(top - rise * .98)}q13 -13 26 0Z", "#ffffff")
+    slope = p(f"M{n(x - 12)} {top + 6}L0 {n(top - rise - 8)}L{n(-x + 12)} {top + 6}L{n(-x + 2)} {top + 6}L0 {n(top - rise + 8)}L{n(x - 2)} {top + 6}Z", roof)
+    snow = p((f"M{n(x - 14)} {top + 5}Q{n(x * .5 - 8)} {n(top - rise * .56 - 9)} 0 {n(top - rise - 15)}Q{n(-x * .5 + 8)} {n(top - rise * .56 - 9)} {n(-x + 14)} {top + 5}"
+              f"q-7 3 -10 -2Q{n(-x * .5)} {n(top - rise * .5)} 0 {n(top - rise)}Q{n(x * .5)} {n(top - rise * .5)} {n(x + 4)} {top + 3}q-8 6 -18 2Z"), "#ffffff")
+    icicles = "".join(f"M{n(x + 4 + q * w / 13)} {n(top + 2)}l2 {n(6 + r() * 9)}l2 {-6}Z" for q in range(13))
+    o += chim + front + p(tiles, stroke=stone, w=1.2, extra='opacity=".28"') + slope + snow
+    cols = (-w * .27, w * .27)
+    for f in range(storeys):
+        y = top + 16 + f * 52
+        for c, cx in enumerate(cols if f < storeys - 1 else cols[1:]):
+            lit = on and r() < .75
+            o += (p(rect(cx - 24, y, 9, 34) + rect(cx + 15, y, 9, 34), blind) + p("".join(f"M{n(cx + a)} {y + 5 + q * 6}h7" for a in (-23, 16) for q in range(5)), stroke="#10181c", w=1, extra='opacity=".3"')
+                  + p(rect(cx - 14, y - 3, 28, 39), "#f1ece0") + p(rect(cx - 11, y, 22, 33), "#ffe08a" if lit else "#5b7086")
+                  + ("" if lit else p(f"M{n(cx - 11)} {y + 22}L{n(cx + 6)} {y}h5V{y + 6}L{n(cx - 8)} {y + 33}h-3Z", "#a9bccb", extra='opacity=".5"'))
+                  + p(f"M{n(cx)} {y}v33M{n(cx - 11)} {y + 11}h22M{n(cx - 11)} {y + 22}h22", stroke="#f1ece0", w=2) + p(f"M{n(cx - 17)} {y + 37}q17 -6 34 0v4h-34Z", "#ffffff"))
+            if menorah and lit and c == 0:
+                o += p("".join(f"M{n(cx - 8 + q * 2)} {y + 32}v{-7 if q != 4 else -10}" for q in range(9)), stroke="#8a5a20", w=.9) + p("".join(oval(cx - 8 + q * 2, y + (23.6 if q != 4 else 20.6), .9, 1.5) for q in range(9)), "#fff0a0")
+    dx = -w * .24
+    o += (p(f"M{n(dx - 19)} 0V-50Q{n(dx)} -66 {n(dx + 19)} -50V0Z", stone) + p(f"M{n(dx - 13)} 0V-46Q{n(dx)} -58 {n(dx + 13)} -46V0Z", blind)
+            + p(f"M{n(dx)} 0V-52M{n(dx - 9)} -40h6v14h-6ZM{n(dx + 3)} -40h6v14h-6Z", stroke="#10181c", w=1.2, extra='opacity=".45"')
+          + p(oval(dx, -44, 5.5, 5.5), stroke="#3f7a4a", w=3) + p(f"M{n(dx - 4)} -39l4 -3l4 3l-1 -5h-6Z", "#c23b38") + p(rect(dx + 24, -50, 7, 10), "#ffe39a" if on else "#dfe6ec", "#2b313c", 1.6) + p(f"M{n(dx - 24)} 1q24 -8 48 0Z", "#ffffff"))
+    return o + p(rect(x, top, w, h), f"url(#{u})") + p(icicles, "#e4edf6") + p(f"M{n(x - 6)} 2Q{n(x + 20)} -10 {n(x + 44)} 1ZM{n(-x - 60)} 2Q{n(-x - 24)} -14 {n(-x + 8)} 2Z", "#ffffff")
+
+
+def city_lamp(on: bool) -> str:
+    """A cast-iron street lamp under the snow. 330 high."""
+    iron, glass = "#262b36", "#ffe39a" if on else "#dfe8f0"
+    return (p("M-20 0H20L16 -12H11L8 -44H-8L-11 -12H-16Z", iron) + p("M-5 -40L-3.5 -236H3.5L5 -40Z", iron) + p("M-1.5 -44V-234", stroke="#5b6678", w=1.4) + p("M-9 -66h18v6h-18ZM-8 -150h16v5h-16ZM-9 -236h18v6h-18Z", iron)
+            + p("M-4 -206c-22 2 -24 -16 -12 -16q7 1 4 8M4 -206c22 2 24 -16 12 -16q-7 1 -4 8", stroke=iron, w=3) + p("M-13 -240L-20 -284H20L13 -240Z", glass) + ("" if on else p("M-11 -244L-16 -280H-7L-4 -244Z", "#ffffff", extra='opacity=".6"'))
+            + p("M-13 -240L-20 -284H20L13 -240ZM0 -240V-284", stroke=iron, w=3.4) + p("M-26 -284H26L14 -300Q0 -308 -14 -300Z", iron) + p("M0 -304v-12", stroke=iron, w=4) + p("M-24 -286Q-16 -304 0 -307T24 -286Q12 -292 0 -290T-24 -286Z", "#ffffff"))
+
+
+OLD_TOWN = [("#d9ad84", "#b98a62", "#8f5f42", 150, 3), ("#cf9f78", "#a97c58", "#a04a34", 118, 2), ("#e0b98f", "#bb9468", "#6e6a4e", 172, 3), ("#d2a680", "#a8805c", "#94583c", 134, 2)]
+
+
+def rooftops(on: bool, k: int) -> str:
+    """An old quarter of an Indian town, one house of it: arched windows, a carved balcony, a parapet strung with lights. 160 wide."""
+    wall, shade, trim, h, floors = OLD_TOWN[k]
+    r = Rng(31 + k)
+    o = p(rect(-80, -h, 160, h), wall) + p(rect(-80, -h, 22, h), "#2a1408", extra='opacity=".12"') + p("".join(f"M{n(-60 + r() * 110)} {n(-8 - r() * (h - 20))}h{n(8 + r() * 14)}" for _ in range(14)), stroke=shade, w=2.4, extra='opacity=".5"')
+    o += p("M-84 " + str(-h) + "h168v-7h-168Z", trim) + p("".join(f"M{-82 + q * 15} {-h - 7}v-9a5.5 6 0 0 1 11 0v9Z" for q in range(11)), wall) + p("".join(f"M{-80 + q * 10} {-h}v5" for q in range(17)), stroke=trim, w=3)
+    for f in range(floors):
+        y = -h + 18 + f * 44
+        for c in range(3):
+            x, lit = -48 + c * 48, on and r() < .72
+            o += p(f"M{x - 14} {y + 30}V{y + 10}Q{x - 13} {y - 1} {x} {y - 6}Q{x + 13} {y - 1} {x + 14} {y + 10}V{y + 30}Z", trim) + p(f"M{x - 10} {y + 30}V{y + 11}Q{x - 9} {y + 3} {x} {y - 1}Q{x + 9} {y + 3} {x + 10} {y + 11}V{y + 30}Z",
+                    "#ffcf70" if lit else "#5a3a2c")
+            o += p(f"M{x} {y - 1}v31M{x - 10} {y + 14}h20", stroke=trim, w=1.6)
+        if f == 0:
+            o += p(f"M-70 {y + 30}h140v5h-140Z", trim) + p("".join(f"M{-66 + q * 8} {y + 30}v-10" for q in range(17)) + f"M-68 {y + 20}H68", stroke=trim, w=1.6) + p("".join(f"M{x} {y + 35}l5 9l5 -9Z" for x in (-60, -30, 0, 30, 54)), trim)
+    if k % 2:  # a rooftop pavilion, or a water tank and washing
+        o += p(f"M-34 {-h - 16}v-22h5v22ZM29 {-h - 16}v-22h5v22ZM-4 {-h - 16}v-22h8v22Z", shade) + p(f"M-42 {-h - 38}h84l-8 -6h-68Z", trim) + p(f"M-30 {-h - 44}Q-28 {-h - 70} 0 {-h - 76}Q28 {-h - 70} 30 {-h - 44}Z",
+                wall) + p(f"M0 {-h - 76}v-10M-14 {-h - 46}q0 -18 10 -27M14 {-h - 46}q0 -18 -10 -27", stroke=trim, w=2)
+    else:
+        o += p(rect(26, -h - 40, 34, 24), shade) + p(f"M24 {-h - 40}h38v-5h-38Z", trim) + p(f"M-62 {-h - 16}v-24M8 {-h - 16}v-24M-62 {-h - 38}Q-26 {-h - 31} 8 {-h - 38}", stroke="#6a4a38", w=1.8) + p(f"M-54 {-h - 36}h14v15h-14Z",
+                "#c8503a") + p(f"M-34 {-h - 34}h12v17h-12Z", "#3a7a8a") + p(f"M-16 {-h - 34}h15v12h-15Z", "#e8c050")
+    return o
+
+
+MEDINA = [("#ecd6ac", "#c8ab7c", 118, "dome"), ("#e2c694", "#bd9c68", 152, "terrace"), ("#f0deb8", "#cdb386", 96, "stairs"), ("#e6cda0", "#c0a272", 136, "tower")]
+
+
+def medina(on: bool, k: int) -> str:
+    """A whitewashed house of the medina: horseshoe windows behind lattices, a cedar door, a roof terrace. 160 wide."""
+    wall, shade, h, crown = MEDINA[k]
+    r, teal, cedar = Rng(47 + k), "#2f7f86", "#7a4c2a"
+    o = ""
+    if crown == "dome":
+        o += p(f"M-46 {-h}v-12h92v12Z", wall) + p(f"M-42 {-h - 12}Q-44 {-h - 54} 0 {-h - 62}Q44 {-h - 54} 42 {-h - 12}Z", wall) + p(f"M-42 {-h - 12}Q-44 {-h - 54} 0 {-h - 62}Q-24 {-h - 44} -22 {-h - 12}Z", shade,
+                extra='opacity=".6"') + p(f"M0 {-h - 62}v-14", stroke="#c89a3a", w=3) + p(oval(0, -h - 78, 3.4, 3.4), "#c89a3a")
+    elif crown == "tower":
+        o += p(rect(18, -h - 58, 46, 58), wall) + p(rect(18, -h - 58, 10, 58), shade, extra='opacity=".6"') + p(f"M14 {-h - 58}h54v-7h-54Z", shade) + p("".join(f"M{16 + q * 10} {-h - 65}v-8h6v8Z" for q in range(5)),
+                wall) + p(f"M33 {-h - 14}v-20q8 -12 16 0v20Z", "#ffcf70" if on else "#5a4230")
+    o += p(rect(-80, -h, 160, h), wall) + p(rect(-80, -h, 24, h), shade, extra='opacity=".45"') + p("".join(f"M{n(-50 + r() * 100)} {n(-6 - r() * (h - 16))}q8 -3 {n(12 + r() * 16)} 0" for _ in range(10)), stroke=shade, w=2.6, extra='opacity=".55"')
+    if crown == "stairs":
+        o += p(f"M80 0V{-h + 26}h-14v16h-13v16h-13v16h-13V0Z", shade, extra='opacity=".75"')
+    o += p(f"M-83 {-h}h166v-6h-166Z", shade) + p("".join(f"M{-82 + q * 21} {-h - 6}v-7h4v-6h7v6h4v7Z" for q in range(8)), wall)
+    if crown == "terrace":
+        o += p(f"M-60 {-h - 6}v-34M52 {-h - 6}v-34", stroke=cedar, w=3.4) + p(f"M-68 {-h - 38}Q-34 {-h - 30} -4 {-h - 38}T60 {-h - 38}l-4 -7H-64Z", "#c8503a") + p("".join(f"M{-62 + q * 24} {-h - 44}l2 8" for q in range(5)), stroke="#f6e8cc", w=5)
+    floors = 2 if h > 110 else 1
+    for f in range(floors):
+        y = -h + 20 + f * 46
+        for x in ((-40, 0, 40) if f == 0 else (-42, 34)):
+            lit = on and r() < .7
+            o += (p(f"M{x - 13} {y + 30}V{y + 11}a13 14 0 0 1 26 0V{y + 30}Z", "#f8ecd0") + p(f"M{x - 9} {y + 30}V{y + 14}q-3 -5 1 -10q8 -8 16 0q4 5 1 10V{y + 30}Z", "#ffcf70" if lit else "#5a4230")
+                  + p(f"M{x - 9} {y + 28}l18 -16M{x + 9} {y + 28}l-18 -16M{x} {y + 30}v-28M{x - 9} {y + 20}h18", stroke=cedar, w=1.4) + p(f"M{x - 15} {y + 31}h30v4h-30Z", teal))
+    x = -4 if floors == 2 else 36
+    return o + p(f"M{x - 17} 0V-34a17 18 0 0 1 34 0V0Z", teal) + p(f"M{x - 12} 0V-32a12 14 0 0 1 24 0V0Z", cedar) + p(f"M{x} 0V-45M{x - 8} -12h.1M{x - 8} -22h.1M{x + 8} -12h.1M{x + 8} -22h.1M{x - 8} -32h.1M{x + 8} -32h.1", stroke="#e6c25a", w=2)
+
+
+# ----------------------------------------------------------------------------- the pub
+def pub(on: bool) -> str:
+    """An Irish thatched pub: limewashed stone, roped thatch, a half door. 330 wide."""
+    r, straw, dark, pale = Rng(61), [], [], []
+    roof = "M-172 -84Q-168 -168 -112 -186H112Q168 -168 172 -84"
+    eave = "".join(f"Q{n(172 - 344 * (q + .5) / 14)} {-70 if q % 2 else -74} {n(172 - 344 * (q + 1) / 14)} -84" for q in range(14))
+    for _ in range(190):
+        t, v = r() * 2 - 1, r()
+        x, y = t * (112 + 50 * v), -178 + 88 * v
+        (straw if r() < .5 else dark if r() < .6 else pale).append(f"M{n(x)} {n(y)}l{n(t * 5)} {n(9 + r() * 9)}")
+    green, glass = "#23603a", "#ffe08a" if on else "#86a9bd"
+
+    def win(x):
+        return (p(rect(x - 27, -70, 54, 48), "#e8e2d2") + p(rect(x - 23, -66, 46, 40), green) + p(rect(x - 19, -62, 38, 32), glass) + ("" if on else p(f"M{x - 19} -40L{x + 8} -62h11v5L{x - 12} -30h-7Z", "#dcebf2", extra='opacity=".55"'))
+                + p(f"M{x} -62v32M{x - 19} -46h38", stroke=green, w=3) + p(rect(x - 29, -24, 58, 9), "#7a4a22") + p("".join(f"M{n(x - 26 + r() * 52)} {n(-28 - r() * 7)}h0" for _ in range(20)), stroke="#4f8a44", w=6)
+                + p("".join(f"M{n(x - 26 + r() * 52)} {n(-29 - r() * 8)}h0" for _ in range(11)), stroke="#d8344a", w=5) + p("".join(f"M{n(x - 24 + r() * 48)} {n(-30 - r() * 7)}h0" for _ in range(6)), stroke="#f4c84a", w=4))
+    rough = "".join(f"M{n(-140 + r() * 270)} {n(-78 + r() * 60)}q6 -3 {n(8 + r() * 14)} 0" for _ in range(34))
+    chimney = lambda x: stones(x, -216, 32, 50, int(200 + x), GRANITE[:5], 15, 9) + p(rect(x - 4, -222, 40, 8), "#7d766c") + p(f"M{x + 6} -222v-13h8v13ZM{x + 19} -222v-13h8v13Z", "#a8603e")  # noqa: E731
+    return (f'<defs>{grad("pbt", [(0, "#ffffff", .2), (.4, "#ffffff", 0), (1, "#2a1604", .42)])}</defs>' + chimney(-128) + chimney(96) + p("M-150 0L-148 -92H148L150 0Z", "#f7f3e8") + p(rough, stroke="#cfc7b4", w=2.6)
+            + p("M-148 -92H148V-74H-148Z", "#1c2430", extra='opacity=".26"') + stones(-150, -15, 300, 15, 66, GRANITE, 22, 7.5, "#8f887e") + win(-88) + win(88)
+            + p("M-31 0V-82H31V0Z", "#c9c1b4") + p("M-23 0V-76H23V0Z", "#a3221c") + p("M-23 -38H23M-11 -38V0M0 -38V0M11 -38V0", stroke="#5e100c", w=2) + p("M-15 -69H15V-46H-15Z", glass) + p("M0 -69V-46M-15 -57H15", stroke="#a3221c", w=2.4)
+            + p(oval(16, -31, 2.6, 2.6), "#e6c25a") + p("M-36 0h72v7h-72Z", "#b0a89a") + p("M-36 -92h72v15h-72Z", green) + p("M-22 -84.500h44", stroke="#e6c25a", w=4, extra='stroke-dasharray="6 4"')
+            + p(rect(38, -66, 11, 17), "#ffe39a" if on else "#e6ecf0", "#22262e", 2.4)
+            + p(roof + eave + "Z", "#c4923c") + p("".join(dark), stroke="#8a5e20", w=2) + p("".join(straw), stroke="#a97a2c", w=2) + p("".join(pale), stroke="#e6c070", w=1.8) + p(roof + eave + "Z", "url(#pbt)")
+            + p("M-118 -184Q0 -200 118 -184L112 -166" + "".join(f"L{n(112 - 224 * (q + .5) / 9)} -157L{n(112 - 224 * (q + 1) / 9)} -166" for q in range(9)) + "Z", "#a97a2c")
+            + p("M-112 -174L-88 -166L-62 -175L-38 -166L-12 -176L12 -166L38 -176L62 -166L88 -175L112 -167", stroke="#6e4a18", w=2.2)
+            + p("M-150 -118Q0 -130 150 -118M-160 -100Q0 -111 160 -100", stroke="#7a5420", w=1.8, extra='opacity=".7"'))
+
+
+# ----------------------------------------------------------------------------- stalls, tables, floats
+def stall(_on: bool) -> str:
+    """A fairground stall of gingerbread hearts: a planked counter, a scalloped awning. 300 wide."""
+    r, red, cream, wood = Rng(23), "#c23330", "#f6f0e0", "#a8703a"
+
+    def heart(x, y, s, c):
+        d = f"M{n(x)} {n(y + s)}C{n(x - s * 1.5)} {n(y - s * .1)} {n(x - s * .9)} {n(y - s)} {n(x)} {n(y - s * .35)}C{n(x + s * .9)} {n(y - s)} {n(x + s * 1.5)} {n(y - s * .1)} {n(x)} {n(y + s)}Z"
+        return p(d, c)
+    hang = ""
+    for k in range(7):
+        x, y = -114 + k * 38, -170 + (k % 2) * 12
+        hang += p(f"M{x - 6} -214L{x} {y - 9}L{x + 6} -214", stroke=("#2f6fc0", red, "#3f8a4a")[k % 3], w=2.4) + heart(x, y, 17, "#5e2e0e") + heart(x, y - 1, 15.5,
+                "#8e4a1c") + p(f"M{x} {y + 9}C{x - 16} {y - 1} {x - 10} {y - 9} {x} {y - 4}C{x + 10} {y - 9} {x + 16} {y - 1} {x} {y + 9}Z", stroke="#fbf2e0", w=1.7, extra='stroke-dasharray=".1 3.4"') + p(f"M{x - 7} {y}q3 -4 5 0t5 0t5 -1",
+                stroke="#f6a8c0", w=1.8)
+    stripes = "".join(f"M{-150 + k * 30} -262L{-162 + k * 32.4:.0f} -222h16.2L{-135 + k * 30} -262Z" for k in range(10))
+    scallop = "M-162 -222" + "".join("q8.1 15 16.2 0" for _ in range(20)) + "Z"
+    planks = "".join(f"M{-140 + k * 28} -96V0" for k in range(1, 10)) + "".join(f"M{n(-136 + r() * 260)} {n(-88 + r() * 80)}v{n(6 + r() * 14)}" for _ in range(22))
+    jars = "".join(p(rect(x, -128, 24, 26), "#dfeaf0") + p("".join(f"M{n(x + 4 + r() * 16)} {n(-122 + r() * 18)}h0" for _ in range(14)), stroke=c, w=5) + p(rect(x - 1, -134, 26, 7), "#8a5a2a") for x,
+            c in ((-126, "#d8344a"), (-94, "#f0b030"), (-62, "#4a9a5a")))
+    return (f'<defs>{grad("sla", [(0, "#ffffff", .25), (.6, "#ffffff", 0), (1, "#1c1208", .25)])}</defs>' + p("M-138 -222V-96H138V-222Z", "#4a2e18") + p("M-138 -222V-180H138V-222Z", "#1c1008", extra='opacity=".45"')
+            + p("M-140 -222h9V0h-9ZM131 -222h9V0h-9Z", "#7a4c24") + hang
+            + p("M-128 -104q14 -18 28 0ZM-96 -104h40v-8h-40Z", "#b57a3c", extra='opacity="0"') + jars + p("M10 -104h108v-7h-108Z", "#e8dcc4")
+            + "".join(heart(24 + k * 20, -118, 10, "#8e4a1c") + p(f"M{20 + k * 20} -119h8", stroke="#fbf2e0", w=1.6) for k in range(5))
+            + p("M-150 -104H150V-92H-150Z", "#c8925a") + p("M-140 -92H140V0H-140Z", wood) + p(planks, stroke="#6a4020", w=1.6, extra='opacity=".6"') + p("M-140 -92H140V-80H-140Z", "#1c1008", extra='opacity=".25"') + heart(0, -44, 26, red)
+            + heart(0, -46, 21, "#d8504a") + p("M-10 -50q5 -7 10 0t10 0", stroke=cream, w=3)
+            + p("M-150 -262H150L162 -222H-162Z", cream) + p(stripes, red) + p(scallop, cream) + p("".join(f"M{-162 + k * 32.4:.0f} -222q8.1 15 16.2 0Z" for k in range(10)), red) + p("M-150 -262H150L162 -222H-162Z", "url(#sla)")
+            + p("M-152 -264H152v6H-152Z", "#8a5a2a"))
+
+
+def small_tent(_on: bool, tone: str) -> str:
+    """A small marquee: guyed canvas in stripes, a scalloped valance, an open front with tables. 380 wide."""
+    lines = [-190 + k * 38 for k in range(11)]
+    roof = "".join(f"M0 -196Q{n(a * .42)} -136 {a} -104H{a + 38}Q{n((a + 38) * .42)} -136 0 -196Z" for a in lines[:-1:2])
+    drop = "".join(f"M{a} -104h38v12q-19 14 -38 0Z" for a in lines[:-1:2])
+    side = "".join(f"M{a} -92H{a + 38}V0H{a}Z" for a in lines[:-1:2] if not -80 < a + 19 < 80)
+    return (f'<defs>{grad("smt" + tone[1:], [(0, "#ffffff", .1), (.5, "#ffffff", .14), (.51, "#0b1424", .04), (1, "#0b1424", .26)], True)}</defs>' + p("M-190 -96H190V0H-190Z", "#f1ece0") + p(side, tone) + p("M-76 0V-92H76V0Z", "#3a2a1c")
+            + p("M-60 -30H-8v5h-52ZM12 -30H62v5H12ZM-54 -25l-4 25M-14 -25l4 25M18 -25l-4 25M56 -25l4 25", "#b98a52", "#8a6234", 2.4) + p("M-46 -30v-9h7v9ZM-28 -30v-9h7v9ZM30 -30v-9h7v9Z", "#f0b838")
+            + p("M-46 -39h7M-28 -39h7M30 -39h7", stroke="#ffffff", w=3.4)
+            + p("M-76 -92Q-70 -40 -84 0H-76ZM76 -92Q70 -40 84 0H76Z", "#d8cfbc") + p("M0 -196Q-80 -136 -190 -104H190Q80 -136 0 -196Z", "#f6f2e6") + p(roof, tone) + p("M-190 -104H190v12" + "q-19 14 -38 0" * 10 + "Z", "#f6f2e6") + p(drop, tone)
+            + p("M0 -196Q-80 -136 -190 -104v12H190v-12Q80 -136 0 -196Z", f"url(#smt{tone[1:]})") + p("M-190 -104L-214 0M190 -104L214 0", stroke="#8a7a62", w=1.6) + p("M0 -194v-34", stroke="#7a5a34", w=3.4)
+            + p("M0 -228q18 5 34 0v14q-16 5 -34 0Z", tone))
+
+
+def blanket(_on: bool, k: int) -> str:
+    """Second-hand things laid out on a blanket at the free market. 200 wide."""
+    cloth, stripe = (("#c8503c", "#f2d8b0"), ("#e6cf9e", "#b8743a"), ("#4f7fb8", "#e4ecf4"), ("#e8b83a", "#a84a2a"))[k]
+    bands = "".join(f"M{-92 + q * 26} -26L{n(-110 + q * 31)} 8h9L{-84 + q * 26} -26Z" for q in range(8))
+    fringe = "".join(f"M{n(-110 + q * 7.6)} 8v6" for q in range(30))
+    o = p("M-92 -26H92L110 8H-110Z", cloth) + p(bands, stripe, extra='opacity=".6"') + p(fringe, stroke=stripe, w=2) + p("M-60 -26q-4 18 -14 34M30 -26q4 16 12 34", stroke="#1c1208", w=2, extra='opacity=".18"')
+    lamp = p("M-74 -22h18l-4 -7h-10ZM-66.5 -28v-22", "#b98d3e", "#b98d3e", 3) + p("M-82 -48L-75 -70H-55L-48 -48Z", "#e8d6b0") + p("M-82 -48H-48", stroke="#c23b38", w=3)
+    books = "".join(p(rect(-34 + (q % 2) * 3, -16 - q * 7, 34 - q * 2, 6.4), c) + p(f"M{-30 + (q % 2) * 3} {-13 - q * 7}h10", stroke="#f4eede", w=1.4) for q, c in enumerate(("#a8322c", "#2f5f8a", "#d8a83a", "#3f7a52")))
+    pot = p("M18 -14Q8 -34 22 -40H40Q54 -34 44 -14Z", "#5a8ac0") + p("M18 -30q-12 -2 -9 6t12 6M44 -32q10 0 14 -12", stroke="#5a8ac0", w=4) + p("M23 -41h16", stroke="#e8eef6", w=3.4) + p(oval(31, -45, 3, 3) + oval(31, -26, 5, 5), "#f4f0e4")
+    bear = (p(oval(76, -10, 13, 14), "#a8743c") + p(oval(76, -31, 11, 10) + oval(67, -39, 4.5, 4.5) + oval(85, -39, 4.5, 4.5), "#b98448") + p(oval(63, -14, 4, 8) + oval(89, -14, 4, 8) + oval(68, 0, 7, 5) + oval(84, 0, 7, 5), "#a8743c")
+            + p(oval(76, -28, 5, 4) + oval(76, -9, 7, 8), "#e0bd88")
+            + p("M72 -33h.1M80 -33h.1M76 -29.500h.1", stroke="#1c1208", w=2.6) + p("M70 -21l6 3l6 -3v6l-6 -3l-6 3Z", "#ff7a00"))
+    disc_ = p(oval(-6, -2, 17, 7), "#1c1c22") + p(oval(-6, -2, 11, 4.4), stroke="#5a5a66", w=.9) + p(oval(-6, -2, 5, 2.2), "#ff7a00")
+    radio = p("M-78 -10q0 -30 6 -34h50q6 4 6 34Z", "#8a5228") + p("M-70 -16h22v-20h-22Z", "#e6d2a4") + p("M-69 -20h20M-69 -25h20M-69 -30h20", stroke="#a8864a", w=1.6) + p(oval(-32, -28, 8, 8), "#f4ead0", "#4a2a12", 2) + p("M-32 -28l4 -5",
+            stroke="#c23b38", w=1.8)
+    plates = p(oval(28, -2, 18, 6), "#f6f3ea", "#5a7ec0", 1.8) + p(oval(28, -7, 15, 5), "#f6f3ea", "#5a7ec0", 1.6)
+    vase = p("M66 -8Q54 -24 66 -34Q70 -40 67 -48H83Q80 -40 84 -34Q96 -24 84 -8Z", "#3f8a7a") + p("M60 -22Q75 -16 90 -22", stroke="#e8d28a", w=2.6)
+    skates = p("M20 -34h13v14q14 1 16 9H20ZM52 -30h12v12q13 1 15 8H52Z", "#f4f0e6") + p("M18 -7h34M50 -6h32", stroke="#7a8490", w=2.6) + p("M23 -30l8 3M23 -25l9 3", stroke="#c23b38", w=1.4)
+    return o + ((lamp + books + pot + bear), (radio + disc_ + plates + vase), (books + lamp + skates), (pot + radio + disc_ + bear))[k]
+
+
+def party_boat(_on: bool) -> str:
+    """The hull of a canal boat dressed for King's Day, its passengers drawn apart: the deck at y = -60, the waterline at 0. 640 long."""
+    orange, deep = "#f47a14", "#b8480a"
+    hull = "M-318 -64Q-300 -12 -262 4H262Q302 -10 322 -66Q0 -54 -318 -64Z"
+    planks = "".join(f"M{-308 + k * 12} {-46 + k * 15}Q0 {-37 + k * 14} {310 - k * 14} {-47 + k * 15}" for k in range(3))
+    tyres = "".join(f'<circle cx="{x}" cy="-28" r="13" fill="#22242a"/><circle cx="{x}" cy="-28" r="6" fill="{deep}"/>' + p(f"M{x} -42v-14", stroke="#e8dcc4", w=2) for x in (-210, -90, 40, 170))
+    swags = "".join(f"M{-300 + k * 60} -61q30 20 60 {.6 if k < 5 else -.6}Z" for k in range(10))
+    foam = "M-270 6Q-292 -2 -312 6T-330 10Q-280 16 -200 10T-60 11T90 10T240 11Q300 14 330 6Q290 0 262 4Z"
+    shine = "".join(f"M{-230 + k * 52} {18 + (k % 3) * 7}q16 -4 32 0" for k in range(10))
+    return (f'<defs>{grad("pbh", [(0, "#ffffff", .2), (.4, "#ffffff", 0), (1, "#2a0c00", .42)])}</defs>' + p(shine, stroke=orange, w=5, extra='opacity=".4"') + p(hull, orange) + p(hull, "url(#pbh)") + p(planks, stroke=deep, w=2.2)
+            + p("M-284 -12Q0 -4 288 -13L262 4H-262Z", "#22304a")
+            + p("M-320 -66Q0 -55 324 -68", stroke="#f6ead0", w=7) + p(swags, "#ffffff") + p(swags.replace("20 60", "11 60"), "#21468b") + tyres + p(foam, "#ffffff", extra='opacity=".75"'))
+
+
+def iftar(_on: bool) -> str:
+    """The table of the evening meal: dates, soup, flatbread, pastries, a brass teapot and glasses. 420 wide."""
+    brass, blue, cream = "#d0a040", "#2a6f8c", "#f6eedc"
+    fold = "".join(f"M{x} -92q{2 if x > 0 else -2} 18 {4 if x > 0 else -4} 32" for x in range(-180, 190, 30))
+    zig = "".join(f"M{-206 + k * 20} -58l10 12l10 -12Z" for k in range(21))
+    star = "".join(f"M{-196 + k * 28} -70l4 -5l4 5l-4 5Z" for k in range(15))
+
+    def bowl(x, y, c):
+        return p(f"M{x - 20} {y - 9}Q{x - 16} {y + 5} {x} {y + 6}Q{x + 16} {y + 5} {x + 20} {y - 9}Z", blue) + p(f"M{x - 17} {y - 3}Q{x} {y + 4} {x + 17} {y - 3}", stroke="#e6d28a",
+                w=2) + f'<ellipse cx="{x}" cy="{y - 9}" rx="20" ry="5.4" fill="#e9f0f2"/><ellipse cx="{x}" cy="{y - 9}" rx="17" ry="4" fill="{c}"/>' + p(f"M{x - 7} {y - 10}q3 -2 6 0M{x + 3} {y - 8}q3 -2 5 0", stroke="#5a8a3a", w=1.8)
+
+    def glass(x, y):
+        return p(f"M{x - 7} {y - 25}Q{x - 3} {y - 12} {x - 6} {y}H{x + 6}Q{x + 3} {y - 12} {x + 7} {y - 25}Z", "#c8622a", extra='opacity=".9"') + p(f"M{x - 7} {y - 25}H{x + 7}M{x - 5} {y - 6}H{x + 5}", stroke=brass,
+                w=1.6) + p(f"M{x - 3} {y - 22}v16", stroke="#ffffff", w=1.6, extra='opacity=".6"')
+    r = Rng(5)
+    dates = "".join(oval(-150 + (r() - .5) * 46, -113 - r() * 10, 6.5, 3.8) for _ in range(20))
+    glints = "".join(f"M{n(-150 + (r() - .5) * 40)} {n(-116 - r() * 9)}h3" for _ in range(12))
+    pastry = "".join(p(f"M{x} {y}l9 -5l9 5l-9 5Z", "#d99a3e", "#a86a1e", 1) + p(oval(x + 9, y - 1, 1.6, 1.2), "#7aa04a") for x, y in ((102, -110), (118, -111), (134, -110), (110, -117), (126, -118), (118, -124)))
+    return (f'<defs>{grad("ift", [(0, "#ffffff", 0), (1, "#3a2410", .2)])}</defs>' + p("M-176 -46V0h10V-46ZM166 -46V0h10V-46Z", "#6a4528") + p("M-196 -108H196L208 -92V-58H-208V-92Z", cream) + p("M-208 -92H208V-58H-208Z", "url(#ift)")
+            + p(fold, stroke="#c9b894", w=2, extra='opacity=".7"')
+            + p("M-208 -80H208M-208 -60H208", stroke="#b8322a", w=2.4) + p(star, blue) + p(zig, "#b8322a") + p("M-196 -108H196L208 -92H-208Z", "#fffaf0") + p("M-60 -108H60L64 -92H-64Z", blue, extra='opacity=".85"')
+            + p("M-56 -106H56L60 -94H-60Z", stroke="#e6d28a", w=1.4)
+            + f'<ellipse cx="-150" cy="-108" rx="34" ry="8" fill="{brass}"/><ellipse cx="-150" cy="-110" rx="30" ry="6" fill="#8a6420"/>' + p(dates, "#5a2410") + p(glints, stroke="#c8804a", w=1.4) + bowl(-94, -100, "#c8642a")
+            + bowl(74, -98, "#d08a3a")
+            + '<ellipse cx="-34" cy="-103" rx="30" ry="7.5" fill="#e8b070"/><ellipse cx="-34" cy="-107" rx="28" ry="7" fill="#d9964e"/>' + p("M-52 -108l14 4M-44 -112l16 7M-34 -113l14 7M-50 -103l16 -8M-38 -101l18 -9", stroke="#a8662a", w=1.6)
+            + p("M4 -102q-6 -26 10 -32h16q16 6 10 32Z", brass) + p("M8 -108q-4 -16 6 -24", stroke="#f6e0a0", w=3) + p("M10 -134h24l-6 -12h-12ZM22 -146v-7", brass, brass, 2.4)
+            + p("M40 -116q16 0 18 -20M4 -126q-14 2 -8 18", stroke=brass, w=4.4) + p("M4 -114h36", stroke="#8a6420", w=2)
+            + f'<ellipse cx="124" cy="-104" rx="36" ry="7" fill="#e6edf0" stroke="{blue}" stroke-width="1.6"/>' + pastry + glass(-118, -92) + glass(-6, -90) + glass(48, -90) + glass(170, -96))
+
+
+def parade_truck(_on: bool) -> str:
+    """The lorry of the parade, facing right: a rainbow skirt with a frill, a cab with its details. The deck at y = -120. 660 long."""
+    colors = ["#e4252b", "#f58a1c", "#f7dc1e", "#2a9a48", "#2a5fd8", "#7a2a9a"]
+    skirt = "".join(p(rect(-330, -118 + k * 14, 470, 14.5), c) for k, c in enumerate(colors))
+    frill = "".join(p(f"M{-330 + k * 23.5} -34q11.7 20 23.5 0Z", colors[k % 6]) for k in range(20))
+    folds = "".join(f"M{-306 + k * 24} -116v82" for k in range(19))
+
+    def wheel(x):
+        nuts = "".join(oval(x + 8 * math.cos(a), -24 + 8 * math.sin(a), 1.7, 1.7) for a in (math.pi * k / 3 for k in range(6)))
+        return (f'<circle cx="{x}" cy="-24" r="25" fill="#1c1d22"/><circle cx="{x}" cy="-24" r="20" fill="none" stroke="#3a3c44" stroke-width="2"/><circle cx="{x}" cy="-24" r="14" fill="#c9ced6"/>'
+            f'<circle cx="{x}" cy="-24" r="4.5" fill="#5b6673"/>' + p(nuts, "#5b6673"))
+    cab = "M152 -30V-150Q152 -160 162 -160H236Q250 -160 258 -146L282 -100Q300 -96 304 -82L306 -30Z"
+    balloons = "".join(f'<ellipse cx="{x}" cy="{y}" rx="11" ry="13" fill="{colors[k % 6]}"/>' + p(f"M{x - 5} {y - 6}q2 -4 5 -4", stroke="#ffffff", w=2.4, extra='opacity=".7"') for k,
+            (x, y) in enumerate((( -326, -134), (-308, -146), (-322, -158), (128, -136), (112, -148), (130, -160))))
+    return (f'<defs>{grad("ptk", [(0, "#ffffff", .28), (.35, "#ffffff", 0), (1, "#0b1424", .3)])}{grad("ptg", [(0, "#dff0fa", 1), (1, "#7fa6c2", 1)])}</defs>' + p("M-326 -34H300V-22H-326Z", "#2b2f38") + skirt
+            + p(folds, stroke="#000000", w=2, extra='opacity=".14"')
+            + p("M-330 -118H140V-34H-330Z", "url(#ptk)") + frill + p("M-334 -124H144V-114H-334Z", "#f4f0e6") + p("".join(f"M{-326 + k * 20} -119h.1" for k in range(24)), stroke="#ffd94a", w=5) + p(cab, "#f2f4f8") + p(cab, "url(#ptk)")
+            + p("M206 -146H234Q242 -146 247 -137L264 -102H206Z", "url(#ptg)") + p("M166 -146H198V-102H166Z", "url(#ptg)") + p("M172 -106L190 -142M216 -106L234 -140", stroke="#ffffff", w=5, extra='opacity=".5"')
+            + p("M202 -156V-34M154 -96H282M208 -82h12", stroke="#9aa4b2", w=2)
+            + p("M262 -126h14v20h-9Z", "#2b2f38") + p("M288 -80h16v14h-14Z", "#ffe9a6", "#9aa4b2", 1.6) + p("M292 -44H312v12H292Z", "#3a404c") + p("M270 -60h34M270 -54h34M271 -48h34", stroke="#7a8494", w=2.4)
+            + p("M176 -62c-12 -8 -10 -18 -4 -18q4 0 4 5q0 -5 4 -5c6 0 8 10 -4 18Z", "#e4508a") + balloons
+            + wheel(-262) + wheel(-204) + wheel(60) + wheel(238))
+
+
+# ----------------------------------------------------------------------------- animals, flowers, stone
+def sheep(_on: bool) -> str:
+    """A sheep grazing, its head to the right. 130 wide."""
+    r, wool, shade, light = Rng(77), [], [], []
+    for _ in range(120):
+        a, q = r() * 6.283, math.sqrt(r())
+        x, y = -8 + math.cos(a) * q * 44, -50 + math.sin(a) * q * 22
+        (shade if y > -42 else wool if r() < .62 else light).append(f"M{n(x)} {n(y)}h0")
+    return (p("M-36 -30L-38 0M-22 -28L-20 0M14 -28L12 0M28 -30L31 0", stroke="#2b2622", w=7) + p("M-52 -52q-14 4 -12 18q8 2 12 -8Z", "#e6dfd0") + p("M-50 -50Q-48 -76 -8 -76Q36 -76 38 -48Q38 -24 -6 -26Q-50 -24 -50 -50Z", "#d8d0be")
+            + p("".join(shade), stroke="#b9b09c", w=15) + p("".join(wool), stroke="#e9e3d4", w=14) + p("".join(light), stroke="#fbf8f0", w=10) + p("M30 -58Q44 -62 54 -46Q64 -26 62 -14Q56 -6 48 -12Q36 -26 30 -40Z", "#2b2622")
+            + p("M36 -56Q26 -60 20 -50Q28 -44 38 -48ZM50 -52Q60 -58 66 -50Q60 -44 52 -46Z", "#3a332e") + p("M52 -38h.1", stroke="#f4eee0", w=4) + p("M34 -62h0M42 -60h0M27 -60h0", stroke="#fbf8f0", w=11)
+            + p("M54 -12q4 2 7 -2", stroke="#6a5e54", w=1.6))
+
+
+def fountain(_on: bool) -> str:
+    """A courtyard fountain in zellige: an eight-sided basin, a fluted column, a marble cup; the jets are drawn apart. 200 wide."""
+    marble, vein, blue, gold = "#f3ead8", "#c9b894", "#23708c", "#d8a83a"
+    tiles = "".join(f"M{-88 + k * 16} -22l8 -9l8 9l-8 9Z" for k in range(11))
+    dots = "".join(f"M{-80 + k * 16} -22h.1" for k in range(11))
+    return (f'<defs>{grad("fnt", ROUND, True)}</defs>' + p("M-104 0H104V-7H-104Z", vein) + p("M-98 -7L-92 -40H92L98 -7Z", marble) + p(tiles, blue) + p(dots, stroke=gold, w=5) + p("M-98 -7L-92 -40H92L98 -7Z", "url(#fnt)")
+            + p("M-60 -40L-63 -7M60 -40L63 -7", stroke=vein, w=2)
+            + '<ellipse cx="0" cy="-44" rx="100" ry="13" fill="#f8f1e2"/><ellipse cx="0" cy="-45" rx="88" ry="9.5" fill="#3f9cb4"/>' + p("M-70 -46q20 -4 40 0M10 -42q24 4 50 -1M-30 -50q16 -3 34 0", stroke="#d2f0f6", w=2)
+            + p("M-9 -44L-6 -88H6L9 -44Z", marble) + p("M-3 -46L-2 -86M3 -46L2 -86", stroke=vein, w=1.4) + p("M-12 -48h24v7h-24Z", vein) + p("M-34 -96Q-22 -78 -7 -84H7Q22 -78 34 -96Z", marble)
+            + p("M-34 -96Q-22 -78 -7 -84H7Q22 -78 34 -96Z", "url(#fnt)")
+            + '<ellipse cx="0" cy="-96" rx="35" ry="6" fill="#f8f1e2"/><ellipse cx="0" cy="-96.5" rx="28" ry="4" fill="#5ab4c8"/>' + p("M-4 -96L-2 -110H2L4 -96Z", gold) + p(oval(0, -112, 4, 4), gold))
+
+
+def tulip_tub(_on: bool) -> str:
+    """A tub of orange tulips: staves and hoops, crowded leaves, flowers at every stage. 170 wide."""
+    r, stems, leaves, back, front, fold, lit = Rng(91), [], [], [], [], [], []
+    for k in range(26):
+        x = -66 + (k * 53 % 26) * 5.3 + r() * 4
+        y, lean = -92 - r() * 34 + abs(x) * .16, x * .14 + (r() - .5) * 8
+        stems.append(f"M{n(x * .9)} -44Q{n(x)} {n((y - 44) / 2)} {n(x + lean)} {n(y)}")
+        if k % 2:
+            leaves.append(f"M{n(x)} -44Q{n(x - 14)} -76 {n(x - 10 + lean)} {n(y + 22)}Q{n(x + 4)} -74 {n(x + 7)} -44Z")
+        X = x + lean
+        (back if k < 11 else front).append(f"M{n(X - 7)} {n(y - 13)}Q{n(X - 9)} {n(y + 3)} {n(X)} {n(y + 4)}Q{n(X + 9)} {n(y + 3)} {n(X + 7)} {n(y - 13)}L{n(X + 3)} {n(y - 8)}L{n(X)} {n(y - 16)}L{n(X - 3)} {n(y - 8)}Z")
+        fold.append(f"M{n(X - 3)} {n(y - 8)}Q{n(X - 4)} {n(y)} {n(X)} {n(y + 3)}Q{n(X + 4)} {n(y)} {n(X + 3)} {n(y - 8)}")
+        lit.append(f"M{n(X - 5.5)} {n(y - 9)}Q{n(X - 6)} {n(y - 2)} {n(X - 3)} {n(y + 1)}")
+    staves = "".join(f"M{n(-72 + k * 14.4)} -44L{n(-64 + k * 12.8)} 0" for k in range(1, 10))
+    return (f'<defs>{grad("tub", ROUND, True)}</defs>' + p("M-74 -46Q0 -30 74 -46V-52H-74Z", "#3a2418") + p("".join(stems), stroke="#4f8f3c", w=3.4) + p("".join(back), "#d85f08") + p("".join(leaves), "#3f7f3a")
+            + p("".join(front), "#ff8a1a") + p("".join(fold), stroke="#c24e04", w=1.4) + p("".join(lit), stroke="#ffc684", w=2) + p("M-76 -46H76L66 0H-66Z", "#9a6636") + p(staves, stroke="#5e3a1a", w=2) + p("M-76 -46H76L66 0H-66Z", "url(#tub)")
+            + p("M-75 -36Q0 -30 75 -36M-69 -10Q0 -4 69 -10", stroke="#3a3c44", w=5) + p("M-78 -48H78", stroke="#c08a50", w=6))
+
+
+def flower_stall(_on: bool) -> str:
+    """The May Day stall: a planked counter with a slate, a green and white awning; the pots are drawn apart, the counter at y = -108. 300 wide."""
+    green, cream, wood = "#2f7d46", "#f8f5ea", "#a8703a"
+    r = Rng(29)
+    stripes = "".join(f"M{-150 + k * 30} -262L{-162 + k * 32.4:.0f} -222h16.2L{-135 + k * 30} -262Z" for k in range(10))
+    grain = "".join(f"M{n(-136 + r() * 250)} {n(-90 + r() * 82)}h{n(10 + r() * 22)}" for _ in range(30))
+
+    def bunch(x):
+        return (p(f"M{x - 12} -178l12 26l12 -26Z", "#f4ead4") + p("".join(f"M{x + q} -178q{q * .5} -14 {q * 1.3} -24" for q in (-8, -3, 3, 8)), stroke="#3f8a44", w=4)
+            + p("".join(f"M{n(x - 12 + r() * 24)} {n(-196 + r() * 14)}h0" for _ in range(12)), stroke="#ffffff", w=5) + p(f"M{x - 7} -164h14", stroke="#d8405e", w=3.4)
+                       + p(f"M{x} -206v-16", stroke="#c9b48a", w=1.6))
+
+    return (f'<defs>{grad("fsa", [(0, "#ffffff", .25), (.6, "#ffffff", 0), (1, "#0b2410", .28)])}</defs>' + p("M-140 -222h9V0h-9ZM131 -222h9V0h-9Z", "#7a4c24") + p("M-134 -206H134", stroke="#7a4c24", w=5)
+            + "".join(bunch(x) for x in (-96, -48, 0, 48, 96)) + p("M-150 -108H150V-96H-150Z", "#c8925a")
+            + p("M-140 -96H140V0H-140Z", wood) + p("M-140 -72H140M-140 -48H140M-140 -24H140", stroke="#6a4020", w=2) + p(grain, stroke="#7e5028", w=1.4, extra='opacity=".6"')
+            + p("M-140 -96H140V-84H-140Z", "#1c1008", extra='opacity=".25"') + p("M-52 -78H52V-16H-52Z", "#2f3a36", "#7a4c24", 6)
+            + p("M-28 -30q-2 -26 6 -38q6 16 0 38M-22 -58q14 -2 18 10", stroke="#8fc48a", w=2.6) + p("M-8 -54h0M-3 -49h0M0 -43h0", stroke="#ffffff", w=6) + p("M12 -58q6 -6 12 0t12 0M12 -44h26M12 -32h20", stroke="#f4f0e4", w=2.4)
+            + p("M-150 -262H150L162 -222H-162Z", cream) + p(stripes, green) + p("M-162 -222" + "q8.1 15 16.2 0" * 20 + "Z", cream) + p("".join(f"M{-162 + k * 32.4:.0f} -222q8.1 15 16.2 0Z" for k in range(10)), green)
+            + p("M-150 -262H150L162 -222H-162Z", "url(#fsa)") + p("M-152 -264H152v6H-152Z", "#8a5a2a"))
+
+
+def yule_goat(_on: bool) -> str:
+    """A Yule goat of plaited straw bound with red ribbon, facing right. 190 high."""
+    straw, dark, pale, red = "#dcb560", "#a87c2c", "#f4dc98", "#c4242c"
+    r = Rng(43)
+    leg = lambda x, q: p(f"M{x} -78L{x + q} 0", stroke=straw, w=13) + p(f"M{x - 3} -76L{x + q - 3} -2M{x + 3} -76L{x + q + 3} -2", stroke=dark, w=1.4) + p(f"M{x + q * .75 - 7:.0f} -20h14M{x + q * .25 - 7:.0f} -58h14", stroke=red, w=5)  # noqa: E731
+    strands = "".join(f"M{n(-62 + r() * 18)} {n(-110 + k * 5)}q{n(50 + r() * 20)} {n(4 - r() * 8)} {n(104 + r() * 12)} {n(-r() * 5)}" for k in range(8))
+    return (p("M-66 -104q-14 -10 -10 -24q10 4 16 20Z", straw, dark, 1.4) + leg(-52, -6) + leg(-34, 3) + leg(34, -4) + leg(50, 5) + p("M-66 -112Q-68 -72 -52 -70H54Q68 -72 62 -104Q50 -118 0 -114T-66 -112Z", straw)
+            + p(strands, stroke=dark, w=1.5) + p(strands, stroke=pale, w=1.5, extra='transform="translate(0 2.4)"')
+            + p("M-40 -114q-5 22 0 44M0 -114q5 22 0 44M36 -113q-5 22 0 43", stroke=red, w=6) + p("M40 -108L62 -158L84 -146L66 -90Z", straw) + p("M48 -106L68 -152M56 -100L76 -148M62 -94L81 -146", stroke=dark, w=1.5)
+            + p("M44 -122l28 12", stroke=red, w=6)
+            + p("M58 -160Q72 -174 90 -160L112 -140Q112 -130 102 -130L76 -138Q60 -144 58 -160Z", straw) + p("M66 -160L104 -136M72 -164L110 -140", stroke=dark, w=1.4) + p("M84 -134q0 14 -4 24M90 -132q2 12 -1 20", stroke=straw, w=3.4)
+            + p("M84 -153h.1", stroke="#2a1c10", w=4.6)
+            + p("M66 -164C54 -204 20 -210 6 -186C2 -178 10 -172 16 -178M74 -166C68 -216 28 -226 10 -204", stroke=straw, w=8)
+            + p("M66 -164C54 -204 20 -210 6 -186M74 -166C68 -216 28 -226 10 -204", stroke=dark, w=1.6, extra='stroke-dasharray="3 5"') + p("M52 -188l8 -5M58 -198l9 -5M20 -199l3 9", stroke=red, w=4.6)
+            + p("M56 -114q-16 -6 -18 6q10 4 18 -6q14 6 12 -6q-8 -4 -12 6ZM56 -112l-7 18M56 -112l6 16", red, red, 2))
+
+
+def country_church(on: bool) -> str:
+    """A whitewashed Swedish church in the snow: a shingled spire, a clock, tall windows. 330 wide, 480 high; the tower stands on x = 0."""
+    wall, shade, slate, stone, glass = "#f6f3ea", "#cfd3dc", "#3f4654", "#b9b4aa", "#ffe08a" if on else "#6b8297"
+
+    def tall(x, y, w, h):
+        return (p(f"M{x - w - 4} {y + 3}V{y - h}Q{x} {y - h - w * 1.9} {x + w + 4} {y - h}V{y + 3}Z", stone) + p(f"M{x - w} {y}V{y - h}Q{x} {y - h - w * 1.6} {x + w} {y - h}V{y}Z", glass)
+                + p(f"M{x} {y}V{n(y - h - w * .8)}M{x - w} {y - h * .33:.0f}h{2 * w}M{x - w} {y - h * .67:.0f}h{2 * w}", stroke=wall, w=2.2) + p(f"M{x - w - 6} {y + 3}q{w + 6} -7 {2 * w + 12} 0v4h{-2 * w - 12}Z", "#ffffff"))
+    shingle = "".join(f"M{n(-46 + k * 3.4 + (k * k) * .06)} {-292 - k * 13}H{n(46 - k * 3.4 - (k * k) * .06)}" for k in range(11))
+    tiles = "".join(f"M{n(44 + k * 4)} {-146 - k * 8}H{n(292 - k * 5)}" for k in range(8))
+    return (f'<defs>{grad("chw", [(0, "#0b1424", .02), (.6, "#0b1424", 0), (1, "#0b1424", .24)], True)}</defs>' + p("M36 -146H286V0H36Z", wall) + p("M36 -146H286V0H36Z", "url(#chw)") + p("M36 -12H286V0H36Z", stone)
+            + "".join(tall(x, -36, 13, 58) for x in (84, 144, 204, 256))
+            + p("M34 -142L78 -214H250L300 -142Z", slate) + p(tiles, stroke="#2b313c", w=1.6)
+            + p("M30 -146L76 -222Q160 -230 252 -222L304 -146q-14 6 -24 -3q-14 9 -30 0q-16 10 -34 0q-18 9 -36 0q-18 10 -38 0q-16 9 -34 0q-18 9 -34 0q-20 8 -44 3Z", "#ffffff") + p("M50 -152L84 -210Q160 -216 246 -210L284 -152", stroke="#dfe7f2", w=5)
+            + p("M-42 0V-284H42V0Z", wall) + p("M14 0V-284H42V0Z", shade, extra='opacity=".75"') + p("M-46 0h92v-14h-92Z", stone) + p("M-46 -176h92v7h-92ZM-48 -288h96v9h-96Z", stone) + tall(-6, -196, 11, 34) + tall(-6, -116, 11, 34)
+            + p("M-26 0V-58Q-6 -84 14 -58V0Z", stone) + p("M-19 0V-56Q-6 -74 7 -56V0Z", "#6a4226") + p("M-6 -66V0M-19 -40h26M-19 -16h26", stroke="#3e2412", w=2)
+            + '<circle cx="-6" cy="-258" r="16" fill="#fbf8f0" stroke="#c8a14a" stroke-width="3"/>' + p("M-6 -258v-10M-6 -258l7 4M-6 -270v1M-6 -246v1M-18 -258h1M6 -258h1", stroke="#2b313c", w=2.2)
+            + p("M-52 -286Q-24 -306 -14 -360L0 -452L14 -360Q24 -306 52 -286Z", slate) + p(shingle, stroke="#2b313c", w=1.6, extra='clip-path="url(#chs)"')
+            + '<clipPath id="chs"><path d="M-52 -286Q-24 -306 -14 -360L0 -452L14 -360Q24 -306 52 -286Z"/></clipPath>'
+            + p("M-54 -284Q-26 -304 -16 -360L0 -452Q-4 -380 -8 -344Q-16 -300 -30 -286Z", "#ffffff") + p("M0 -450v-30M-9 -470h18", stroke="#d0a850", w=4) + p("M-60 2Q-30 -12 0 1T60 1Z", "#ffffff"))
+
+
+def copper_pans(_on: bool) -> str:
+    """Three copper pans hanging from an iron rail. 250 wide; the rail is at y = 0."""
+    o = p("M-118 0H118M-104 0v-14M104 0v-14", stroke="#3a3c44", w=6)
+    for x, w in ((-76, 38), (4, 32), (76, 26)):
+        y = 62 + w
+        o += (p(f"M{x} 0q8 2 6 10t-7 6", stroke="#3a3c44", w=3) + p(f"M{x - 4} 16h8L{x + 6} {y - w + 4}h-12Z", "#8a4a22") + p(f"M{x} 24v26", stroke="#d89a68", w=2)
+                + f'<circle cx="{x}" cy="{y}" r="{w}" fill="#a8562a"/><circle cx="{x}" cy="{y}" r="{w - 4}" fill="#d07c42"/><circle cx="{x}" cy="{y}" r="{w - 9}" fill="#bd6834"/>'
+              + p(f"M{x - w * .55:.0f} {y + w * .2:.0f}A{w * .62:.0f} {w * .62:.0f} 0 0 1 {x + w * .1:.0f} {y - w * .58:.0f}", stroke="#f8d0a4", w=5)
+              + p(f"M{x - w * .2:.0f} {y + w * .6:.0f}A{w * .62:.0f} {w * .62:.0f} 0 0 0 {x + w * .58:.0f} {y + w * .16:.0f}", stroke="#8a4420", w=3) + p(f"M{x - 3} {y - w + 2}h.1M{x + 3} {y - w + 2}h.1", stroke="#f0c090", w=3))
+    return o
+
+
+DRAWINGS.update({
+    "rowboat": rowboat, "guitar": guitar, "drums": drums, "accordion": accordion, "tea-table": tea_table, "painting": painting, "painting-autumn": lambda on: painting(on, True),
+    "pendant": pendant, "pendant-copper": lambda on: pendant(on, "#8a4a2a"),
+    "sheep": sheep, "fountain": fountain, "tulip-tub": tulip_tub, "flower-stall": flower_stall, "yule-goat": yule_goat, "country-church": country_church, "copper-pans": copper_pans,
+    "city-lamp": city_lamp, "pub": pub, "stall": stall, "tent-red": lambda on: small_tent(on, "#c23330"), "tent-blue": lambda on: small_tent(on, "#2a62b8"),
+    "party-boat": party_boat, "iftar": iftar, "parade-truck": parade_truck,
+    **{f"town-{k}": partial(town_house, k=k) for k in range(5)}, "town-menorah": partial(town_house, k=1, menorah=True),
+    **{f"rooftops-{k}": partial(rooftops, k=k) for k in range(4)}, **{f"medina-{k}": partial(medina, k=k) for k in range(4)}, **{f"blanket-{k}": partial(blanket, k=k) for k in range(4)},
+})

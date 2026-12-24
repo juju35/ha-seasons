@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11.0 - 2026-12-24
+
+### Features
+- Finer details in 24 themes, after a review of every scene: what was still a plain shape is redrawn to the level of the houses and people around it.
+- Woods in the distance (Spring, Autumn, Easter, Valentine's Day, St Patrick's Day, May Day, Mother's Day, Back To School): real trees with leafy crowns, blossom, poplars and undergrowth instead of round lollipops; needled umbrella pines in Summer and on Father's Day.
+- Valentine's Day: the heart tree is covered in heart-shaped leaves to its edge, like the small ones in the distance. Spring: butterflies with real wings.
+- St Patrick's Day: a thatched pub of limewashed stone, woolly sheep.
+- Hanukkah and Saint Nicholas: a street of stone houses with shutters, wreaths and icicles, cast-iron lamps. Saint Lucy: a white church with its shingled spire, a plaited straw goat.
+- Diwali and Ramadan: old towns with carved balconies, roof pavilions, domes and terraces; Ramadan also has a tiled fountain and a fully laid table.
+- Kings Day: the free market with its blankets of second-hand finds, a canal boat, tubs of tulips. Pride: glass towers that mirror the sky, a detailed parade lorry.
+- Music Day: a real guitar, drum kit and accordion. Oktoberfest: marquees, a gingerbread stall, gondolas with passengers.
+- Mother's Day: brick chimney, roof tiles and clapboards on the house, a table laid for breakfast, a border of flowers, fuller rose bushes. Father's Day: a clinker-built rowing boat, a planked jetty, leafy reeds, reflections that break up on the water. May Day: a flower stall.
+- Birthday, Epiphany and Thanksgiving: framed landscapes and enamelled lamps. Candlemas: copper pans.
+
 ## 1.10.3 - 2026-12-24
 
 ### Fixes

@@ -6,9 +6,10 @@ import random
 
 import holidays as HO
 import people as PE
-import scenery as S
 from fireworks import burst
 from houses import art
+
+import scenery as S
 from scenery import X0, W, _n, big, f, falling, lin, motion, stars, twinkle
 from scenery import _blend as mix
 

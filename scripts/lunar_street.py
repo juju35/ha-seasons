@@ -8,6 +8,7 @@ import random
 
 import festivals as FE
 from people import nightc
+
 from scenery import _blend as blend
 from scenery import _n as n
 from scenery import f, motion

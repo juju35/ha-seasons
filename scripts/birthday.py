@@ -7,6 +7,8 @@ import random
 import festivals as FE
 import interiors as IN
 import people as PE
+from houses import art
+
 import scenery as SC
 
 f, blend, motion, falling = SC.f, SC._blend, SC.motion, SC.falling
@@ -82,8 +84,8 @@ def birthday(dark: bool) -> str:
                '<stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>')
     p = [IN.room(dark, wall, motif, floor, 130, 92, 150, 176, IN.garden(dark)), IN.curtains(130, 92, 150, 176, "#c84a6a", dark), FE.FLAMES]
     # family photographs, a chest of drawers with a plant under them
-    for x, y, w, h, a, b in ((-90, 120, 60, 46, "#a8c8e0", "#7a9a5a"), (-20, 108, 40, 54, "#f0d2b0", "#c87a5a")):
-        p.append(frame(x, y, w, h, dark, a, b))
+    for x, y, w, autumn in ((-100, 118, 70, False), (-18, 124, 54, True)):
+        p.append(frame(x, y, w, dark, autumn))
     # swags of bunting pinned across the wall
     for i, (x0, y0, x1, y1) in enumerate(((-360, 40, -90, 30), (-90, 30, 190, 34), (190, 34, 456, 22), (456, 22, 740, 30))):
         p.append(FE.bunting(x0, y0, x1, y1, 26, 12, cols, "#8a7060" if not dark else "#b9a8c8", 17, 5 + i * .4, "tri") + f'<circle cx="{x1}" cy="{y1}" r="2.6" fill="{nightc("#c8a040", dark)}"/>')
@@ -115,9 +117,6 @@ def birthday(dark: bool) -> str:
     return SC.svg("".join(p), defs)
 
 
-def frame(x, y, w, h, dark, sky, land) -> str:
-    """A framed picture: moulding, mount, a landscape."""
-    N = lambda c: nightc(c, dark)  # noqa: E731
-    return (f'<path d="M{x + 2} {y + 3}h{w}v{h}h{-w}z" fill="#000" opacity=".14"/><path d="M{x} {y}h{w}v{h}h{-w}z" fill="{N("#8a6238")}"/><path d="M{x + 1} {y + h - 1}V{y + 1}h{w - 2}" stroke="#fff" stroke-width="1" fill="none" opacity=".35"/>'
-            f'<path d="M{x + 4} {y + 4}h{w - 8}v{h - 8}h{8 - w}z" fill="{N("#f8f2e4")}"/><path d="M{x + 9} {y + 9}h{w - 18}v{h - 18}h{18 - w}z" fill="{N(sky)}"/>'
-            f'<path d="M{x + 9} {y + h - 9}v{f(-h * .2)}q{f((w - 18) * .3)} {f(-h * .2)} {f((w - 18) * .55)} {f(-h * .04)}t{f((w - 18) * .45)} {f(-h * .03)}V{y + h - 9}z" fill="{N(land)}"/>')
+def frame(x, y, w, dark, autumn=False) -> str:
+    """A framed landscape, `w` wide."""
+    return art("painting-autumn" if autumn else "painting", x, y, w / 200, dark)

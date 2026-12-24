@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 import festivals as FE
+
 from scenery import _blend as blend
 from scenery import _n as n
 from scenery import f, lin, motion

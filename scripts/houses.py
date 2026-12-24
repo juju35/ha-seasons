@@ -17,6 +17,7 @@ from functools import cache
 LIT = {"#ffe39a", "#ffe08a", "#ffe9a6", "#ffe680", "#fff0a0", "#ffd94a", "#ffcf70", "#ffb44a"}
 # snow keeps its glow under the moon
 SNOW = {"#fff": "#c6d2e3", "#ffffff": "#c6d2e3", "#e4edf6": "#a9b8cf", "#dbe8f4": "#b3c1d6", "#b9cfe6": "#7f93b3", "#dcedfa": "#a9bdd8"}
+LAMPLIT = {"tulip-tub", "yule-goat", "guitar", "drums", "accordion", "painting", "painting-autumn", "pendant", "pendant-copper", "copper-pans", "iftar", "stall", "party-boat", "parade-truck", "blanket-0", "blanket-1", "blanket-2", "blanket-3"}
 GRANITE = ["#a9a39a", "#bcb5aa", "#968f86", "#c6bfb3", "#b0a08e", "#d0c8ba"]
 
 
@@ -60,8 +61,8 @@ def oval(x, y, rx, ry) -> str:
     return f"M{n(x - rx)} {n(y)}a{n(rx)} {n(ry)} 0 1 0 {n(2 * rx)} 0a{n(rx)} {n(ry)} 0 1 0 {n(-2 * rx)} 0"
 
 
-def night(svg: str, snow: bool = False) -> str:
-    """The drawing by moonlight: colours sink towards blue, lit windows and lanterns stay as they are."""
+def night(svg: str, snow: bool = False, lamplight: bool = False) -> str:
+    """The drawing by moonlight: colours sink towards blue, lit windows and lanterns stay as they are. By `lamplight` (a room, a stage, a feast) they only dim."""
     def sink(m: re.Match) -> str:
         h = m.group(0).lower()
         if h in LIT:
@@ -72,7 +73,7 @@ def night(svg: str, snow: bool = False) -> str:
             h = "#" + "".join(c * 2 for c in h[1:])
         v = [int(h[i:i + 2], 16) for i in (1, 3, 5)]
         g = sum(v) / 3
-        return "#" + "".join(f"{round((c * .82 + g * .18) * k + o):02x}" for c, k, o in zip(v, (.42, .45, .55), (6, 9, 20), strict=True))
+        return "#" + "".join(f"{round((c * .82 + g * .18) * k + o):02x}" for c, k, o in zip(v, (.74, .7, .72) if lamplight else (.42, .45, .55), (4, 4, 10) if lamplight else (6, 9, 20), strict=True))
     return re.sub(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", sink, svg)
 
 
@@ -589,14 +590,31 @@ def blue_house(on: bool) -> str:
     grad = "".join(vert("hb" + k, a, b) for k, a, b in (("w", "#3f6790", "#48607f"), ("v", "#375a80", "#405874"), ("r", "#ff6a2a", "#f6461a"), ("p", "#1f63dc", "#1450bd"), ("g", "#fff0a0", "#ffd94a"), ("d", "#17d0b4", "#0bb79c")))
     def win(x, w):
         p = (w - 40) / 2
-        return (f'<path d="{rect(x, 412, w, 138)}" fill="#a5680f"/><path d="{rect(x + 12, 423, p, 118)}{rect(x + 28 + p, 423, p, 118)}" fill="{pane}"/><path d="M{x + 12} 482H{x + w - 12}" stroke="#a5680f" stroke-width="5"/>'
+        return (f'<path d="{rect(x, 412, w, 138)}" fill="#a5680f"/><path d="{rect(x + 12, 423, p, 118)}{rect(x + 28 + p, 423, p, 118)}" fill="{pane}"/>'
+            f'<path d="M{x + 12} 482H{x + w - 12}M{n(x + 12 + p / 2)} 423v118M{n(x + 28 + p * 1.5)} 423v118" stroke="#a5680f" stroke-width="4.5"/>'
+                f'<path d="M{x - 6} 404h{w + 12}v10H{x - 6}ZM{x - 8} 548h{w + 16}v11H{x - 8}Z" fill="#c98a2c"/><path d="M{x + 12} 426h{w - 24}" stroke="#0c1f38" stroke-width="7" opacity=".22"/>'
                 f'<path d="M{x + 24} 536L{n(x + p + 6)} 440M{n(x + 42 + p)} 536L{x + w - 22} 440" stroke="#fff" stroke-width="9" opacity=".4"/>')
+    r = Rng(64)
+    courses, joints, warm = [], [], []
+    for k, y in enumerate(range(172, 344, 12)):  # the tiles of the long slope
+        a, b = 638 + (y - 160) * .99, 1085 + (y - 160) * 1.227
+        courses.append(f"M{n(a)} {y}H{n(b)}")
+        for q in range(int((b - a) / 18)):
+            x = a + 9 + q * 18 + (k % 2) * 9
+            if x < b:
+                joints.append(f"M{n(x)} {y}l3 -12")
+                if r() < .16:
+                    warm.append(f"M{n(x)} {y}l3 -12h16l-1 12Z")
+    boards = "".join(f"M{n(max(445, 638 - (y - 190) * 1.206))} {y}H{n(min(820, 638 + (y - 190) * 1.137)) if y < 350 else 1285}" for y in range(214, 686, 16))
     cells = "".join(f"M{a} 197h62l60 103h-62Z" for a in (756, 820, 948, 1012))
     return (f'<defs>{grad}</defs><g transform="translate(-414 -45)"><path d="M445 350L638 190L820 350V690H445Z" fill="url(#hbw)"/><path d="M820 345H1285V690H820Z" fill="url(#hbv)"/><path d="M820 345H1285V372H820Z" fill="#0c1f38" opacity=".25"/>'
-            '<path d="M445 420h375M445 480h375M445 560h375M445 620h375M820 420h465M820 560h465M820 620h465" stroke="#0c1f38" stroke-width="3" opacity=".13"/><path d="M638 160H1085L1312 345V356H832Z" fill="url(#hbr)"/>'
-                '<path d="M700 212h440M765 270h447M812 322h465" stroke="#5c1500" stroke-width="3" opacity=".14"/>'
+            f'<path d="{boards}" stroke="#0c1f38" stroke-width="2.4" opacity=".2"/><path d="{boards}" stroke="#ffffff" stroke-width="1.4" opacity=".1" transform="translate(0 3)"/><path d="M445 668H1285V690H445Z" fill="#7d8794"/>'
+                '<path d="M638 160H1085L1312 345V356H832Z" fill="url(#hbr)"/>'
+                f'<path d="{"".join(warm)}" fill="#ffb27a" opacity=".35"/><path d="{"".join(courses)}{"".join(joints)}" stroke="#7a1f04" stroke-width="2" fill="none" opacity=".38"/>'
             '<path d="M830 342H1312V357H830Z" fill="#dd3a10"/><path d="M414 345L638 163L834 340V357H820L638 197L446 357H414Z" fill="url(#hbr)"/><path d="M416 344L638 164L832 341" stroke="#ff9a4a" stroke-width="6" fill="none"/>'
-                '<path d="M676 82H772V190H730L676 160Z" fill="#a4a4a4"/><path d="M661 45h126v38h-126z" fill="#b0b0b0"/>'
+                '<path d="M660 160L730 190H772V160Z" fill="#c43c10"/>' + stones(678, 74, 92, 98, 12, ["#a8583c", "#b9684a", "#98492f", "#c47a5a"], 24, 11, "#d8c8b4")
+            + '<path d="M664 62h120v14h-120ZM670 48h108v14h-108Z" fill="#c9c1b4"/><path d="M688 48v-22h20v22ZM736 48v-22h20v22Z" fill="#b5613c"/><path d="M684 24h28v6h-28ZM732 24h28v6h-28Z" fill="#8e4526"/>'
+                '<path d="M752 74h18v98h-18Z" fill="#1c1208" opacity=".2"/>'
             f'<path d="{cells}" fill="url(#hbp)" stroke="#cfe0ff" stroke-width="5"/><path d="M786 249H913M978 249H1105" stroke="#cfe0ff" stroke-width="4"/>'
                 f'<circle cx="638" cy="286" r="25" fill="#17304f" stroke="#5a7796" stroke-width="4"/>' + win(531, 210) + win(1057, 178)
             + f'<path d="M880 414H1010V668H880Z" fill="#1b3350"/><path d="M882 420h112v250h-112z" fill="url(#hbd)"/><path d="M917 465h42v44h-42z" fill="{"#ffe680" if on else "#b9d9ec"}"/><circle cx="894" cy="556" r="8" fill="#e6c25a"/>'
@@ -675,8 +693,15 @@ def pine(_on: bool, flip: int = 1) -> str:
     """A maritime pine leaning with the wind."""
     s = ('<ellipse cx="0" cy="1" rx="26" ry="4" fill="#5a4a2a" opacity=".25"/><path d="M-5 2Q2 -50 -8 -104Q-4 -108 0 -106Q10 -50 6 2Z" fill="#8a5a3e"/>'
         '<path d="M-1 -20q3 -3 5 0M-2 -40q3 -3 6 0M-3 -60q3 -3 6 0M-5 -80q3 -3 6 0" stroke="#5f3a26" stroke-width="1.5" fill="none"/><path d="M-4 -84L-30 -104M-3 -92L20 -112" stroke="#8a5a3e" stroke-width="3.5"/>')
-    for (a, b, rx, ry), c in zip([(-34, -108, 26, 10), (22, -116, 27, 10), (-6, -122, 34, 13), (-20, -132, 24, 10), (8, -138, 25, 10)], ["#2f6848", "#357350", "#3c7d58", "#4a8f66", "#589d73"], strict=True):
-        s += f'<ellipse cx="{a}" cy="{b}" rx="{rx}" ry="{ry}" fill="{c}"/><path d="M{n(a - rx * .7)} {n(b - ry * .4)}q{n(rx * .7)} {n(-ry * .7)} {n(rx * 1.3)} 0" stroke="#7cb98f" stroke-width="2" opacity=".5" fill="none"/>'
+    r, tones = Rng(39), (("#24523a", 9, 26), ("#37734f", 7, 34), ("#54946a", 4.6, 26), ("#86bd8c", 2.8, 16))
+    s += '<path d="M-4 -98Q-14 -112 -26 -122M-4 -100Q2 -118 8 -130M-24 -100L-40 -108M14 -108L34 -114" stroke="#7a4c34" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+    for a, b, rx, ry in ((-36, -107, 27, 9), (26, -114, 29, 9), (-8, -120, 35, 11), (-24, -132, 26, 9), (12, -138, 29, 10)):  # flat pads of needles, shaded below
+        for k, (c, size, count) in enumerate(tones):
+            d = []
+            for _ in range(count):
+                t, q = r() * 6.283, math.sqrt(r()) * (.98 - k * .1)
+                d.append(f"M{n(a + math.cos(t) * q * rx - k * 1.4)} {n(b + math.sin(t) * q * ry * .8 + 3 - k * 2.4)}h0")
+            s += f'<path d="{"".join(d)}" stroke="{c}" stroke-width="{size}" stroke-linecap="round"/>'
     return s if flip > 0 else f'<g transform="scale(-1 1)">{s}</g>'
 
 
@@ -712,7 +737,7 @@ def drawing(name: str, dark: bool) -> str:
     if name in FOLIAGE:
         return crown(name, dark)
     svg = DRAWINGS[name](dark)
-    return night(svg, snow=name in ("chalet", "fir")) if dark else svg
+    return night(svg, snow=name in ("chalet", "fir", "city-lamp", "country-church") or name.startswith("town-"), lamplight=name in LAMPLIT) if dark else svg
 
 
 def art(name: str, x: float, y: float, s: float, dark: bool) -> str:
