@@ -3,7 +3,6 @@ the decorated tree with twinkling lights, falling snow and snowy hills.
 
 Copied from juju35/ha-christmas (scripts/build_themes.py) on purpose: ha-* repositories stay
 independent, with no code shared between them. Keep it in step by hand when ha-christmas changes.
-Drawn finer here than there: the moon (`lunar()` of props.py) and the snow on the firs.
 """
 
 from __future__ import annotations
