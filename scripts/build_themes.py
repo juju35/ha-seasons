@@ -329,14 +329,9 @@ def scenery_errors() -> list[str]:
 # ---------------------------------------------------------------------------------------------
 # Theme YAML
 # ---------------------------------------------------------------------------------------------
-def _tagged_blob(version: str, file: str) -> str | None:
-    """Git blob of a scenery file in a release: "" if the release lacks it, None if the tag is not here."""
-    def git(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
-    if git("rev-parse", "-q", "--verify", f"refs/tags/v{version}").returncode:
-        return None
-    found = git("rev-parse", "-q", "--verify", f"refs/tags/v{version}:scenery/{file}")
-    return "" if found.returncode else found.stdout.strip()
+def _git(*args: str) -> str:
+    done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
+    return done.stdout if done.returncode == 0 else ""
 
 
 class Images:
@@ -350,6 +345,17 @@ class Images:
         self.current = re.search(r"^## (\d+\.\d+\.\d+)", (ROOT / "CHANGELOG.md").read_text(), re.M)[1]
         published = OUT.read_text() if OUT.is_file() else ""
         self.versions = {file: version for version, file in re.findall(r"@v([\d.]+)/scenery/([\w-]+\.svg)", published)}
+        self.released = {tag: self._blobs(tag) for tag in _git("tag", "-l", "v*").split()
+                         if tag[1:] in {self.current, *self.versions.values()}}
+        self.has_tags = bool(_git("tag", "-l", "v*"))
+        if not self.has_tags:
+            print("no release tag here, scenery addresses not verified: run git fetch --tags", file=sys.stderr)
+
+    @staticmethod
+    def _blobs(tag: str) -> dict[str, str]:
+        """Git blob of each scenery file in a release."""
+        lines = _git("ls-tree", f"refs/tags/{tag}:scenery").splitlines()
+        return {file: meta.split()[2] for meta, file in (line.split("\t") for line in lines)}
 
     def url(self, name: str, svg: str) -> str:
         file = f"{name}.svg"
@@ -363,12 +369,14 @@ class Images:
                 self.errors.append(f"scenery/{file} changed since v{version} was released: bump the version in CHANGELOG.md, then rebuild")
         return CDN.format(version=version, file=file)
 
-    @staticmethod
-    def _holds(version: str, file: str, svg: str) -> bool:
-        """Whether that release serves this very drawing (a release still to come will)."""
+    def _holds(self, version: str, file: str, svg: str) -> bool:
+        """Whether that release serves this very drawing. The version being prepared will; an older one
+        without a tag was never released on its own, and never will be: its address leads nowhere."""
+        if f"v{version}" not in self.released:
+            return version == self.current or not self.has_tags
         data = svg.encode()
         blob = hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
-        return _tagged_blob(version, file) in (None, blob)
+        return self.released[f"v{version}"].get(file) == blob
 
 
 def background(name: str, mode: str, v: dict, animated: bool, images: Images) -> str:

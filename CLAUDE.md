@@ -67,6 +67,8 @@ in which that file last changed (cached for a year by browsers; an unchanged sce
 - a change to the scenery always needs a **version bump**: set the version in `CHANGELOG.md` first, then build;
 - have the release tags at hand (`git fetch --tags`) when building: the build compares each file with the
   release its address names, and fails if they differ (so does CI);
+- **any** bump made while the previous version is still unreleased needs a rebuild too, even without a change to
+  the scenery: a skipped version never gets a tag, so its addresses must move to the new one (CI checks it);
 - the scenery of a version is only online once that version is **released**: until then `main` shows the gradient
   for the scenes it changed. Do not open those addresses before the release, the CDN could remember the miss.
 
