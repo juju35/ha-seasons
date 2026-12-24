@@ -990,8 +990,15 @@ def music_day(dark):
     sticks = lambda hr, hl, u: f'<path d="M{F(hr[0])} {F(hr[1])}l{F(-6 * u)} {F(4 * u)}M{F(hl[0])} {F(hl[1])}l{F(6 * u)} {F(4 * u)}" stroke="#d8b888" stroke-width="{F(.8 * u)}"/>'  # noqa: E731
     o += figure(612, 330, 150, "#2a2a30", "#2a2a3a", SKINS[3], HAIRS[0], pose=((-4, -64), (-4, -64)), hair_style="short", dark=dark, cast=False, hold=sticks)
     o += art("drums", 612, 341, .46, dark)
-    o += '<path d="M520 340v-90" stroke="#3a3a3a" stroke-width="2"/><path d="M514 340h12" stroke="#3a3a3a" stroke-width="3"/><ellipse cx="520" cy="248" rx="3" ry="4.4" fill="#3a3a3a"/>'
-    o += figure(526, 342, 180, "#c83a5a", "#2a2a3a", SKINS[1], HAIRS[3], pose=((-14, -86), "chest"), hair_style="long", dress=-24, dark=dark, cast=False)
+    # the singer, a hand on the stand of her microphone
+    def mic(hr, hl, u):
+        x, y = hr[0] + .6 * u, hr[1]
+        return (f'<path d="M{F(x)} 340V{F(y - 7 * u)}" stroke="#2e3038" stroke-width="2"/><path d="M{F(x - .5)} 338V{F(y - 7 * u)}" stroke="#8a909c" stroke-width=".6"/><path d="M{F(x - 10)} 341.500Q{F(x)} 335 {F(x + 10)} 341.500z" fill="#2e3038"/>'
+                f'<path d="M{F(x)} {F(y - 7 * u)}L{F(x - 4.4 * u)} {F(y - 9.6 * u)}" stroke="#2e3038" stroke-width="3.2" stroke-linecap="round"/><circle cx="{F(x - 5.6 * u)}" cy="{F(y - 10.3 * u)}" r="{F(1.9 * u)}" fill="#6a707c"/>'
+                f'<path d="M{F(x - 6.9 * u)} {F(y - 10.9 * u)}l{F(2.6 * u)} {F(1.6 * u)}M{F(x - 6.4 * u)} {F(y - 9 * u)}l{F(1.6 * u)} {F(-2.6 * u)}M{F(x - 7.2 * u)} {F(y - 9.800 * u)}l{F(3 * u)} {F(-.8 * u)}" stroke="#30343c" stroke-width=".5"/>'
+                f'<path d="M{F(x - 1.7 * u)} {F(y - .9 * u)}h{F(3 * u)}M{F(x - 1.8 * u)} {F(y + .1 * u)}h{F(3.1 * u)}M{F(x - 1.6 * u)} {F(y + 1.1 * u)}h{F(2.8 * u)}" '
+                f'stroke="{nightc(SKINS[1], dark, .18)}" stroke-width="{F(.95 * u)}" stroke-linecap="round"/>')
+    o += figure(526, 342, 180, "#c83a5a", "#2a2a3a", SKINS[1], HAIRS[3], pose=((-.6, -75), "chest"), hair_style="long", dress=-24, dark=dark, cast=False, hold=mic)
     o += figure(472, 342, 184, "#3a3a44", "#4a5a7a", SKINS[0], HAIRS[1], pose=((-8, -60), (-14, -66)), hair_style="short", beard="#2a1e14", dark=dark, cast=False,
                 hold=lambda hr, hl, u: guitar(472 - 3 * u, 342 - 57 * u, .21 * u, dark))
     acc = lambda hr, hl, u: art("accordion", (hr[0] + hl[0]) / 2, hl[1] - 1 * u, .17 * u, dark)  # noqa: E731

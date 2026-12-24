@@ -1385,8 +1385,8 @@ def skier(c: str, pants: str) -> str:
          '<path d="M-14 3H22q4 0 5 -4" stroke="#c8102e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-14 2.4H20" stroke="#fff" stroke-width=".4" opacity=".5"/>'
          '<path d="M-3 -1h10M5 2h10" stroke="#5a5a64" stroke-width="1.4"/>')
     # far leg, then near leg: ankle, knee, hip
-    for (ax, ay), (kx, ky), (hx, hy), shade in (((2, -4), (7, -15), (5, -24), True), ((10, -2), (15, -13), (9, -24), False)):
-        o += (f'<path d="{PE._limb([(ax, ay), (kx, ky), (hx, hy)], [1.5, 1.9, 2.4])}" fill="{pd if shade else "url(#" + gp + ")"}" stroke="{_blend(pants, "#000000", .5)}" stroke-width=".3"/>'
+    for (ax, ay), (kx, ky), (hx, hy), shade in (((2, -4), (7.4, -14), (6, -22.6), True), ((10, -2), (15.4, -12.4), (8.6, -22), False)):
+        o += (f'<path d="{PE._limb([(ax, ay), (kx, ky), (hx, hy)], [1.7, 2.3, 3])}" fill="{pd if shade else "url(#" + gp + ")"}" stroke="{_blend(pants, "#000000", .5)}" stroke-width=".3"/>'
               f'<path d="M{f(kx - 1.6)} {f(ky - .6)}q1.4 1.4 3 .6" stroke="{pd}" stroke-width=".35" fill="none"/>'
               f'<path d="M{f(ax - 2.6)} {f(ay + 2.2)}h6.4l.6 -3.4q-1 -3 -3.6 -3.6l-3.6 .6z" fill="#2a2a34"/><path d="M{f(ax - 2)} {f(ay - 1)}h4.6M{f(ax - 1.6)} {f(ay - 2.6)}h4" stroke="#8a8a96" stroke-width=".5"/>')
     # torso: a quilted jacket leaning into the turn, zip and collar
@@ -1395,7 +1395,7 @@ def skier(c: str, pants: str) -> str:
           f'<path d="M16 -36q4 -1 6 2l-2 2q-2 -2 -4 -1z" fill="{_blend(c, "#ffffff", .3)}"/>')
     # poles and arm: shoulder, elbow, glove on the grip
     o += '<path d="M17 -30L9 -22L-6 -10M19 -28L12 -19L-2 -6" stroke="#4a4a56" stroke-width="1" fill="none"/><ellipse cx="-5" cy="-10" rx="2" ry=".8" fill="#4a4a56"/><ellipse cx="-1" cy="-6" rx="2" ry=".8" fill="#4a4a56"/>'
-    o += f'<path d="{PE._limb([(18, -32), (17, -25), (12, -20)], [2, 1.6, 1.3])}" fill="url(#{gj})" stroke="{_blend(c, "#000000", .5)}" stroke-width=".3"/>'
+    o += f'<path d="{PE._arm(16.6, -31.4, 18.2, -23.6, 12.4, -20.4, .9)[0]}" fill="url(#{gj})" stroke="{_blend(c, "#000000", .5)}" stroke-width=".3"/>'
     o += '<path d="M10.4 -21.6q2 -1.6 3.4 0q.4 1.8 -1.4 2.6q-2.4 .4 -2 -2.6z" fill="#1e1e26"/><path d="M11.4 -21.4l2 1" stroke="#4a4a56" stroke-width=".3"/>'
     o += _profile_head(22, -38, 4.6, "#f0c8a0", "#5a3a22", PE)
     # helmet with a sheen and a stripe, goggles with their strap and a mirrored lens
@@ -1423,7 +1423,7 @@ def sledge_kids(coat1: str, coat2: str, hat1: str, hat2: str) -> str:
           f'<path d="M15 -13.6h4q2 0 2 2.6v1.6h-6z" fill="#3a2a20"/><path d="M15 -10h6" stroke="#ece4d6" stroke-width=".8"/>'
           f'<path d="M-3 -8C-4 -17 -1 -23 4 -24C9 -23 11 -17 10 -8Z" fill="url(#{g1})" stroke="{_blend(coat1, "#000000", .5)}" stroke-width=".3"/>'
           f'<path d="M-1 -13q5 1.4 10 0M0 -18q4 1 8 0" stroke="{_blend(coat1, "#000000", .3)}" stroke-width=".35" fill="none"/>'
-          f'<path d="{PE._limb([(7, -20), (11, -18), (14, -22)], [1.6, 1.4, 1.2])}" fill="url(#{g1})" stroke="{_blend(coat1, "#000000", .5)}" stroke-width=".3"/>'
+          f'<path d="{PE._arm(5.4, -19.6, 10.4, -15.6, 14, -21.4, .68)[0]}" fill="url(#{g1})" stroke="{_blend(coat1, "#000000", .5)}" stroke-width=".3"/>'
           f'<circle cx="14.6" cy="-22.4" r="1.8" fill="#e8384a"/><path d="M13.4 -23.4q1.4 -.4 2.4 .6" stroke="#fff" stroke-width=".3" opacity=".5" fill="none"/>')
     o += _profile_head(4, -28, 4.8, "#f2c8a0", "#6a3a1a", PE)
     o += (f'<path d="M-1.4 -31.2C-1.6 -36.8 9.6 -36.8 9.4 -31.2z" fill="{hat1}"/>' + "".join(f'<path d="M{-.6 + k * 1.6} -31.6q.1 -1.6 .3 -2.8" stroke="{_blend(hat1, "#000000", .25)}" stroke-width=".35" fill="none"/>' for k in range(6))
@@ -1432,7 +1432,7 @@ def sledge_kids(coat1: str, coat2: str, hat1: str, hat2: str) -> str:
     # second child hugging the first
     o += (f'<path d="M-16 -8C-17 -16 -14 -22 -10 -23C-5 -22 -3 -16 -4 -8Z" fill="url(#{g2})" stroke="{_blend(coat2, "#000000", .5)}" stroke-width=".3"/>'
           f'<path d="M-15 -13q5 1.4 10 0" stroke="{_blend(coat2, "#000000", .3)}" stroke-width=".35" fill="none"/>'
-          f'<path d="{PE._limb([(-7, -18), (-2, -17), (1, -18)], [1.5, 1.3, 1.1])}" fill="url(#{g2})" stroke="{_blend(coat2, "#000000", .5)}" stroke-width=".3"/>'
+          f'<path d="{PE._arm(-8.6, -18.4, -4, -14.4, 1, -17.6, .64)[0]}" fill="url(#{g2})" stroke="{_blend(coat2, "#000000", .5)}" stroke-width=".3"/>'
           f'<circle cx="1.6" cy="-18" r="1.6" fill="#f2a516"/>')
     o += _profile_head(-10, -26.6, 4.5, "#e2b088", "#3a2416", PE)
     o += (f'<path d="M-14.8 -29.6C-15 -35 -5 -35 -5.2 -29.6z" fill="{hat2}"/>' + "".join(f'<path d="M{-14.2 + k * 1.6} -30q.1 -1.5 .3 -2.6" stroke="{_blend(hat2, "#000000", .25)}" stroke-width=".35" fill="none"/>' for k in range(6))
