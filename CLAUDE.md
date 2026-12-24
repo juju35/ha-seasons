@@ -32,7 +32,7 @@ them by hand. Change the scripts, run `python scripts/build_themes.py`, and comm
 `scripts/beach.py` (the sandcastle of Summer), `scripts/boats.py` (its boats, placed with `art()` too), `scripts/props.py` (what furnishes the scenes — town houses, stalls, instruments, tables, vehicles — placed with `art()`; names in `LAMPLIT` of houses.py only dim at night; `lunar()`, the moon of every night), `scripts/haunted.py` (Halloween: the manor, tombstones and thickets, plus the ghosts, bats and pumpkins that move), `scripts/school.py` (Back To School), `scripts/festivals.py`
 (Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`
 (the calendar holidays, Saint Nicholas to Holi, with `figure()` for people in adult or child proportions) and `scripts/christmas.py` (the Starry Night drawings of
-ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand, except the moon and the snow on the firs, drawn finer here). The
+ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand). The
 `build-themes` pre-commit hook and the Validate workflow (`--check`) fail if the YAML is not up to
 date, or if a status color, the text, the secondary text or the accent falls below 4.5:1 on a card
 or tile over the page gradient or the large shapes of the scenery. Every theme also ships a still
