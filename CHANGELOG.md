@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.3 - 2026-12-24
+
+### Fixes
+- Summer: the lighthouse is twice as tall, to the scale of the longhouse beside it, and redrawn: a tapered tower of painted granite blocks, its windows and arched door, a gallery on corbels, a Fresnel lens behind diamond panes and a ribbed dome. The keeper's cottage, now whitewashed under a slate roof, stands on the headland instead of hanging over the edge.
+- Summer: the boats are redrawn and float in the water, with their reflection: a sloop with its rigging, seamed sails, cabin and crew, and a traditional fishing boat under tan sails in the distance.
+
 ## 1.10.2 - 2026-12-24
 
 ### Fixes
