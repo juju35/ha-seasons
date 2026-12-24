@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.1 - 2026-12-24
+
+### Fixes
+- People have real shoulders: sleeves are no longer flat pieces laid on the chest. The neck runs down into sloping shoulders, arms leave from the ball of the shoulder, bend at a rounded elbow that hangs where it should, and end in hands of the right size with the thumb on the right side.
+- Their necks are shorter, their legs join at the hips with rounded knees and calves, and their feet point outwards instead of both to the right. Skiers and children on sledges have rounded knees and elbows too.
+- Music Day: the singer holds the stand of her microphone, which was hidden behind her.
+
 ## 1.11.0 - 2026-12-24
 
 ### Features

@@ -81,28 +81,83 @@ SC.DEF_HOOKS.append(lambda: "".join(_DEFS.values()))
 
 
 def _limb(pts, widths):
-    """A tapered limb along a polyline: the outline of the strip whose half-width varies along it."""
-    left, right = [], []
-    for i, ((px, py), w) in enumerate(zip(pts, widths, strict=True)):
-        a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        n = math.hypot(dx, dy) or 1
-        nx, ny = -dy / n, dx / n
-        left.append((px + nx * w, py + ny * w))
-        right.append((px - nx * w, py - ny * w))
-    ring = left + right[::-1]
-    return "M" + "L".join(f"{F(px)} {F(py)}" for px, py in ring) + "Z"
+    """A tapered limb along its joints: the outline of the strip whose half-width varies along it, rounded at
+    the elbow or the knee."""
+    def beside(a, b, t, w, sg):
+        n = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        return a[0] + (b[0] - a[0]) * t - sg * (b[1] - a[1]) / n * w, a[1] + (b[1] - a[1]) * t + sg * (b[0] - a[0]) / n * w
+
+    def show(q):
+        return f"{F(q[0])} {F(q[1])}"
+    if len(pts) == 2:
+        return f"M{show(beside(*pts, 0, widths[0], 1))}L{show(beside(*pts, 1, widths[1], 1))}L{show(beside(*pts, 1, widths[1], -1))}L{show(beside(*pts, 0, widths[0], -1))}Z"
+    (a, b, c), (wa, wb, wc) = pts, widths
+    side = []
+    for sg in (1, -1):
+        p0, p1 = beside(a, b, 0, wa, sg), beside(a, b, .62, wa + (wb - wa) * .62, sg)
+        p2, p3 = beside(b, c, .38, wb + (wc - wb) * .38, sg), beside(b, c, 1, wc, sg)
+        m0, m1 = beside(a, b, 1, wb, sg), beside(b, c, 0, wb, sg)
+        side.append((p0, p1, ((m0[0] + m1[0]) / 2, (m0[1] + m1[1]) / 2), p2, p3))
+    (p0, p1, pm, p2, p3), (q0, q1, qm, q2, q3) = side
+    return f"M{show(p0)}L{show(p1)}Q{show(pm)} {show(p2)}L{show(p3)}L{show(q3)}L{show(q2)}Q{show(qm)} {show(q1)}L{show(q0)}Z"
 
 
-def _hand_shape(hx, hy, ang, u, skin_g, edge, open_=False):
-    """A hand at the end of the forearm, pointing along `ang` (degrees): palm, thumb, finger lines."""
-    s = u
-    fingers = "".join(f'<path d="M{F(1.2 * s)} {F(k * .55 * s)}h{F(1.1 * s)}" stroke="{edge}" stroke-width="{F(.22 * s)}" opacity=".7"/>' for k in (-1, 0, 1))
-    spread = (f'<path d="M{F(1.6 * s)} {F(-1.2 * s)}l{F(1.4 * s)} {F(-.7 * s)}M{F(1.8 * s)} {F(1.2 * s)}l{F(1.3 * s)} {F(.6 * s)}" stroke="{edge}" stroke-width="{F(.25 * s)}"/>' if open_ else "")
-    return (f'<g transform="translate({F(hx)} {F(hy)}) rotate({F(ang)})">'
-            f'<path d="M{F(-.8 * s)} {F(-1.4 * s)}h{F(2.6 * s)}q{F(1.4 * s)} {F(.2 * s)} {F(1.4 * s)} {F(1.4 * s)}t{F(-1.4 * s)} {F(1.4 * s)}h{F(-2.6 * s)}z" fill="url(#{skin_g})" stroke="{edge}" stroke-width="{F(.25 * s)}"/>'
-            f'<path d="M{F(.2 * s)} {F(-1.3 * s)}q{F(.8 * s)} {F(-1.4 * s)} {F(1.8 * s)} {F(-1.2 * s)}q{F(.3 * s)} {F(.6 * s)} {F(-.6 * s)} {F(1.2 * s)}z" fill="url(#{skin_g})" stroke="{edge}" stroke-width="{F(.22 * s)}"/>'
-            f'{fingers}{spread}</g>')
+def _elbow(sx, sy, hx, hy, sg, u):
+    """Where the elbow of an arm falls, from its shoulder and its hand: it hangs below the arm, or points
+    outwards when the hand is down along the body, in front of it or at the face."""
+    dx, dy = hx - sx, hy - sy
+    ln = math.hypot(dx, dy) or 1
+    spare = math.sqrt(max(0, (16.6 * u) ** 2 - (ln / 2) ** 2))  # both bones are 16.6 units long
+    bend = min(7 * u, max(1.1 * u, spare * .55))
+    px, py = -dy / ln, dx / ln
+    outwards = sg * dx < max(0, .45 * dy)
+    if (sg * px < 0) if outwards else (py < 0 or (py == 0 and sg * px < 0)):
+        px, py = -px, -py
+    return (sx + hx) / 2 + px * bend, (sy + hy) / 2 + py * bend
+
+
+def _arm(sx, sy, ex, ey, wx, wy, u, k=1.0):
+    """A sleeve from the ball of the shoulder to the wrist: (outline, its two edges below the armpit).
+    Each edge is straight along the bones and rounded at the elbow."""
+    a = (sx + (ex - sx) * .66, sy + (ey - sy) * .66)
+    b = (ex + (wx - ex) * .34, ey + (wy - ey) * .34)
+    n1, n2 = math.hypot(ex - sx, ey - sy) or 1, math.hypot(wx - ex, wy - ey) or 1
+    ux, uy, vx, vy = (ex - sx) / n1, (ey - sy) / n1, (wx - ex) / n2, (wy - ey) / n2
+    mx, my = -(uy + vy), ux + vx  # the bisector of the elbow
+    m = math.hypot(mx, my) or 1
+    mx, my = mx / m, my / m
+    miter = min(1.7, 1 / max(.3, mx * -uy + my * ux))
+    r = 2.75 * k * u
+    start = min(.6, 5.4 * u / n1)  # the edges show from the armpit down
+    pt = lambda q, n, w: f"{F(q[0] + n[0] * w)} {F(q[1] + n[1] * w)}"  # noqa: E731
+    sides, edges = [], ""
+    for sg in (1, -1):
+        n, o = (-uy * sg, ux * sg), (-vy * sg, vx * sg)
+        elbow = pt((ex, ey), (mx * sg, my * sg), 1.95 * k * u * miter)
+        s0 = (sx + (ex - sx) * start, sy + (ey - sy) * start)
+        sides.append((pt((sx, sy), n, r), pt(a, n, 2.2 * k * u), elbow, pt(b, o, 1.95 * k * u), pt((wx, wy), o, 1.45 * k * u)))
+        edges += f"M{pt(s0, n, r - (r - 2.2 * k * u) * start / .66)}L{sides[-1][1]}Q{elbow} {sides[-1][3]}L{sides[-1][4]}"
+    (p0, p1, p2, p3, p4), (q0, q1, q2, q3, q4) = sides
+    return f"M{p0}L{p1}Q{p2} {p3}L{p4}L{q4}L{q3}Q{q2} {q1}L{q0}A{F(r)} {F(r)} 0 0 0 {p0}Z", edges
+
+
+def _hand_shape(hx, hy, ang, u, skin_g, edge, inner, open_=False):
+    """A hand from the wrist, pointing along `ang` (degrees): palm, fingers side by side or spread, the thumb
+    on the side of the body (`inner`: -1 to the left, 1 to the right), or up when the hand points sideways."""
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    flip = -1 if (c < 0 if abs(c) > .8 else s * inner < 0) else 1
+    line = f'stroke="{edge}" stroke-width="{F(.28 * u)}" stroke-linejoin="round" stroke-linecap="round"'
+    d = lambda *pts: " ".join(f"{F(a * u)} {F(b * u)}" for a, b in pts)  # noqa: E731
+    thumb = f'<path d="M{d((.2, -.9))}C{d((.9, -2.1), (2, -2.4), (2.5, -1.9))}C{d((2.6, -1.3), (1.7, -1), (1.3, -.5))}z" fill="url(#{skin_g})" {line}/>'
+    if open_:
+        tips = "".join(f"M{d((1.4, y))}L{d((4.3 - abs(y - .1) * .5, y * 1.75))}" for y in (-1, -.32, .36, 1.02))
+        body = (f'<path d="{tips}" stroke="{edge}" stroke-width="{F(1.05 * u)}" stroke-linecap="round"/>'
+                f'<path d="M{d((-.9, -.95))}C{d((0, -1.2), (.8, -1.4), (1.9, -1.35))}Q{d((2.5, 0), (1.9, 1.4))}C{d((.8, 1.4), (0, 1.2), (-.9, .95))}z" fill="url(#{skin_g})" {line}/>'
+                f'<path d="{tips}" stroke="url(#{skin_g})" stroke-width="{F(.62 * u)}" stroke-linecap="round"/>')
+    else:
+        body = (f'<path d="M{d((-.9, -.95))}C{d((0, -1.2), (.8, -1.4), (1.7, -1.35))}C{d((3.2, -1.25), (4.4, -.9), (4.5, -.2))}C{d((4.5, .6), (3.6, 1.2), (2.4, 1.3))}C{d((1.2, 1.4), (.2, 1.2), (-.9, .95))}z" fill="url(#{skin_g})" {line}/>'
+                f'<path d="M{d((2.3, -.62))}L{d((4.1, -.6))}M{d((2.2, .02))}L{d((4.3, .02))}M{d((2.2, .66))}L{d((3.7, .62))}" {line} opacity=".7"/>')
+    return f'<g transform="translate({F(hx)} {F(hy)}) rotate({F(ang)}) scale(1 {flip})" fill="none">{body}{thumb}</g>'
 
 
 def figure(x, foot, h, top, bottom, skin, hair, *, kind="adult", dress=None, coat=None, pose=("down", "down"),
@@ -149,26 +204,31 @@ def figure(x, foot, h, top, bottom, skin, hair, *, kind="adult", dress=None, coa
     if hair_style in ("long", "wavy"):
         o.append(f'<path d="M{F(X(-hrx * 1.12))} {F(Y(hy_ - 1))}C{F(X(-hrx * 1.5))} {F(Y(hy_ + 10))} {F(X(-hrx * 1.3))} {F(Y(hy_ + 18))} {F(X(-hrx * .9))} {F(Y(hy_ + 21))}'
                  f'H{F(X(hrx * .9))}C{F(X(hrx * 1.3))} {F(Y(hy_ + 18))} {F(X(hrx * 1.5))} {F(Y(hy_ + 10))} {F(X(hrx * 1.12))} {F(Y(hy_ - 1))}z" fill="{blend(hair, "#000000", .15)}"/>')
-    # legs: thigh, knee, calf and ankle, a slight contrapposto; trousers with a crease, or bare legs
+    # legs: the hips run into the thighs down to the crotch, then knee, calf and ankle; trousers with a crease, or bare legs
     bare_legs = dress is not None and dress > -26
+    crotch = hip_y + 6
+    kn, cf, an = (2.2, 2.45, 1.35) if bare_legs else (2.65, 2.5, 2.15)  # half widths at the knee, the calf, the ankle
+    leg_x, ank_x = hw * .5, hw * .46
     for side in (-1, 1):
-        stance = .8 if side < 0 else -.3
-        top_x, kx, ax = x + side * (hw - 3.6) * u, x + side * (3.4 + stance) * u, x + side * (3.2 + stance * .6) * u
-        pts = [(top_x, Y(hip_y + 2)), (kx, Y(knee)), (ax, Y(-3))]
-        wd = [3.3 * u if not child else 3 * u, 2.3 * u, 1.75 * u]
+        pt = lambda a, b, s=side: f"{F(X(s * a))} {F(Y(b))}"  # noqa: E731
         c = skin_c if bare_legs else bottom
-        o.append(f'<path d="{_limb(pts, wd)}" fill="url(#{skin_g if bare_legs else G(c)})" stroke="{blend(c, "#000000", .42)}" stroke-width="{F(.35 * u)}"/>')
-        if not bare_legs:
-            o.append(f'<path d="M{F(top_x + side * .4 * u)} {F(Y(hip_y + 6))}L{F(kx + side * .3 * u)} {F(Y(knee))}L{F(ax + side * .3 * u)} {F(Y(-4))}" stroke="{blend(c, "#000000", .25)}" stroke-width="{F(.3 * u)}" fill="none"/>'
-                     f'<path d="M{F(kx - 1.6 * u)} {F(Y(knee - 1))}q{F(1.6 * u)} {F(1.2 * u)} {F(3.2 * u)} 0M{F(kx - 1.2 * u)} '
-                     f'{F(Y(knee + 2))}q{F(1.2 * u)} {F(.8 * u)} {F(2.4 * u)} 0" stroke="{blend(c, "#000000", .3)}" stroke-width="{F(.3 * u)}" fill="none"/>'
-                     f'<path d="M{F(ax - 2 * u)} {F(Y(-5))}q{F(2 * u)} {F(1 * u)} {F(4 * u)} 0" stroke="{blend(c, "#000000", .35)}" stroke-width="{F(.35 * u)}" fill="none"/>')
-        # shoe: heel, vamp, toe cap and a lighter sole
-        sx = ax + side * .6 * u
+        calf = knee * .72
+        leg = (f"M{pt(0, hip_y - 1)}L{pt(hw - .3, hip_y - 1)}C{pt(hw + .1, hip_y + 7)} {pt(leg_x + kn + .7, knee - 7)} {pt(leg_x + kn, knee)}"
+               f"C{pt(leg_x + kn - .2, knee + 2)} {pt(leg_x + cf + .2, calf - 1)} {pt(leg_x + cf, calf)}C{pt(leg_x + cf - .3, calf * .6)} {pt(ank_x + an, -7)} {pt(ank_x + an, -2.6)}L{pt(ank_x - an, -2.6)}"
+               f"C{pt(ank_x - an, -7)} {pt(leg_x - cf - .1, calf * .6)} {pt(leg_x - cf, calf)}C{pt(leg_x - cf, calf - 2)} {pt(leg_x - kn, knee + 2)} {pt(leg_x - kn, knee)}"
+               f"C{pt(leg_x - kn - .3, knee - 7)} {pt(.9, crotch + 5)} {pt(0, crotch)}Z")
+        o.append(f'<path d="{leg}" fill="url(#{skin_g if bare_legs else G(c)})" stroke="{blend(c, "#000000", .42)}" stroke-width="{F(.35 * u)}" stroke-linejoin="round"/>')
+        if bare_legs:  # the kneecap
+            o.append(f'<path d="M{pt(leg_x - 1.1, knee + .6)}Q{pt(leg_x, knee + 1.8)} {pt(leg_x + 1.1, knee + .6)}" stroke="{edge}" stroke-width="{F(.3 * u)}" fill="none" opacity=".6"/>')
+        else:
+            o.append(f'<path d="M{pt(leg_x + .5, hip_y + 8)}Q{pt(leg_x + .5, knee - 6)} {pt(leg_x + .2, knee)}T{pt(ank_x + .1, -4)}" stroke="{blend(c, "#000000", .25)}" stroke-width="{F(.3 * u)}" fill="none"/>'
+                     f'<path d="M{pt(.4, crotch + .4)}Q{pt(2.4, crotch + 1)} {pt(4, crotch - 1.4)}M{pt(leg_x - 1.8, knee - .6)}Q{pt(leg_x - .2, knee + .8)} {pt(leg_x + 1.4, knee - .2)}M{pt(ank_x - 1.8, -5)}Q{pt(ank_x, -4)} {pt(ank_x + 1.8, -5)}" '
+                     f'stroke="{blend(c, "#000000", .34)}" stroke-width="{F(.32 * u)}" fill="none" stroke-linecap="round"/>')
+        # shoe, turned a little outwards: heel, vamp, toe cap and a lighter sole
         sc = nightc(shoes, dark, .1)
-        o.append(f'<path d="M{F(sx - 2.2 * u)} {F(foot - 3.4 * u)}h{F(3.4 * u)}q{F(2.6 * u)} {F(.4 * u)} {F(3.2 * u)} {F(2.6 * u)}v{F(.8 * u)}h{F(-6.6 * u)}z" fill="{sc}"/>'
-                 f'<path d="M{F(sx - 2.4 * u)} {F(foot - .5 * u)}h{F(7 * u)}" stroke="{blend(sc, "#ffffff", .35)}" stroke-width="{F(.6 * u)}"/>'
-                 f'<path d="M{F(sx - .6 * u)} {F(foot - 2.9 * u)}q{F(1.6 * u)} {F(-.2 * u)} {F(2.8 * u)} {F(.8 * u)}" stroke="#fff" stroke-width="{F(.35 * u)}" fill="none" opacity=".35"/>')
+        o.append(f'<path d="M{pt(ank_x - 2.3, -3.5)}L{pt(ank_x + 1.9, -3.5)}C{pt(ank_x + 3.6, -3)} {pt(ank_x + 5, -2.2)} {pt(ank_x + 5, -.7)}L{pt(ank_x + 5, 0)}L{pt(ank_x - 2.5, 0)}Q{pt(ank_x - 2.8, -2)} {pt(ank_x - 2.3, -3.5)}z" fill="{sc}"/>'
+                 f'<path d="M{pt(ank_x - 2.5, -.3)}L{pt(ank_x + 5, -.3)}" stroke="{blend(sc, "#ffffff", .35)}" stroke-width="{F(.6 * u)}"/>'
+                 f'<path d="M{pt(ank_x + .4, -2.8)}Q{pt(ank_x + 2.4, -2.7)} {pt(ank_x + 3.7, -1.7)}" stroke="#fff" stroke-width="{F(.35 * u)}" fill="none" opacity=".35"/>')
     # skirt or coat skirt: flared, folds radiating from the waist, a hem that catches the light
     hem = dress if dress is not None else coat
     if hem is not None:
@@ -187,15 +247,34 @@ def figure(x, foot, h, top, bottom, skin, hair, *, kind="adult", dress=None, coa
                  f'<path d="M{F(X(-7))} {F(Y(wy - .6))}h{F(14 * u)}" stroke="{blend(ac, "#000000", .25)}" stroke-width="{F(1.6 * u)}"/>'
                  f'<path d="M{F(X(-3))} {F(Y(wy + 6))}h{F(6 * u)}v{F(5 * u)}h{F(-6 * u)}z" fill="none" stroke="{blend(ac, "#000000", .22)}" stroke-width="{F(.35 * u)}"/>')
     # torso: rounded shoulders, chest, waist and hips; gradient shading, armpit and waist folds
-    torso = (f"M{F(X(-2.6))} {F(Y(sh_y - 1.4))}C{F(X(-sw + 3))} {F(Y(sh_y - 1))} {F(X(-sw))} {F(Y(sh_y))} {F(X(-sw))} {F(Y(sh_y + 3))}"
-             f"C{F(X(-sw + .4))} {F(Y(sh_y + 8))} {F(X(-ww - 1))} {F(Y(wy - 6))} {F(X(-ww))} {F(Y(wy))}C{F(X(-ww - .2))} {F(Y(wy + 4))} {F(X(-hw))} {F(Y(hip_y - 3))} {F(X(-hw))} {F(Y(hip_y))}"
-             f"Q{F(x)} {F(Y(hip_y + 1.8))} {F(X(hw))} {F(Y(hip_y))}C{F(X(hw))} {F(Y(hip_y - 3))} {F(X(ww + .2))} {F(Y(wy + 4))} {F(X(ww))} {F(Y(wy))}"
-             f"C{F(X(ww + 1))} {F(Y(wy - 6))} {F(X(sw - .4))} {F(Y(sh_y + 8))} {F(X(sw))} {F(Y(sh_y + 3))}C{F(X(sw))} {F(Y(sh_y))} {F(X(sw - 3))} {F(Y(sh_y - 1))} {F(X(2.6))} {F(Y(sh_y - 1.4))}z")
+    # the arms are drawn twice: outlined under the torso, then filled over it, so no line cuts the shoulder
+    limbs = {}
+    for side in ("right", "left"):
+        sg = 1 if side == "right" else -1
+        sx, sy = X(sg * (sw - 2.6)), Y(sh_y + 3.7)
+        hx, hy = X(hands[side][0]), Y(hands[side][1])
+        ex, ey = _elbow(sx, sy, hx, hy, sg, u)
+        wx, wy_ = hx - (hx - ex) * .17, hy - (hy - ey) * .17
+        limbs[side] = (ex, ey, wx, wy_, hx, hy, *_arm(sx, sy, ex, ey, wx, wy_, u, .96 if child or female else 1.06))
+    bare = sleeves == "bare"
+    arm_c = skin_c if bare else sl_c
+    # each arm takes the shade of the side of the body it hangs from, so the shoulder reads as one piece
+    arm_fill = {"left": blend(arm_c, "#ffffff", .1), "right": blend(arm_c, "#000000", .17)}
+    arm_line = f'stroke="{blend(arm_c, "#000000", .42)}" stroke-width="{F(.35 * u)}" stroke-linejoin="round"'
+    for side, arm in limbs.items():
+        o.append(f'<path d="{arm[6]}" fill="{arm_fill[side]}" {arm_line}/>')
+    # the neck runs down into sloping shoulders
+    half = lambda sg: ((X(sg * 2.5), Y(sh_y - 3.9)), (X(sg * 3.3), Y(sh_y - 1.8)), (X(sg * (sw - 4.6)), Y(sh_y - .8)), (X(sg * (sw - 1.6)), Y(sh_y + 1.2)),  # noqa: E731
+                       (X(sg * (sw - .1)), Y(sh_y + 2.4)), (X(sg * (sw - .3)), Y(sh_y + 5)), (X(sg * (sw - 1.1)), Y(sh_y + 8.5)),
+                       (X(sg * (sw - 1.6)), Y(sh_y + 13)), (X(sg * (ww + .5)), Y(wy - 5)), (X(sg * ww), Y(wy)), (X(sg * (ww + .2)), Y(wy + 4)), (X(sg * hw), Y(hip_y - 3)), (X(sg * hw), Y(hip_y)))
+    lf, rt = ([f"{F(a)} {F(b)}" for a, b in half(sg)] for sg in (-1, 1))
+    torso = (f"M{lf[0]}C{lf[1]} {lf[2]} {lf[3]}C{lf[4]} {lf[5]} {lf[6]}C{lf[7]} {lf[8]} {lf[9]}C{lf[10]} {lf[11]} {lf[12]}Q{F(x)} {F(Y(hip_y + 1.8))} {rt[12]}"
+             f"C{rt[11]} {rt[10]} {rt[9]}C{rt[8]} {rt[7]} {rt[6]}C{rt[5]} {rt[4]} {rt[3]}C{rt[2]} {rt[1]} {rt[0]}z")
     o.append(f'<path d="{torso}" fill="url(#{G(top)})" stroke="{blend(top, "#000000", .42)}" stroke-width="{F(.35 * u)}"/>')
     tl, td = blend(top, "#ffffff", .3), blend(top, "#000000", .3)
-    o.append(f'<path d="M{F(X(-sw + 1.6))} {F(Y(sh_y + 6))}q{F(1.6 * u)} {F(2 * u)} {F(1.4 * u)} {F(5 * u)}M{F(X(sw - 1.6))} {F(Y(sh_y + 6))}q{F(-1.6 * u)} {F(2 * u)} {F(-1.4 * u)} {F(5 * u)}'
+    o.append(f'<path d="M{F(X(-sw + 3.4))} {F(Y(sh_y + 9))}q{F(1.6 * u)} {F(.8 * u)} {F(2 * u)} {F(3 * u)}M{F(X(sw - 3.4))} {F(Y(sh_y + 9))}q{F(-1.6 * u)} {F(.8 * u)} {F(-2 * u)} {F(3 * u)}'
              f'M{F(X(-ww + 1))} {F(Y(wy - 1))}q{F(2 * u)} {F(.8 * u)} {F(4 * u)} {F(.4 * u)}M{F(X(ww - 1))} {F(Y(wy - 1.6))}q{F(-2 * u)} {F(.8 * u)} {F(-3.4 * u)} {F(.2 * u)}" stroke="{td}" stroke-width="{F(.35 * u)}" fill="none"/>')
-    o.append(f'<path d="M{F(X(-sw + .6))} {F(Y(sh_y + 2))}C{F(X(-sw + 1))} {F(Y(sh_y + 10))} {F(X(-ww - .4))} {F(Y(wy - 5))} {F(X(-ww + .4))} {F(Y(wy))}" stroke="{tl}" stroke-width="{F(.7 * u)}" fill="none" opacity=".6"/>')
+    o.append(f'<path d="M{F(X(-sw + 1.8))} {F(Y(sh_y + 9))}C{F(X(-sw + 2))} {F(Y(sh_y + 13))} {F(X(-ww - .4))} {F(Y(wy - 5))} {F(X(-ww + .4))} {F(Y(wy))}" stroke="{tl}" stroke-width="{F(.7 * u)}" fill="none" opacity=".6"/>')
     if coat is not None or collar in ("shirt", "coat"):
         o.append(f'<path d="M{F(x)} {F(Y(sh_y + 3))}V{F(Y(coat if coat is not None else hip_y))}" stroke="{td}" stroke-width="{F(.45 * u)}"/>'
                  + "".join(f'<circle cx="{F(X(1))}" cy="{F(Y(sh_y + 7 + k * 7))}" r="{F(.65 * u)}" fill="{td}"/><circle cx="{F(X(.8))}" cy="{F(Y(sh_y + 6.8 + k * 7))}" r="{F(.25 * u)}" fill="{tl}"/>' for k in range(4 if not child else 3)))
@@ -204,45 +283,41 @@ def figure(x, foot, h, top, bottom, skin, hair, *, kind="adult", dress=None, coa
         o.append(f'<path d="M{F(X(-ww - .2))} {F(Y(wy))}Q{F(x)} {F(Y(wy + 1.4))} {F(X(ww + .2))} {F(Y(wy))}" stroke="{bc}" stroke-width="{F(1.8 * u)}" fill="none"/>'
                  f'<rect x="{F(X(-1.2))}" y="{F(Y(wy - .6))}" width="{F(2.4 * u)}" height="{F(2 * u)}" fill="none" stroke="#c8a858" stroke-width="{F(.35 * u)}"/>')
     # neckline: shirt collar, coat lapels, or a crew neck showing the neck
-    o.append(f'<path d="M{F(X(-2.4))} {F(Y(sh_y - 1.4))}q{F(2.4 * u)} {F(3.4 * u)} {F(4.8 * u)} 0z" fill="{blend(skin_c, "#000000", .12)}"/>')
+    o.append(f'<path d="M{F(X(-2.6))} {F(Y(sh_y - 3.7))}q{F(2.6 * u)} {F(3.8 * u)} {F(5.2 * u)} 0z" fill="{blend(skin_c, "#000000", .12)}"/>')
     if collar:
         cc = nightc(collar, dark) if collar.startswith("#") else blend(top, "#ffffff", .5)
-        o.append(f'<path d="M{F(X(-3.4))} {F(Y(sh_y - 1.4))}l{F(3.4 * u)} {F(4.4 * u)}l{F(-1.4 * u)} {F(1.6 * u)}l{F(-3 * u)} {F(-4.6 * u)}zM{F(X(3.4))} '
-            f'{F(Y(sh_y - 1.4))}l{F(-3.4 * u)} {F(4.4 * u)}l{F(1.4 * u)} {F(1.6 * u)}l{F(3 * u)} {F(-4.6 * u)}z" fill="{cc}" stroke="{blend(cc, "#000000", .3)}" stroke-width="{F(.25 * u)}"/>')
+        o.append(f'<path d="M{F(X(-3.2))} {F(Y(sh_y - 3.6))}l{F(3.4 * u)} {F(4.4 * u)}l{F(-1.4 * u)} {F(1.6 * u)}l{F(-3 * u)} {F(-4.6 * u)}zM{F(X(3.2))} '
+            f'{F(Y(sh_y - 3.6))}l{F(-3.4 * u)} {F(4.4 * u)}l{F(1.4 * u)} {F(1.6 * u)}l{F(3 * u)} {F(-4.6 * u)}z" fill="{cc}" stroke="{blend(cc, "#000000", .3)}" stroke-width="{F(.25 * u)}"/>')
     else:
-        o.append(f'<path d="M{F(X(-3))} {F(Y(sh_y - 1.2))}q{F(3 * u)} {F(3 * u)} {F(6 * u)} 0" stroke="{td}" stroke-width="{F(.7 * u)}" fill="none"/>')
+        o.append(f'<path d="M{F(X(-2.6))} {F(Y(sh_y - 3.7))}q{F(2.6 * u)} {F(3.8 * u)} {F(5.2 * u)} 0" stroke="{td}" stroke-width="{F(.7 * u)}" fill="none"/>')
     # arms: tapered upper arm and forearm, bent at the elbow, cuff, hand with thumb and fingers
     hand_pts = {}
     for side in ("right", "left"):
+        ex, ey, wx, wy_, hx, hy, shape, edges = limbs[side]
         sg = 1 if side == "right" else -1
-        hx_u, hy_u = hands[side]
-        sx, sy = X(sg * (sw - 1.8)), Y(sh_y + 2.4)
-        hx, hy = X(hx_u), Y(hy_u)
-        # elbow: out from the shoulder-hand line, a little below its middle
-        mx, my = (sx + hx) / 2, (sy + hy) / 2
-        dx, dy = hx - sx, hy - sy
-        ln = math.hypot(dx, dy) or 1
-        bend = min(4.5 * u, max(1.2 * u, (34 * u - ln) * .35 + 1.2 * u))
-        ex, ey = mx + sg * abs(dy) / ln * bend, my + abs(dx) / ln * bend * .6 + 1 * u
-        wx, wy_ = hx - (hx - ex) * .14, hy - (hy - ey) * .14
-        bare = sleeves == "bare"
-        c = skin_c if bare else sl_c
-        o.append(f'<path d="{_limb([(sx, sy), (ex, ey), (wx, wy_)], [2.5 * u, 1.85 * u, 1.45 * u])}" fill="url(#{skin_g if bare else G(c)})" stroke="{blend(c, "#000000", .42)}" stroke-width="{F(.35 * u)}" stroke-linejoin="round"/>')
-        o.append(f'<path d="M{F(ex - 1.2 * u)} {F(ey - .4 * u)}q{F(1.2 * u)} {F(1 * u)} {F(2.4 * u)} 0" stroke="{blend(c, "#000000", .3)}" stroke-width="{F(.3 * u)}" fill="none"/>')
+        gx, gy = X(sg * (sw - 2.6)) - .7 * u, Y(sh_y + 3.7) - .5 * u
+        shine = f"M{F(gx + (ex - gx) * .3)} {F(gy + (ey - gy) * .3)}L{F(gx + (ex - gx) * .75)} {F(gy + (ey - gy) * .75)}"
+        shine += f"Q{F(ex - .6 * u)} {F(ey - .4 * u)} {F(ex + (wx - ex) * .3 - .5 * u)} {F(ey + (wy_ - ey) * .3 - .3 * u)}L{F(ex + (wx - ex) * .8 - .3 * u)} {F(ey + (wy_ - ey) * .8 - .2 * u)}"
+        o.append(f'<path d="{shape}" fill="{arm_fill[side]}"/><path d="{shine}" stroke="#ffffff" stroke-width="{F(1.1 * u)}" stroke-linecap="round" fill="none" opacity=".16"/><path d="{edges}" fill="none" {arm_line} stroke-linecap="round"/>')
+        # the seam of the sleeve over the shoulder, creases inside the elbow
+        cx0, cy0 = X(sg * (sw - 2.6)), Y(sh_y + 3.7)
+        o.append(f'<path d="M{F(cx0 - sg * 1.5 * u)} {F(cy0 - 2.3 * u)}Q{F(cx0 - sg * 2.5 * u)} {F(cy0)} {F(cx0 - sg * 1.9 * u)} {F(cy0 + 3.6 * u)}M{F(ex - .9 * u)} {F(ey - .4 * u)}q{F(.9 * u)} {F(.8 * u)} {F(1.8 * u)} 0" '
+                 f'stroke="{blend(arm_c, "#000000", .3)}" stroke-width="{F(.3 * u)}" fill="none" stroke-linecap="round"/>')
         if not bare:
-            cx0, cy0 = wx + (ex - wx) * .12, wy_ + (ey - wy_) * .12
-            o.append(f'<path d="{_limb([(wx, wy_), (cx0, cy0)], [1.65 * u, 1.65 * u])}" fill="{blend(c, "#000000", .18)}"/>')
+            cx0, cy0 = wx + (ex - wx) * .1, wy_ + (ey - wy_) * .1
+            o.append(f'<path d="{_limb([(wx, wy_), (cx0, cy0)], [1.65 * u, 1.7 * u])}" fill="{blend(arm_c, "#000000", .18)}"/>')
         ang = math.degrees(math.atan2(hy - wy_, hx - wx))
-        o.append(_hand_shape(wx, wy_, ang, u * .95, skin_g, edge, open_=side == "right" and pose[0] in ("wave", "up")))
+        o.append(_hand_shape(wx, wy_, ang, u * 1.25, skin_g, edge, -sg, open_=side == "right" and pose[0] in ("wave", "up")))
         hand_pts[side] = (hx, hy)
     if scarf:
         sc = nightc(scarf, dark)
-        o.append(f'<path d="M{F(X(-5))} {F(Y(sh_y - 2.6))}q{F(5 * u)} {F(3 * u)} {F(10 * u)} 0v{F(3.4 * u)}q{F(-5 * u)} {F(3 * u)} {F(-10 * u)} 0z" fill="url(#{G(sc)})"/>'
+        o.append(f'<path d="M{F(X(-4.4))} {F(Y(sh_y - 4.6))}Q{F(x)} {F(Y(sh_y - 1))} {F(X(4.4))} {F(Y(sh_y - 4.6))}'
+                 f'Q{F(X(6))} {F(Y(sh_y - 2.6))} {F(X(4.8))} {F(Y(sh_y - .8))}Q{F(x)} {F(Y(sh_y + 2.8))} {F(X(-4.8))} {F(Y(sh_y - .8))}Q{F(X(-6))} {F(Y(sh_y - 2.6))} {F(X(-4.4))} {F(Y(sh_y - 4.6))}z" fill="url(#{G(sc)})"/>'
                  f'<path d="M{F(X(-3.4))} {F(Y(sh_y + 1))}l{F(-1.6 * u)} {F(12 * u)}h{F(3.6 * u)}l{F(.6 * u)} {F(-11 * u)}z" fill="{blend(sc, "#000000", .2)}"/>'
                  + "".join(f'<path d="M{F(X(-4.8 + k * .8))} {F(Y(sh_y + 13))}v{F(1.6 * u)}" stroke="{sc}" stroke-width="{F(.35 * u)}"/>' for k in range(5)))
     # neck and head
     hy = Y(hy_)
-    o.append(f'<path d="M{F(X(-1.9))} {F(hy + hry * .62 * u)}L{F(X(-2.3))} {F(Y(sh_y - .6))}h{F(4.6 * u)}L{F(X(1.9))} {F(hy + hry * .62 * u)}z" fill="url(#{skin_g})"/>'
+    o.append(f'<path d="M{F(X(-1.9))} {F(hy + hry * .62 * u)}L{F(X(-2.3))} {F(Y(sh_y - 3.3))}q{F(2.3 * u)} {F(2.9 * u)} {F(4.6 * u)} 0L{F(X(1.9))} {F(hy + hry * .62 * u)}z" fill="url(#{skin_g})"/>'
              f'<path d="M{F(X(-1.9))} {F(hy + hry * .7 * u)}q{F(1.9 * u)} {F(1.6 * u)} {F(3.8 * u)} 0v{F(1 * u)}q{F(-1.9 * u)} {F(1 * u)} {F(-3.8 * u)} 0z" fill="#000" opacity=".18"/>')
     for sg in (-1, 1):
         o.append(f'<path d="M{F(x + sg * hrx * .96 * u)} {F(hy - 1.6 * u)}q{F(sg * 1.8 * u)} {F(-.4 * u)} {F(sg * 1.6 * u)} {F(2 * u)}q{F(-sg * .2 * u)} '
