@@ -29,10 +29,10 @@ them by hand. Change the scripts, run `python scripts/build_themes.py`, and comm
 (the rooms of the indoor scenes: walls, floor, window, curtains, table), `scripts/street.py` (façades drawn once and repeated by
 `terrace()`, `paving()` in perspective), `scripts/fireworks.py`, `scripts/dragon.py` and `scripts/lunar_street.py` (Lunar New Year), `scripts/houses.py`
 (the houses and large trees, placed with `art(name, x, y, scale, dark)`, which also recolors them for the night), `scripts/new_year.py`,
-`scripts/beach.py` (the sandcastle of Summer), `scripts/boats.py` (its boats, placed with `art()` too), `scripts/school.py` (Back To School), `scripts/festivals.py`
+`scripts/beach.py` (the sandcastle of Summer), `scripts/boats.py` (its boats, placed with `art()` too), `scripts/props.py` (what furnishes the scenes — town houses, stalls, instruments, tables, vehicles — placed with `art()`; names in `LAMPLIT` of houses.py only dim at night; `lunar()`, the moon of every night), `scripts/haunted.py` (Halloween: the manor, tombstones and thickets, plus the ghosts, bats and pumpkins that move), `scripts/school.py` (Back To School), `scripts/festivals.py`
 (Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`
 (the calendar holidays, Saint Nicholas to Holi, with `figure()` for people in adult or child proportions) and `scripts/christmas.py` (the Starry Night drawings of
-ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand). The
+ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand, except the moon and the snow on the firs, drawn finer here). The
 `build-themes` pre-commit hook and the Validate workflow (`--check`) fail if the YAML is not up to
 date, or if a status color, the text, the secondary text or the accent falls below 4.5:1 on a card
 or tile over the page gradient or the large shapes of the scenery. Every theme also ships a still
@@ -57,6 +57,8 @@ How a scene is built (`scenery.py`):
   (fireworks behind roofs and towers).
 - **Phones.** A 390 px wide phone shows about x = 486 to 720: keep the main subject there. `veil()` lays a mist behind the
   cards in portrait only, so section titles stay readable.
+- **Level of detail.** No plain shapes: a new object goes to `props.py` (or `houses.py`) with its materials, joints, light and shadow, at the level of the houses.
+- **Ids.** Never give a gradient an id that reads as a hex colour (`acb`): the night recolours it. The build fails on a reference declared nowhere in its file.
 - **Readability.** Register the large colors a card may sit on with `big()`: the build checks every
   status color, text and accent over them. Christmas uses the colors of `christmas.STARRY_NIGHT`.
 

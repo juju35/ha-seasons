@@ -29,6 +29,7 @@ import christmas  # noqa: E402
 import festivals  # noqa: E402
 import holidays  # noqa: E402
 import new_year  # noqa: E402
+
 import scenery  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -359,6 +360,9 @@ class Images:
 
     def url(self, name: str, svg: str) -> str:
         file = f"{name}.svg"
+        lost = set(re.findall(r"""(?:url\(#|href=["']#)([^)"']+)""", svg)) - set(re.findall(r"""\bid=["']([^"']+)""", svg))
+        if lost:
+            self.errors.append(f"scenery/{file} uses {', '.join(sorted(lost))}, declared nowhere in it")
         if self.files.setdefault(file, svg) != svg:
             raise ValueError(f"two different drawings are named {file}")
         path = SCENERY / file

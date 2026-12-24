@@ -24,6 +24,8 @@ import re
 import zlib
 from decimal import Decimal
 
+import haunted as HT
+import props
 from houses import LAMP, art
 
 W, H = 720, 480
@@ -395,9 +397,7 @@ def moon(x: float, y: float, r: float, color: str, glow: str) -> str:
     g = f"mg{_n(x)}x{_n(y)}"  # a soft halo, not stacked discs
     return (f'<radialGradient id="{g}"><stop offset="0" stop-color="{glow}" stop-opacity="0.3"/><stop offset="0.45" stop-color="{glow}" stop-opacity="0.12"/>'
             f'<stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient><circle cx="{x}" cy="{y}" r="{f(r * 2.6)}" fill="url(#{g})"/>'
-            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{big(color)}"/>'
-            f'<circle cx="{f(x - r * .3)}" cy="{f(y - r * .2)}" r="{f(r * .18)}" fill="#000" opacity="0.05"/>'
-            f'<circle cx="{f(x + r * .35)}" cy="{f(y + r * .3)}" r="{f(r * .12)}" fill="#000" opacity="0.05"/>')
+            + props.lunar(x, y, r, big(color), _blend(color, "#6a6f8c", .5)))
 
 
 def disc(cx: float, cy: float, r: float) -> str:
@@ -407,22 +407,63 @@ def disc(cx: float, cy: float, r: float) -> str:
     return f"M{_n(cx - rr)} {_n(cy)}a{rr} {rr} 0 1 0 {2 * rr} 0a{rr} {rr} 0 1 0 {-2 * rr} 0"
 
 
+# profile of a cumulus: heights along its width (0 – 1), width and height
+CUMULI = (
+    ((.0, .5, .95, 1, .55, .38, .46, .3, .0), 116, 48),       # a tower with a long tail
+    ((.0, .7, .84, .62, .9, .78, 1, .74, .6, .0), 142, 27),   # a long low bank
+    ((.0, .7, 1, .8, .34, .3, .7, .62, .0), 134, 39),         # two mounds
+    ((.0, .66, .9, 1, .96, .7, .0), 88, 39),                  # a round heap
+    ((.0, .3, .34, .5, .52, .96, 1, .6, .0), 130, 44),        # a shelf climbing to a tower
+)
+
+
+def billow(r: random.Random, profile, w: float, h: float, lobes: int) -> str:
+    """The outline of a heap of cloud: round lobes of uneven size along a profile, over a nearly flat base."""
+    top = []
+    for k in range(lobes + 1):
+        t = k / lobes + (r.uniform(-.3, .3) / lobes if 0 < k < lobes else 0)
+        q = t * (len(profile) - 1)
+        i = min(int(q), len(profile) - 2)
+        top.append(((t - .5) * w, -h * (profile[i] + (profile[i + 1] - profile[i]) * (q - i)) * (r.uniform(.9, 1.06) if 0 < k < lobes else 1)))
+    d = f"M{f(top[0][0])} {f(top[0][1])}"
+    for (x0, y0), (x1, y1) in zip(top, top[1:], strict=False):
+        c = f(math.hypot(x1 - x0, y1 - y0) * r.uniform(.52, .6))
+        d += f"A{c} {c} 0 0 1 {f(x1)} {f(y1)}"
+    return d + f"Q{f(w * .46)} 5 {f(w * .3)} 3.4Q{f(w * .16)} 6.4 0 4Q{f(-w * .2)} 7 {f(-w * .32)} 3.6Q{f(-w * .47)} 5 {f(-w * .5)} 0Z"
+
+
 def cloud(x: float, y: float, s: float, fill: str, op: float = 1, drift: float = 30, dur: float = 60) -> str:
-    """A cumulus: rounded puffs heaped over a flat base, sunlit on top and greyer underneath (a
-    vertical gradient), a few brighter puffs on the lit side. Kept below the dashboard header. A drift
-    of 0 keeps it still, in the landscape: use it behind a building, since what moves is drawn on top."""
+    """A cumulus, no two alike (its place in the sky seeds its shape): lobes heaped over a flat base, a bank
+    behind, sunlit puffs in front, their undersides grey. Kept below the dashboard header. A drift of 0
+    keeps it still, in the landscape: use it behind a building, since what moves is drawn on top."""
     if y < 110:
         y += 55
+    r = random.Random(f"{x}|{y}")
+    profile, w, h = r.choice(CUMULI)
+    if r.random() < .5:
+        profile = profile[::-1]
     g = f"cl{_n(x)}x{_n(y)}"
-    lo, mid = _blend(fill, "#7f9cc0", .42), _blend(fill, "#8fa9c8", .2)
-    q = f(s * 1.28)
+    lo, mid = _blend(fill, "#7f9cc0", .46), _blend(fill, "#8fa9c8", .26)
+    puffs = shade = ""
+    for k in range(5):  # sunlit puffs heaped in front, each over the shadow it throws on the one behind
+        t = .5 + (k - 2) * .18 + r.uniform(-.04, .04)
+        q = t * (len(profile) - 1)
+        i = min(int(q), len(profile) - 2)
+        high = h * (profile[i] + (profile[i + 1] - profile[i]) * (q - i))
+        pw = r.uniform(.22, .32) * w
+        ph, foot = min(high * .62, pw * .62), -high * r.uniform(.04, .22)
+        d = billow(r, (0, .7, 1, .74, 0), pw, ph, 5)
+        px = (t - .5) * w * .86
+        puffs += f'<path d="{d}" fill="url(#{g}p)" transform="translate({f(px)} {f(foot)})"/>'
+        shade += f'<path d="{d}" fill="{lo}" opacity=".3" transform="translate({f(px + 2)} {f(foot - 2)})"/>'
+    side, half = r.choice((-1, 1)), r.uniform(8, 14)
+    wisp = f'<path d="M{f(side * w * .54 - half)} {f(r.uniform(-3, 2))}q{f(half * .5)} -3.4 {f(half)} -1.6q{f(half * .7)} -1.4 {f(half)} 1.4q{f(-half)} 2.6 {f(-2 * half)} .2z" fill="{mid}" opacity=".75"/>'
     return (motion if drift else str)(f'<g opacity="{op}" transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
                   f'values="{x} {y};{x + drift} {y};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
-                  f'<linearGradient id="{g}" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="12"><stop offset="0" stop-color="{fill}"/><stop offset="0.5" stop-color="{fill}"/><stop offset="1" stop-color="{lo}"/></linearGradient>'
-                  f'<g transform="scale({q})"><path d="M-30 4q2 -20 18 -20q3 -17 20 -16q15 0 18 13q15 -3 18 10q9 1 8 10z" fill="{mid}" transform="translate(4 -6)"/>'
-                  f'<path d="M-52 9Q-60 0 -50 -5Q-48 -15 -36 -13Q-34 -26 -20 -26Q-12 -36 1 -32Q12 -36 19 -25Q32 -27 35 -14Q48 -14 49 -4Q58 -1 54 7Q50 12 40 10Q30 14 18 11Q4 15 -8 11Q-22 15 -32 11Q-46 14 -52 9Z" fill="url(#{g})"/>'
-                  f'<path d="M-30 5q-1 -9 9 -10M-14 6q-2 -13 12 -15q7 0 10 5M14 5q1 -11 13 -11q6 1 8 5M-40 7q0 -6 6 -7" stroke="{lo}" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.28"/>'
-                  f'<path d="M-34 -15q3 -8 12 -8M-15 -27q6 -5 14 -3M20 -22q9 -2 12 5M-49 -6q2 -5 8 -5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="{1 if fill.lower() in ("#ffffff","#fff") else .7}"/></g></g>')
+                  f'<linearGradient id="{g}" gradientUnits="userSpaceOnUse" x1="0" y1="{f(-h)}" x2="0" y2="6"><stop offset="0" stop-color="{fill}"/><stop offset="0.45" stop-color="{fill}"/><stop offset="1" stop-color="{lo}"/></linearGradient>'
+                  f'<linearGradient id="{g}p" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="{fill}"/><stop offset="0.4" stop-color="{fill}" stop-opacity=".85"/><stop offset="1" stop-color="{fill}" stop-opacity="0"/></linearGradient>'
+                  f'<g transform="scale({f(s * 1.2)})">{wisp}<path d="{billow(r, profile, w * .7, h * .86, 7)}" fill="{mid}" transform="translate({f(r.choice((-1, 1)) * w * .16)} -7)"/>'
+                  f'<path d="{billow(r, profile, w, h, 11)}" fill="url(#{g})"/>{shade}{puffs}</g></g>')
 
 
 def falling(shape: str, x: float, dx: float, dur: float, delay: float, spin: bool = True,
@@ -702,46 +743,54 @@ def grove(yfn, x0, x1, dark: bool, sky: str, seed: int, palette: dict | None = N
     green = [_blend(c, sky, hz) for c in green]
     lit, shade, trunk = _blend(lit, sky, hz), _blend(shade, sky, hz), _blend(trunk, sky, hz)
     bloom = [(_blend(a, sky, hz * .5), _blend(b, sky, hz * .5)) for a, b in bloom]
-    paths: dict[str, list[str]] = {}
+    # every crown is a cloud of leaf clumps, dark below and to the right, lit from the top-left; a hedge joins the trunks
+    dots: dict[tuple[str, float], list[str]] = {}
     trunks, shadows = [], []
 
-    def blob(c: str, cx: float, cy: float, rr: float) -> None:
-        paths.setdefault(c, []).append(disc(cx, cy, rr))
+    def leaf(c: str, size: float, x: float, y: float) -> None:
+        dots.setdefault((c, size), []).append(f"M{f(x)} {f(y)}h0")
+
+    def crown(x: float, y: float, rx: float, ry: float, body: str, light: str) -> None:
+        lobes = [(r.uniform(-.55, .55), r.uniform(-.5, .5)) for _ in range(5)]
+        for c, size, count, ox, oy, spread in ((shade, 5, 13, .1, .16, .95), (body, 4, 20, 0, -.02, .92), (light, 2.6, 13, -.16, -.24, .72), (_blend(light, "#ffffff", .22 if not dark else .06), 1.6, 7, -.24, -.36, .55)):
+            for i in range(count):
+                a, d = r.uniform(0, 6.283), math.sqrt(r.random()) * spread
+                lx, ly = lobes[i % 5]
+                leaf(c, size, x + (math.cos(a) * d * .62 + lx * .5 + ox) * rx, y + (math.sin(a) * d * .62 + ly * .5 + oy) * ry)
 
     x = x0
     while x <= x1:
         base = yfn(x) + 3
-        h = r.uniform(18, 34)
+        h = r.uniform(18, 35)
         kind = r.random()
         shadows.append(f"M{f(x - h * .3)} {f(base)}a{f(h * .3)} {f(h * .05)} 0 1 0 {f(h * .6)} 0a{f(h * .3)} {f(h * .05)} 0 1 0 {f(-h * .6)} 0")
-        if kind < .18:  # poplar
-            trunks.append(f"M{f(x - .8)} {f(base)}h1.6v{f(-h * .25)}h-1.6z")
-            c = r.choice(green)
-            paths.setdefault(c, []).append(f"M{f(x)} {f(base - h * 1.15)}C{f(x + h * .2)} {f(base - h * .8)} {f(x + h * .17)} {f(base - h * .3)} {f(x)} {f(base - h * .18)}"
-                                           f"C{f(x - h * .17)} {f(base - h * .3)} {f(x - h * .2)} {f(base - h * .8)} {f(x)} {f(base - h * 1.15)}Z")
-            paths.setdefault(lit, []).append(f"M{f(x - h * .04)} {f(base - h * 1.05)}C{f(x - h * .14)} {f(base - h * .8)} {f(x - h * .13)} {f(base - h * .45)} {f(x - h * .06)} {f(base - h * .3)}"
-                                             f"C{f(x - h * .02)} {f(base - h * .55)} {f(x - h * .02)} {f(base - h * .85)} {f(x - h * .04)} {f(base - h * 1.05)}Z")
+        body, light = r.choice(green), lit
+        for _ in range(3):  # undergrowth
+            hx = x + r.uniform(-9, 9)
+            leaf(shade, 5, hx, base - 1.5)
+            leaf(r.choice(green), 4, hx - .8, base - 3)
+        if kind < .16:  # poplar
+            trunks.append(f"M{f(x)} {f(base)}v{f(-h * .3)}")
+            for t in range(16):
+                q = t / 15
+                w = h * .12 * math.sin(.5 + q * 2.5)
+                size = 5 if .15 < q < .6 else 4 if q < .85 else 2.6
+                leaf(shade, size, x + w * .7, base - h * (.16 + q * .98))
+                leaf(body, size, x - w * .15, base - h * (.18 + q * .98))
+                if t % 2:
+                    leaf(light, 1.6, x - w * 1.1, base - h * (.2 + q * .98))
             x += r.uniform(9, 14)
             continue
-        R = h * .32
-        cx, cy = x, base - h * .66
-        trunks.append(f"M{f(x - 1.3)} {f(base)}l.4 {f(-h * .5)}h1.8l.4 {f(h * .5)}z"
-                      f"M{f(x)} {f(base - h * .38)}l{f(-R * .45)} {f(-R * .5)}M{f(x)} {f(base - h * .42)}l{f(R * .4)} {f(-R * .55)}")
-        if kind < .4:  # in blossom
-            body, top = r.choice(bloom)
-            base_c, lit_c = body, top
-        else:
-            base_c, lit_c = r.choice(green), lit
-        blob(shade, cx + R * .18, cy + R * .2, R * .95)
-        for dx, dy, k in [(-.55, .2, .7), (.55, .22, .68), (0, -.05, .85), (-.25, -.45, .62), (.3, -.38, .6)]:
-            blob(base_c, cx + dx * R, cy + dy * R, R * k)
-        blob(lit_c, cx - R * .32, cy - R * .38, R * .42)
-        blob(lit_c, cx + R * .05, cy - R * .55, R * .28)
-        x += r.uniform(14, 24)
+        if .16 <= kind < .36:  # in blossom
+            body, light = r.choice(bloom)
+        wide, tall = r.uniform(.4, .56), r.uniform(.34, .44)
+        lean = r.uniform(-.06, .06) * h
+        trunks.append(f"M{f(x)} {f(base)}q{f(lean * .2)} {f(-h * .2)} {f(lean)} {f(-h * .5)}M{f(x + lean * .4)} {f(base - h * .3)}l{f(-h * .16)} {f(-h * .2)}M{f(x + lean * .5)} {f(base - h * .34)}l{f(h * .15)} {f(-h * .2)}")
+        crown(x + lean, base - h * .64, h * wide, h * tall, body, light)
+        x += r.uniform(11, 21)
     out = [f'<path d="{"".join(shadows)}" fill="#000" opacity="0.08"/>',
-           f'<path d="{"".join(trunks)}" fill="{trunk}" stroke="{trunk}" stroke-width="1.2" stroke-linecap="round"/>']
-    order = [shade] + [c for c in paths if c not in (shade, lit) and c not in {b for _, b in bloom}] + [lit] + [b for _, b in bloom]
-    out += [f'<path d="{"".join(paths[c])}" fill="{c}"/>' for c in order if c in paths]
+           f'<path d="{"".join(trunks)}" fill="none" stroke="{trunk}" stroke-width="1.6" stroke-linecap="round"/>']
+    out += [f'<path d="{"".join(d)}" stroke="{c}" stroke-width="{size}" stroke-linecap="round"/>' for (c, size), d in sorted(dots.items(), key=lambda kv: (-kv[0][1], kv[0][0] != shade))]
     return "".join(out)
 
 
@@ -895,14 +944,9 @@ def spring(dark: bool, easter: bool = False) -> str:
                             f'<circle cx="{f(x)}" cy="{f(y)}" r="5" fill="#e8f58a" opacity="0.18">{twinkle(r.uniform(1.5, 3), r.uniform(0, 3), .05)}</circle>'
                             f'<circle cx="{f(x)}" cy="{f(y)}" r="1.6" fill="#f2ff9e">{twinkle(r.uniform(1.5, 3), r.uniform(0, 3), .1)}</circle></g>'))
     elif not easter:
-        for (x, y, c, dur) in [(470, 300, "#f6a623", 9), (380, 340, "#6aa7e8", 11)]:
-            def wing(side, c=c):
-                return (f'<ellipse cx="{side * 4}" cy="0" rx="6" ry="4" fill="{c}"><animate attributeName="rx" values="6;1.5;6" dur="0.35s" repeatCount="indefinite"/>'
-                                 f'<animate attributeName="cx" values="{side * 4};{side};{side * 4}" dur="0.35s" repeatCount="indefinite"/></ellipse>')
+        import holidays  # noqa: PLC0415 — holidays.py builds on this module
 
-            p.append(motion(f'<g transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
-                            f'values="{x} {y};{x - 40} {y - 30};{x + 20} {y - 50};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
-                            f'{wing(-1)}{wing(1)}<rect x="-0.8" y="-4" width="1.6" height="8" rx="0.8" fill="#3a2a20"/></g>'))
+        p += [holidays.butterfly(x, y, c, dur, delay) for x, y, c, dur, delay in ((470, 300, "#f6a623", 9, 0), (380, 340, "#6aa7e8", 11, 3), (560, 420, "#f4f0e0", 10, 6))]
     if easter:
         p.append(easter_layer(dark))
     if not easter:
@@ -1532,12 +1576,6 @@ def flapping(x: float, y: float, s: float, color: str, path, dx: float, dur: flo
                   f'<path transform="scale({s})" d="{up}" fill="{color}"><animate attributeName="d" values="{up};{down};{up}" dur="{flap}s" repeatCount="indefinite"/></path></g>')
 
 
-def bat(up: bool) -> str:
-    w = -9 if up else 5
-    return (f"M0 -3C2 -3 3 -1 3 1L14 {w}C11 {w + 4} 9 {w + 6} 9 {w + 8}C7 {w + 6} 5 {w + 7} 4 {w + 8}C3 5 2 4 0 5"
-            f"C-2 4 -3 5 -4 {w + 8}C-5 {w + 7} -7 {w + 6} -9 {w + 8}C-9 {w + 6} -11 {w + 4} -14 {w}L-3 1C-3 -1 -2 -3 0 -3Z")
-
-
 def lantern_glow(x: float, y: float, r: float, color: str, dur: float = 2.4, delay: float = 0) -> str:
     g = f"lg{_n(x)}x{_n(y)}"  # a soft, breathing halo (a gradient: no hard-edged disc)
     return motion(f'<g><radialGradient id="{g}"><stop offset="0" stop-color="{color}" stop-opacity="0.5"/><stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>'
@@ -1550,7 +1588,7 @@ def heart_curve(t: float) -> tuple[float, float]:
     return 16 * math.sin(t) ** 3, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
 
 
-def heart_crown(cx: float, cy: float, scale: float, cols: list[str], seed: int, n: int = 170) -> str:
+def heart_crown(cx: float, cy: float, scale: float, cols: list[str], seed: int, n: int = 430) -> str:
     """A tree crown shaped like a heart, made of small hearts lit from the top-left.
 
     cols: [mass, dark, mid, light, highlight]."""
@@ -1559,16 +1597,15 @@ def heart_crown(cx: float, cy: float, scale: float, cols: list[str], seed: int, 
     out = [f'<path d="{d}" fill="{big(cols[0])}"/>']
     r = random.Random(seed)
     groups: dict[int, list[str]] = {1: [], 2: [], 3: [], 4: []}
-    placed = 0
-    while placed < n:
-        x, y = r.uniform(-1.2, 1.2), r.uniform(-1.05, 1.25)
-        yy = -y  # implicit heart, y up: (x² + y² - 1)³ - x² y³ <= 0
-        if (x * x + yy * yy - 1) ** 3 - x * x * yy ** 3 > -0.02:
-            continue
-        placed += 1
-        light = -x * .55 - y * .85 + r.uniform(-.45, .45)
-        idx = 1 if light < -.5 else 2 if light < .1 else 3 if light < .6 else 4
-        groups[idx].append(heart(cx + x * scale * 15, cy + y * scale * 13 - scale * 2, r.uniform(3.6, 6.2) * scale / 4))
+    for k in range(n):
+        if k < n * .21:  # the rim, so that no smooth edge is left
+            x, y = (v * r.uniform(.94, 1.05) for v in heart_curve(k * 2 * math.pi / (n * .21)))
+        else:
+            q = math.sqrt(r.random())
+            x, y = (v * q for v in heart_curve(r.uniform(0, 2 * math.pi)))
+        light = -x / 16 * .6 - y / 15 * .9 + r.uniform(-.5, .5)
+        idx = 1 if light < -.45 else 2 if light < .1 else 3 if light < .62 else 4
+        groups[idx].append(heart(cx + x * scale, cy + y * scale, r.uniform(2.6, 4.8) * (scale / 4 if scale > 2 else .42)))
     out += [f'<path d="{"".join(g)}" fill="{cols[i]}"/>' for i, g in groups.items() if g]
     return "".join(out)
 
@@ -1595,12 +1632,14 @@ def valentine(dark: bool) -> str:
     p.append(f'<path d="{ridge(300, 18, 6, 162)}" fill="{big(far)}"/>')
     line = (334, 14, 5, 163)
     p.append(f'<path d="{ridge(*line)}" fill="{big(mid)}"/>')
-    p.append(treeline(lambda x: ridge_y(*line, x), X0 - 10, 420, greens, 164, 14, 26, conifer_share=.35,
-                      haze=sky, haze_t=.4, hi_t=.2 if not dark else .06))
-    # a row of small heart-shaped trees along the far hill
-    for x in range(-330, 400, 92):
-        y = ridge_y(*line, x) + 4
-        p.append(f'<path d="M{x - 1} {y}v-16h2v16z" fill="{bark}"/><path d="{heart(x, y - 24, 9)}" fill="{_blend(crown[2], sky, .35)}"/>')
+    p.append(grove(lambda x: ridge_y(*line, x), X0 - 10, 425, dark, sky, 164,
+                   {"green": greens, "lit": _blend(greens[-1], "#ffffff", .3 if not dark else .1), "shade": _blend(greens[0], "#000000", .2), "trunk": bark,
+                    "bloom": [("#f2a6bc", "#ffd3df"), ("#e88aa6", "#fbc0d0")] if not dark else [("#6e3a52", "#8a4c66"), ("#5c3048", "#7c425c")]}))
+    # among them, small trees whose leaves are hearts too
+    for k, x in enumerate(range(-330, 400, 92)):
+        y = ridge_y(*line, x) + 5
+        p.append(f'<path d="M{x} {_n(y)}q1 -9 0 -17M{x} {_n(y - 9)}l-4 -7M{x} {_n(y - 8)}l4 -7" stroke="{bark}" stroke-width="1.8" fill="none" stroke-linecap="round"/>')
+        p.append(heart_crown(x, y - 25, .72, [_blend(c, sky, .22) for c in crown], 700 + k, 46))
     p.append(f'<path d="{ridge(384, 10, 5, 165)}" fill="{big(near)}"/>')
     p.append(f'<path d="{ridge(398, 8, 6, 166)}" fill="{near_hi}" opacity="0.6"/>')
     p.append(f'<path d="M280 480C320 446 400 420 520 408L560 408C470 422 400 450 380 480Z" fill="{path_c}" opacity="0.85"/>')
@@ -1721,39 +1760,11 @@ def stpatrick(dark: bool) -> str:
     p.append(f'<path d="{"".join(walls)}" stroke="{wall}" stroke-width="5" stroke-dasharray="7 2" stroke-linecap="round" fill="none"/>'
              f'<path d="{"".join(walls)}" stroke="{wall_hi}" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round" fill="none" transform="translate(0 -2)"/>')
     # sheep grazing on the hill
-    fleece, face = ("#f4f2ea", "#2a2a2a") if not dark else ("#b8b8b0", "#101010")
     for (x, y, s) in [(-80, 360, .8), (40, 368, 1), (210, 362, .7)]:
-        p.append(f'<g transform="translate({x} {y}) scale({s})"><path d="M-8 6v6M6 6v6" stroke="{face}" stroke-width="2"/>'
-                 f'<g fill="{fleece}"><circle cx="-6" cy="0" r="7"/><circle cx="2" cy="-2" r="7"/><circle cx="7" cy="2" r="6"/><circle cx="-1" cy="4" r="6"/></g>'
-                 f'<ellipse cx="13" cy="1" rx="4" ry="5" fill="{face}"/></g>')
+        p.append(art("sheep", x, y + 12 * s, .27 * s, dark))
     # whitewashed pub under a thick thatch, its sign showing a pint
     hx, hy = 470, 398
-    wall_c, stone_c, thatch, thatch2, frame, door = (("#f7f3ea", "#a8a49a", "#c9973e", "#a8782c", "#2f6e3a", "#b3261e") if not dark
-                                                     else ("#b9b4a8", "#5e5a54", "#7a5c2c", "#5e441e", "#1f4a28", "#7e1c16"))
-    glass = "#ffd98a" if dark else "#9cc4dc"
-    p.append(f'<ellipse cx="{hx}" cy="{hy + 3}" rx="80" ry="7" fill="#000" opacity="0.14"/>'
-             # walls, slightly uneven, on a row of field stones
-             f'<path d="M{hx - 62} {hy}L{hx - 61} {hy - 44}Q{hx} {hy - 47} {hx + 61} {hy - 44}L{hx + 62} {hy}Z" fill="{wall_c}"/>'
-             + "".join(f'<ellipse cx="{hx - 58 + i * 11}" cy="{hy - 3}" rx="5.6" ry="3.4" fill="{stone_c}"/>' for i in range(11))
-             # stone chimneys at both gables
-             + f'<path d="M{hx - 54} {hy - 84}h14v34h-14zM{hx + 40} {hy - 84}h14v34h-14z" fill="{stone_c}"/>'
-             f'<path d="M{hx - 56} {hy - 86}h18v4h-18zM{hx + 38} {hy - 86}h18v4h-18z" fill="{_blend(stone_c, "#000000", .25)}"/>'
-             # thick rounded thatch, a ridge cap and straw texture
-             f'<path d="M{hx - 72} {hy - 38}Q{hx - 70} {hy - 76} {hx - 40} {hy - 80}H{hx + 40}Q{hx + 70} {hy - 76} {hx + 72} {hy - 38}'
-             + "".join(f"Q{hx + 72 - i * 12 - 6} {hy - 33 + (i % 2) * 2} {hx + 72 - (i + 1) * 12} {hy - 38}" for i in range(12)) + f'Z" fill="{thatch}"/>'
-             f'<path d="M{hx - 44} {hy - 79}Q{hx} {hy - 86} {hx + 44} {hy - 79}L{hx + 40} {hy - 74}Q{hx} {hy - 80} {hx - 40} {hy - 74}Z" fill="{thatch2}"/>'
-             f'<path d="{"".join(f"M{hx - 60 + i * 8} {hy - 42}l{(i % 3) - 1} -24" for i in range(16))}" stroke="{thatch2}" stroke-width="1.1" opacity="0.7"/>'
-             # half-door with a brass knob, a lantern beside it
-             f'<path d="M{hx - 9} {hy}v-24q9 -6 18 0v24z" fill="{door}"/><path d="M{hx - 9} {hy - 12}h18" stroke="#000" stroke-opacity="0.3" stroke-width="1.4"/>'
-             f'<circle cx="{hx + 5}" cy="{hy - 10}" r="1.4" fill="#e8c040"/>'
-             f'<path d="M{hx + 13} {hy - 30}h6v9h-6z" fill="#ffd56a" stroke="#2a2a2a" stroke-width="1.2"/>')
-    for wx in (hx - 40, hx + 26):
-        p.append(f'<rect x="{wx}" y="{hy - 32}" width="16" height="15" fill="{glass}"/>'
-                 f'<path d="M{wx} {hy - 32}h16v15h-16zM{wx + 8} {hy - 32}v15M{wx} {hy - 24.5}h16" stroke="{frame}" stroke-width="1.8" fill="none"/>'
-                 f'<rect x="{wx - 2}" y="{hy - 17}" width="20" height="4" fill="#7a4a22"/>'
-                 + "".join(f'<circle cx="{wx + 1 + i * 3.5}" cy="{hy - 18}" r="2" fill="{c}"/>' for i, c in enumerate(["#e8384a", "#f2557a", "#e8384a", "#ffd23a", "#e8384a", "#f2557a"])))
-    if dark:
-        p.append(f'<circle cx="{hx}" cy="{hy - 22}" r="70" fill="#ffd98a" opacity="0.09"/>')
+    p.append(f'<ellipse cx="{hx}" cy="{hy + 3}" rx="84" ry="7" fill="#000" opacity="0.14"/>' + art("pub", hx, hy, .44, dark))
     # the pub sign on its bracket, swinging gently around its hook (rotation in the translated frame)
     sx, sy = hx + 62, hy - 44
     p.append(f'<path d="M{sx} {sy}h26M{sx} {sy + 10}l14 -10" stroke="#1d1a1a" stroke-width="2" fill="none"/>')
@@ -1908,27 +1919,11 @@ def stpatrick(dark: bool) -> str:
 
 
 # ----------------------------------------------------------------------------- Halloween
-def jack(x: float, y: float, s: float, dark: bool, lit: bool) -> str:
-    """A carved pumpkin with slanted eyes and jagged teeth; a lit one flickers from inside."""
-    pk, pk2 = ("#d9661f", "#a84a14") if not dark else ("#c25a1e", "#8a3a12")
-    face_c = "#ffd25a" if lit else "#2a1208"
-    face = (f'<path d="M{x - 11} {y - 7}l8 3l-2 5zM{x + 11} {y - 7}l-8 3l2 5zM{x - 2} {y}l2 -4l2 4z'
-            f'M{x - 12} {y + 3}q12 6 24 0l-2 8l-3 -4l-3 5l-3 -5l-3 5l-3 -5l-3 4z" fill="{face_c}"/>')
-    out = (f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})">'
-           f'<ellipse cx="{x}" cy="{y + 14}" rx="24" ry="3" fill="#000" opacity="0.25"/>'
-           f'<ellipse cx="{x - 10}" cy="{y}" rx="11" ry="15" fill="{pk2}"/><ellipse cx="{x + 10}" cy="{y}" rx="11" ry="15" fill="{pk2}"/>'
-           f'<ellipse cx="{x}" cy="{y}" rx="12" ry="16" fill="{pk}"/>'
-           f'<path d="M{x} {y - 15}q-1 -8 -7 -10" stroke="#3a4a1e" stroke-width="3" fill="none" stroke-linecap="round"/>{face}</g>')
-    if lit:  # the candle flickers: a brighter face fades in and out over the carved one
-        out += motion(f'<g transform="translate({x} {y}) scale({s}) translate({-x} {-y})" opacity="0.6">'
-                      f'{twinkle(.5 + s * .3, x % 1.3, 0)}{face.replace(face_c, "#fff4b0")}</g>')
-    return out
-
-
-def ghost_shape(eye: str) -> str:
-    return ('<path d="M-14 -6a14 14 0 0 1 28 0c0 12 -2 20 4 34c-7 -3 -9 3 -14 -2c-3 7 -8 4 -10 9c-3 -6 -6 -4 -8 -8c-2 -12 -2 -22 0 -33z"/>'
-            f'<ellipse cx="-5" cy="-5" rx="3.4" ry="5" fill="{eye}"/><ellipse cx="5" cy="-5" rx="3.4" ry="5" fill="{eye}"/>'
-            f'<ellipse cx="0" cy="8" rx="3.6" ry="6" fill="{eye}"/>')
+def jack(x: float, y: float, s: float) -> str:
+    """A jack-o'-lantern: the candle flickers, a brighter face fading in and out over the carved one."""
+    face = HT.CARVED[int(abs(x)) % 3]
+    out = f'<g transform="translate({x} {y}) scale({s})">{HT.pumpkin(face)}</g>'
+    return out + motion(f'<g transform="translate({x} {y}) scale({s})" opacity="0.6">{twinkle(.5 + s * .3, x % 1.3, 0)}<path d="{face}" fill="#fff4b0"/></g>')
 
 
 def zombie_hand(x: float, y: float, s: float, skin: str, dirt: str, rot: float) -> str:
@@ -2045,25 +2040,23 @@ def witch() -> str:
 
 def halloween(dark: bool) -> str:
     k = "d" if dark else "l"
-    defs, p = [], []
+    defs, p = [HT.pumpkin_defs(), HT.ghost_defs("#d8e4ff" if dark else "#f2eef8")], []
     if dark:
         p.append(stars(46, 201, "#fff2e0", 220, twinkles=lambda x, y: x < 380))
         # the moon in a soft halo (a gradient, not stacked discs)
-        defs.append(rad("mglow" + k, [(0, "#ffb07a", .32), (.42, "#ff8a4a", .14), (1, "#ff8a4a", 0)]))
-        p.append(f'<circle cx="480" cy="165" r="170" fill="url(#mglow{k})"/>'
-                 f'<circle cx="480" cy="165" r="62" fill="{big("#f1dfb2")}"/>'
-                 '<circle cx="461" cy="153" r="11" fill="#000" opacity="0.05"/><circle cx="502" cy="184" r="7" fill="#000" opacity="0.05"/>')
+        defs.append(rad("mglow" + k, [(0, "#ffb07a", .3), (.24, "#ff9a5a", .22), (.45, "#e07a4a", .1), (.7, "#b85a4a", .03), (1, "#b85a4a", 0)]))
+        p.append(f'<circle cx="480" cy="165" r="260" fill="url(#mglow{k})"/>' + props.lunar(480, 165, 62, big("#f1dfb2"), "#9a7a5e"))
         far, mid, hill, ground, edge = "#24162e", "#1a1024", "#0c0812", "#120c1a", "#20142c"
-        house, roof, win, bark, stone, stone_hi = "#07040b", "#050308", "#ff7a2a", "#07040b", "#3e3a48", "#524c5e"
+        bark = "#07040b"
         fog, sil, skin, dirt, web = "#b8a8d0", "#050308", "#7a8a6a", "#1a1020", "#9a92a8"
     else:
         # a setting sun melting into the dusk: gradients only, no hard-edged disc
-        defs.append(rad("dusk" + k, [(0, "#ffb86a", .9), (.35, "#e8502a", .6), (1, "#8a1a2a", 0)]))
+        defs.append(rad("dusk" + k, [(0, "#ffb86a", .9), (.2, "#f07a3e", .72), (.42, "#d8503a", .4), (.68, "#b03a44", .12), (1, "#8a1a2a", 0)]))
         defs.append(rad("sun" + k, [(0, "#fff2c8", 1), (.72, "#ffc878", 1), (.86, "#ffb060", .55), (1, "#ffb060", 0)]))
-        p.append(f'<circle cx="480" cy="250" r="230" fill="url(#dusk{k})"/><circle cx="480" cy="250" r="60" fill="url(#sun{k})"/>')
+        p.append(f'<circle cx="480" cy="250" r="330" fill="url(#dusk{k})"/><circle cx="480" cy="250" r="60" fill="url(#sun{k})"/>')
         big("#ffc878")
         far, mid, hill, ground, edge = "#6a3a5c", "#4a2444", "#1c0f20", "#24142a", "#341f3a"
-        house, roof, win, bark, stone, stone_hi = "#140a18", "#0e0612", "#ff8a2a", "#140a18", "#6a6274", "#847c8e"
+        bark = "#140a18"
         fog, sil, skin, dirt, web = "#e8d8e8", "#140a18", "#8a9a76", "#2a1830", "#d8d0e0"
     # long wisps of cloud trailing across the moon: stretched, ragged streaks fading out at both
     # ends, their upper edges silvered by the moonlight
@@ -2081,63 +2074,23 @@ def halloween(dark: bool) -> str:
                         f'<path d="M{f(-w / 2)} 0{top}{bot}Z" fill="url(#{g})"/>'
                         f'<path d="M{f(-w / 2)} 0{top}" stroke="url(#{g}r)" stroke-width="1.2" fill="none"/></g>'))
     p.append(f'<path d="{ridge(306, 18, 6, 202)}" fill="{big(far)}"/>')
-    # a dead forest on the far hill
-    p.append(f'<path d="{"".join(f"M{x} {_n(ridge_y(342, 14, 5, 203, x) + 4)}l2 -{h}l1 6l4 -8l-3 10l2 {h - 8}z" for x, h in [(x, 20 + (x * 7) % 18) for x in range(X0, 720, 23)])}" fill="{mid}"/>')
+    # a dead wood on the far hill
+    wr = random.Random(212)
+    trees = [(x + wr.uniform(-7, 7), ridge_y(342, 14, 5, 203, x), wr.uniform(24, 46)) for x in range(X0, 724, 19) if wr.random() < .86]
+    p.append("".join(f'<path d="{d}" stroke="{mid}" stroke-width="{w}" stroke-linecap="round" fill="none"/>' for d, w in HT.dead_wood(trees, 5)))
     p.append(f'<path d="{ridge(342, 14, 5, 203)}" fill="{big(mid)}"/>')
-    # haunted house on its hill, broken shutters and a glowing attic
+    # the manor on its hill, a lane of flagstones down from its porch, a wrought-iron fence
     p.append(f'<path d="M300 480C380 400 470 338 556 332H720V480Z" fill="{big(hill)}"/>')
-    hb = 334
-    trim = "#22162c" if dark else "#2e1c36"
-
-    def arch(x: float, y: float, w: float, h: float) -> str:
-        return f"M{x} {y + h}v{-(h - w / 2)}a{w / 2} {w / 2} 0 0 1 {w} 0v{h - w / 2}z"
-
-    # chimney, crooked, with broken bricks
-    p.append(f'<path d="M662 {hb - 78}l1 -34h11l-1 34zM661 {hb - 114}h14v4h-14zM664 {hb - 118}h3v4h-3zM670 {hb - 116}h3v2h-3z" fill="{roof}"/>')
-    # tower: tall body, witch-hat roof with a finial and a bent weathervane
-    p.append(f'<path d="M560 {hb}V{hb - 104}H598V{hb}Z" fill="{house}"/>'
-             f'<path d="M552 {hb - 100}Q570 {hb - 112} 575 {hb - 150}L579 {hb - 176}L583 {hb - 150}Q588 {hb - 112} 606 {hb - 100}Z" fill="{roof}"/>'
-             f'<path d="M579 {hb - 176}v-12M579 {hb - 184}l-7 -2M574 {hb - 188}l-2 2l2 2" stroke="{roof}" stroke-width="1.6" fill="none"/>'
-             f'<circle cx="579" cy="{hb - 177}" r="2.2" fill="{roof}"/>')
-    # main body, sagging gable roof
-    p.append(f'<path d="M590 {hb}V{hb - 68}H686V{hb}Z" fill="{house}"/>'
-             f'<path d="M580 {hb - 64}L628 {hb - 114}L638 {hb - 106}L645 {hb - 110}L696 {hb - 64}Z" fill="{roof}"/>')
-    # clapboard siding, shingle rows on the roofs, corner trims and a cornice
-    sid = "".join(f"M592 {y}h92" for y in range(hb - 60, hb, 5)) + "".join(f"M562 {y}h34" for y in range(hb - 98, hb, 5))
-    sh = "".join(f"M{f(579 - (k * 9) * .48)} {hb - 150 + k * 9}" + "q2 2 4 0" * max(1, round((k * 9) * .96 / 4)) for k in range(1, 6))
-    sh += "".join(f"M{f(628 - (k * 9) * .96)} {hb - 104 + k * 9}" + "q2.5 2 5 0" * max(1, round((k * 9) * 2.3 / 5)) for k in range(1, 5))
-    p.append(f'<path d="{sid}" stroke="{trim}" stroke-width="0.8"/>'
-             f'<path d="{sh}" stroke="{trim}" stroke-width="0.8" fill="none"/>'
-             f'<path d="M591 {hb}V{hb - 67}M685 {hb}V{hb - 67}M561 {hb}V{hb - 103}M597 {hb - 70}V{hb - 103}M588 {hb - 68}h100M558 {hb - 104}h42" stroke="{trim}" stroke-width="1.6"/>')
-    # windows: arched, lit from inside with a soft glow, one boarded up, broken shutters
-    defs.append(rad("wglow" + k, [(0, win, .3 if dark else .18), (1, win, 0)]))
-    windows = [(570, hb - 92, 14, 20, True), (570, hb - 54, 14, 20, True), (600, hb - 60, 14, 20, True),
-               (662, hb - 60, 14, 20, False), (596, hb - 26, 12, 18, dark), (672, hb - 26, 11, 18, True)]
-    for (x, y, w, h, lit) in windows:
-        if lit:
-            p.append(f'<ellipse cx="{x + w / 2}" cy="{y + h / 2}" rx="{w}" ry="{h * .8}" fill="url(#wglow{k})"/>')
-        p.append(f'<path d="{arch(x, y, w, h)}" fill="{win if lit else "#2a1424"}"/>'
-                 f'<path d="M{x + w / 2} {y}v{h}M{x} {y + h * .55}h{w}" stroke="{house}" stroke-width="1.4"/>'
-                 f'<path d="M{x - 1.5} {y + h}h{w + 3}" stroke="{trim}" stroke-width="1.6"/>')
-    p.append(f'<path d="M659 {hb - 52}l20 -4l.5 2.6l-20 4zM660 {hb - 46}l19 3l-.5 2.6l-19 -3z" fill="{trim}"/>'  # boarded window
-             f'<path d="M566 {hb - 90}l-4 1v19l4 -1zM585 {hb - 52}l6 3l-2 18l-5 -2zM597 {hb - 58}l-5 2l2 17l4 -1z" fill="{house}"/>')
-    p.append(f'<path d="M609 {hb - 46}a3 4 0 1 1 6 0v8h-6z" fill="{house}"/>')  # a figure watching at the window
-    # round attic window in the gable
-    p.append(f'<ellipse cx="634" cy="{hb - 84}" rx="10" ry="9" fill="url(#wglow{k})"/><circle cx="634" cy="{hb - 84}" r="6" fill="{win}"/>'
-             f'<path d="M628 {hb - 84}h12M634 {hb - 90}v12" stroke="{house}" stroke-width="1.2"/><circle cx="634" cy="{hb - 84}" r="6.6" stroke="{trim}" stroke-width="1.4" fill="none"/>')
-    # porch: sagging roof on two posts, steps, the door left ajar on a lit hall
-    p.append(f'<path d="M614 {hb - 34}L666 {hb - 32}L670 {hb - 26}L610 {hb - 27}Z" fill="{roof}"/>'
-             f'<path d="M617 {hb - 27}V{hb - 4}M662 {hb - 26}V{hb - 4}M615 {hb - 20}h4M660 {hb - 20}h4" stroke="{trim}" stroke-width="2"/>'
-             f'<ellipse cx="639" cy="{hb - 12}" rx="14" ry="12" fill="url(#wglow{k})"/>'
-             f'<path d="{arch(631, hb - 26, 16, 22)}" fill="{win}"/><path d="M631 {hb - 4}V{hb - 18}l7 -3v20z" fill="{roof}"/>'
-             f'<path d="M626 {hb - 4}h26v2h-26zM623 {hb - 2}h32v2h-32z" fill="{trim}"/>')
-    lit_windows = [(x, y, w, h) for (x, y, w, h, lit) in windows if lit] + [(628, hb - 90, 12, 12)]
-    p.append(motion("".join(f'<path d="{arch(x, y, w, h)}" fill="#ff3a1a" opacity="0">'
+    lane = "#2a2230" if dark else "#46304a"
+    flags = "".join(f"M{f(640 - t * 74 + math.sin(t * 7) * 12 + sd * (3 + t * 9))} {f(341 + t * 66)}h{f(5 + t * 9)}l{f(-1 - t * 2)} {f(2 + t * 3)}h{f(-5 - t * 8)}z" for t in [j / 13 for j in range(14)] for sd in (-1, .1))
+    p.append(f'<path d="{flags}" fill="{lane}"/>' + art("manor", 628, 336, .345, dark))
+    p.append(motion("".join(f'<path d="{HT.arch(628 + x * .345, 336 + y * .345, w * .345, h * .345)}" fill="#ff3a1a" opacity="0">'
                             f'<animate attributeName="opacity" values="0;0;0.6;0;0.45;0" keyTimes="0;0.55;0.6;0.66;0.72;1" dur="{3 + i * 1.3}s" repeatCount="indefinite"/></path>'
-                            for i, (x, y, w, h) in enumerate(lit_windows))))
-    # iron fence, crooked
-    pickets = "".join(f"M{x} {hb + 10}l{(x % 3) - 1} -20l2 -5l2 5l{1 - (x % 3)} 20" for x in range(548, 722, 9))
-    p.append(f'<path d="{pickets}" fill="{sil}"/><path d="M546 {hb + 2}L720 {hb}M546 {hb - 6}L720 {hb - 9}" stroke="{sil}" stroke-width="2"/>')
+                            for i, (x, y, w, h) in enumerate(HT.WINDOWS))))
+    bars = [x for x in range(546, 724, 5) if not 618 < x < 648]
+    p.append(f'<path d="{"".join(f"M{x} 346l{(x * 7 % 3) - 1} -19" for x in bars)}" stroke="{sil}" stroke-width="1.1"/><path d="{"".join(f"M{x + (x * 7 % 3) - 1} 321l1.6 4l-1.6 3l-1.6 -3z" for x in bars)}" fill="{sil}"/>'
+             f'<path d="M544 343L617 342M649 342L720 341M544 331L617 330M649 330L720 329" stroke="{sil}" stroke-width="1.5"/><path d="M615 347V318h4V347zM647 347V318h4V347zM613 318l4 -5l4 5zM645 318l4 -5l4 5z" fill="{sil}"/>'
+             f'<path d="M619 344L632 340V324Q626 324 619 320M623 343V322M627.500 342V323.500" stroke="{sil}" stroke-width="1.1" fill="none"/>')
     # twisted dead tree, a cobweb stretched across its main fork (behind the limbs) and spiders
     # dangling from its outer twigs
     tips: list[tuple[float, float]] = []
@@ -2195,23 +2148,12 @@ def halloween(dark: bool) -> str:
     # graveyard ground, cracked tombstones and hands rising from the graves
     p.append(f'<path d="M{X0} 410C-200 402 -80 418 40 410C200 398 360 420 520 410C620 404 680 414 720 408V480H{X0}Z" fill="{big(ground)}"/>')
     p.append(f'<path d="M{X0} 418C-200 410 -80 426 40 418C200 406 360 428 520 418C620 412 680 422 720 416" stroke="{edge}" stroke-width="3" fill="none"/>')
-    stones = []
-    for (x, y, w, h, rot, kind) in [(150, 446, 22, 30, -9, "round"), (196, 440, 18, 26, 6, "cross"), (250, 452, 24, 32, 4, "round"),
-                                    (-60, 444, 20, 28, -7, "round"), (-150, 452, 18, 26, 12, "cross"), (60, 456, 22, 26, -4, "round"),
-                                    (-280, 448, 22, 28, 8, "round")]:
-        if kind == "round":
-            shape = (f'<path d="M{x - w / 2} {y}v{-h + w / 2}a{w / 2} {w / 2} 0 0 1 {w} 0v{h - w / 2}z" fill="{stone}"/>'
-                     f'<path d="M{x + 2} {y - h + 2}l-4 7l5 4l-3 8" stroke="#000" stroke-opacity="0.45" stroke-width="1.2" fill="none"/>'
-                     f'<path d="M{x - w / 4} {y - h + w / 2 + 10}h{w / 2}" stroke="#000" stroke-opacity="0.3" stroke-width="1.6"/>')
-        else:
-            shape = f'<path d="M{x - 3} {y}v{-h}h6v{h}zM{x - w / 2} {y - h + 7}h{w}v6h{-w}z" fill="{stone}"/>'
-        shape += f'<path d="M{x - w / 2 + 2} {y}v{-h * .6}" stroke="{stone_hi}" stroke-width="2" opacity="0.6"/>'
-        stones.append(f'<g transform="rotate({rot} {x} {y})">{shape}</g><ellipse cx="{x}" cy="{y + 1}" rx="{w * .7}" ry="2.5" fill="#000" opacity="0.25"/>')
-    p.append("".join(stones))
+    for (x, y, s, rot, kind) in [(150, 446, .32, -7, 0), (196, 441, .27, 6, 1), (250, 453, .33, 4, 2), (-60, 444, .29, -5, 2), (-150, 452, .3, 9, 1), (60, 456, .33, -3, 3), (-280, 448, .32, 6, 0)]:
+        p.append(f'<g transform="rotate({rot} {x} {y})">{art(f"tomb-{kind}", x, y, s, dark)}</g>')
     p.append(zombie_hand(118, 462, 1, skin, dirt, -8) + zombie_hand(286, 466, .9, skin, dirt, 10) + zombie_hand(-110, 466, .85, skin, dirt, -4))
     p.append(grass(205, 412, 480, 110, ["#2a1e34", "#20162a"] if dark else ["#3a2a40", "#2c1e34"]))
-    # bushes with eyes blinking in the dark
-    p.append(f'<path d="M-30 420c-4 -22 18 -30 28 -18c8 -14 30 -8 30 8c10 -2 16 8 12 18zM350 424c-2 -18 14 -24 22 -14c6 -10 24 -6 24 6c8 0 12 6 10 14z" fill="{sil}"/>')
+    # thickets with eyes blinking in the dark
+    p.append(art("bramble", 6, 421, .36, dark) + art("bramble", 380, 425, .3, dark))
     r = random.Random(208)
     eyes = []
     for (x, y, c) in [(-4, 408, "#ffd23a"), (14, 404, "#ff3a1a"), (372, 412, "#c8ff3a"), (390, 410, "#ffd23a")]:
@@ -2221,9 +2163,9 @@ def halloween(dark: bool) -> str:
                     f'<ellipse cx="{x + 3}" cy="{y}" rx="2.4" ry="2.2" fill="{c}" transform="rotate(-12 {x + 3} {y})">{blink}</ellipse>')
     p.append(motion("".join(eyes)))
     # jack-o'-lanterns
-    for (x, y, s) in [(500, 440, 1), (540, 452, .75), (-30, 474, .75), (-250, 450, .8), (606, 350, .55), (650, 352, .5), (700, 348, .6),
-                      (582, 448, .9), (626, 458, .7), (680, 444, 1.05), (220, 470, .7), (20, 466, .8), (-320, 470, .9), (-130, 472, .65)]:
-        p.append(jack(x, y, s, dark, True))
+    for (x, y, s) in [(500, 440, 1), (540, 452, .75), (-30, 474, .75), (-250, 450, .8), (606, 350, .55), (672, 352, .5), (700, 348, .6),
+                      (582, 448, .9), (631, 459, .7), (680, 444, 1.05), (220, 470, .7), (20, 466, .8), (-320, 470, .9), (-130, 472, .65)]:
+        p.append(jack(x, y, s))
     # trick-or-treaters on their way to the house, each with a pumpkin bucket
     def sweets(x: float, y: float, seed: int) -> str:
         """A different heap of sweets in each pail: twist-wrapped candies, a lollipop or two,
@@ -2424,18 +2366,18 @@ def halloween(dark: bool) -> str:
                             f'<animate attributeName="cx" values="{_n(x)};{_n(x + 70)};{_n(x)}" dur="{f(r.uniform(14, 22))}s" repeatCount="indefinite"/></ellipse>'
                             for x, y in [(r.uniform(X0, 600), r.uniform(426, 474)) for _ in range(9)])))
     # wailing ghosts drifting among the graves
-    ghost, hollow = ("#f2eef8", "#1a0e20") if not dark else ("#d8e4ff", "#05030a")
+    hollow = "#05030a" if dark else "#1a0e20"
     for (gx, gy, s, dx, dur) in [(80, 360, 1.2, 70, 11), (-200, 380, .9, 90, 14), (260, 330, .8, -60, 9)]:
         p.append(motion(f'<g transform="translate({gx} {gy})"><animateTransform attributeName="transform" type="translate" '
                         f'values="{gx} {gy};{gx + dx / 2} {gy - 16};{gx + dx} {gy};{gx + dx / 2} {gy + 8};{gx} {gy}" dur="{dur}s" repeatCount="indefinite"/>'
-                        f'<g transform="scale({s})" fill="{ghost}" opacity="0.72"><animate attributeName="opacity" values="0.72;0.35;0.72" dur="{f(dur / 3)}s" repeatCount="indefinite"/>{ghost_shape(hollow)}</g></g>'))
+                        f'<g transform="scale({s})" opacity="0.85"><animate attributeName="opacity" values="0.85;0.45;0.85" dur="{f(dur / 3)}s" repeatCount="indefinite"/>{HT.ghost(hollow)}</g></g>'))
     # a witch crossing the moon, low enough to stay clear of the dashboard header, and bats
     p.append(motion('<g transform="translate(470 160)"><animateTransform attributeName="transform" type="translate" '
                     'values="760 196;470 160;-380 104" dur="36s" begin="-12s" repeatCount="indefinite"/>'
                     f'<g transform="scale(2)">{witch()}</g></g>'))
     r = random.Random(207)
-    p.append("".join(flapping(r.uniform(380, 660), r.uniform(110, 250), r.uniform(.7, 1.3), sil, bat, r.uniform(-280, -120), r.uniform(9, 15), r.uniform(0, 15), .22)
-                     for _ in range(10)))
+    p.append("".join(flapping(x, y, r.uniform(.7, 1.3), sil, HT.bat, r.uniform(-280, -120), r.uniform(9, 15), r.uniform(0, 15), .22)
+                     for x, y in ((318, 148), (352, 200), (388, 112), (556, 78), (612, 126), (658, 92), (696, 150), (540, 236))))
     return svg("".join(p), "".join(defs))
 
 

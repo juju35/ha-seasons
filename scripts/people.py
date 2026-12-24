@@ -7,6 +7,7 @@ import math
 import random
 
 import festivals as FE
+
 import scenery as SC
 
 lin, blend = SC.lin, SC._blend

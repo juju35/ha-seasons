@@ -7,7 +7,6 @@ import math
 from scenery import _blend as mix
 from scenery import f, motion
 
-
 LIFE = {"peony": 2.1, "chrys": 2.6, "palm": 2.9, "willow": 3.8}  # seconds a shell glows after it breaks
 RISE = 1.2  # seconds of climb
 

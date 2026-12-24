@@ -3,6 +3,7 @@ the decorated tree with twinkling lights, falling snow and snowy hills.
 
 Copied from juju35/ha-christmas (scripts/build_themes.py) on purpose: ha-* repositories stay
 independent, with no code shared between them. Keep it in step by hand when ha-christmas changes.
+Drawn finer here than there: the moon (`lunar()` of props.py) and the snow on the firs.
 """
 
 from __future__ import annotations
@@ -11,10 +12,12 @@ import math
 import random
 from itertools import pairwise
 
+from props import lunar
+
 # Christmas Starry Night, as in ha-christmas.
 STARRY_NIGHT = {
     "light": {
-        "sky": {"stars": False, "moon": "#ffffff", "moon_opacity": 0.6, "snow": "#ffffff",
+        "sky": {"stars": False, "moon": "#ffffff", "seas": "#aebfde", "moon_opacity": 0.75, "snow": "#ffffff",
                 "snow_opacity": 0.9},
         "tree": {"trunk": "#6b3f1f",
                  "garland": "#e9b949", "lights": ["#ffc61a", "#e8344a", "#2b8ae6"],
@@ -23,7 +26,7 @@ STARRY_NIGHT = {
                    "hollow": "#9fb5dc", "wood": "#93abc9", "fir": "#2f5d4c"},
     },
     "dark": {
-        "sky": {"stars": True, "moon": "#fdf3c6", "moon_opacity": 1, "snow": "#ffffff",
+        "sky": {"stars": True, "moon": "#fdf3c6", "seas": "#a89c86", "moon_opacity": 1, "snow": "#ffffff",
                 "snow_opacity": 0.6},
         "tree": {"trunk": "#6b3f1f",
                  "garland": "#f6d36b", "lights": ["#ffd34d", "#ff5a5a", "#7dd3fc"],
@@ -327,11 +330,9 @@ def sky_svg(s: dict, animated: bool = True) -> str:
             )
             parts.append(f'<g fill="#ffffff" opacity="0.8">{dots}{twinkle(k * 0.9, 2.8, animated)}</g>')
     if s.get("moon"):
-        parts.append(f'<circle cx="1280" cy="170" r="64" fill="{s["moon"]}" opacity="{s["moon_opacity"]}"/>')
         # a soft halo fading out (ha-seasons: a gradient instead of ha-christmas's flat disc)
-        parts.append(f'<radialGradient id="moonhalo"><stop offset="0.5" stop-color="{s["moon"]}" stop-opacity="{s["moon_opacity"] * 0.3:.2f}"/>'
-                     f'<stop offset="1" stop-color="{s["moon"]}" stop-opacity="0"/></radialGradient>'
-                     f'<circle cx="1280" cy="170" r="150" fill="url(#moonhalo)"/>')
+        halo = "".join(f'<stop offset="{at}" stop-color="{s["moon"]}" stop-opacity="{s["moon_opacity"] * o:.3f}"/>' for at, o in ((.2, .3), (.34, .17), (.52, .08), (.74, .025), (1, 0)))
+        parts.append(f'<radialGradient id="moonhalo">{halo}</radialGradient><circle cx="1280" cy="170" r="280" fill="url(#moonhalo)"/>' + lunar(1280, 170, 64, s["moon"], s["seas"], s["moon_opacity"]))
     # Falling snow: the same field drawn twice, 900 units apart, slid down in a loop.
     field = "".join(
         f'<circle cx="{rnd.randint(0, 1600)}" cy="{y}" r="{rnd.choice((1.5, 2, 2.5, 3))}"/>'
@@ -666,9 +667,10 @@ def _far_wood(rnd: random.Random) -> str:
     return d
 
 
-def _snowy_firs(rnd: random.Random) -> tuple[str, str, str]:
-    """Firs loaded with snow on the middle hill: (boughs, snow lying on them, shadows on the slope)."""
-    boughs, snow, shadows = "", "", ""
+def _snowy_firs(rnd: random.Random) -> tuple[str, str, str, str, str]:
+    """Firs loaded with snow on the middle hill: (boughs, snow lying on them, shadows on the slope,
+    shaded side of the snow, needles showing through)."""
+    boughs, snow, shadows, shaded, needles = "", "", "", "", ""
     for x, h in ((62, 78), (104, 56), (142, 88), (196, 50), (402, 46), (436, 66), (478, 42), (742, 60), (784, 84),
                  (822, 52), (1010, 44), (1046, 62), (1236, 54), (1530, 70), (1572, 92)):
         y = _crest("mid", x) + 7
@@ -685,7 +687,13 @@ def _snowy_firs(rnd: random.Random) -> tuple[str, str, str]:
             # the snow lies on the upper side, hanging in lobes over the edge
             snow += (f"M{x} {top:.1f}L{x - w * .92:.1f} {low - 2.6:.1f}q{w * .22:.1f} 2 {w * .42:.1f} {-h * .035:.1f}q{w * .2:.1f} {h * .05:.1f} {w * .5:.1f} {-h * .03:.1f}"
                      f"q{w * .2:.1f} {h * .03:.1f} {w * .5:.1f} {-h * .01:.1f}z")
-    return boughs, snow, shadows
+            # the side away from the moon is blue; sprigs poke through the load
+            shaded += f"M{x + w * .1:.1f} {top + h * .05:.1f}L{x + w * .92:.1f} {low - h * .035:.1f}q{-w * .24:.1f} {h * .03:.1f} {-w * .5:.1f} {h * .01:.1f}q{-w * .1:.1f} {h * .03:.1f} {-w * .26:.1f} {h * .035:.1f}z"
+            for _ in range(2 + k):
+                u = rnd.uniform(-.72, .72)
+                a, b = x + w * u, top + (low - top) * rnd.uniform(max(.35, abs(u) + .14), .94)
+                needles += f"M{a:.1f} {b:.1f}l{2.2 * u - 1.6:.1f} {h * .022:.1f}M{a:.1f} {b:.1f}l{2.2 * u + 1.6:.1f} {h * .022:.1f}"
+    return boughs, snow, shadows, shaded, needles
 
 
 # Wind-blown drifts of the near field: (x, y, width, height).
@@ -709,7 +717,7 @@ def ground_svg(g: dict) -> str:
     """Snowy country, 1600 x 280 units: a misty fir wood on the far ridge, a hill with firs loaded with
     snow, and a near field of wind-blown drifts, blue in their hollows, crossed by boot prints."""
     rnd = random.Random(4)
-    boughs, snow, shadows = _snowy_firs(rnd)
+    boughs, snow, shadows, shaded, needles = _snowy_firs(rnd)
 
     def fade(name: str, top: str, bottom: str) -> str:
         return (f'<linearGradient id="{name}" x2="0" y2="1"><stop stop-color="{top}"/>'
@@ -721,7 +729,8 @@ def ground_svg(g: dict) -> str:
            for name, c, o in (("lit", g["front"], 1), ("lee", g["shade"], 0.9))),
          f'<path d="{_far_wood(rnd)}" fill="{g["wood"]}"/><path d="{_slope("far")}" fill="url(#far)"/>',
          f'<path d="{_slope("mid")}" fill="url(#mid)"/><path d="{_slope("mid", False)}" stroke="{g["front"]}" stroke-width="2" fill="none" opacity="0.5"/>',
-         f'<path d="{shadows}" fill="{g["hollow"]}" opacity="0.5"/><path d="{boughs}" fill="{g["fir"]}"/><path d="{snow}" fill="{g["front"]}"/>',
+         f'<path d="{shadows}" fill="{g["hollow"]}" opacity="0.5"/><path d="{boughs}" fill="{g["fir"]}"/><path d="{snow}" fill="{g["front"]}"/>'
+         f'<path d="{shaded}" fill="{g["shade"]}"/><path d="{needles}" stroke="{g["fir"]}" stroke-width="1" stroke-linecap="round" fill="none"/>',
          f'<path d="{_slope("near")}" fill="url(#near)"/>']
     for x, y, w, h in DRIFTS:  # a soft hollow in the lee of each drift, then its rounded, lit back
         p.append(f'<ellipse cx="{x + w * .62:.0f}" cy="{y + h * .7:.0f}" rx="{w * .6:.0f}" ry="{h * 1.1:.0f}" fill="url(#lee)"/>'
