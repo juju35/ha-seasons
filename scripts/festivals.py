@@ -1509,7 +1509,7 @@ def wedding(dark):
     o += couple(560, 340, dark)
     o += guests(dark)
     # flower urns by day, lanterns with candles at night along the aisle
-    for k, (x, y) in enumerate([(498, 362), (622, 362), (474, 430), (646, 430)]):
+    for k, (x, y) in enumerate([(498, 362), (622, 362)]):
         if dark:
             o += (f'<path d="M{x - 7} {y}h14v-18l-3-4h-8l-3 4z" fill="#1a1a1a" opacity=".85"/><rect x="{x - 5}" y="{y - 17}" width="10" height="15" fill="#ffe8b0" opacity=".25"/>'
                   f'<rect x="{x - 2}" y="{y - 10}" width="4" height="8" fill="#fffaf0"/><path d="M{x - 7} {y - 22}l7-5 7 5" fill="#1a1a1a"/>')
@@ -1518,14 +1518,8 @@ def wedding(dark):
             o += f'<path d="M{x - 7} {y}h14l-2-12h-10z" fill="#efe8dc"/><path d="M{x - 9} {y - 12}h18" stroke="#d8d0c0" stroke-width="2"/>'
             o += rose(x - 4, y - 16, 1.1, "#fff", "#d9a0aa") + rose(x + 4, y - 17, 1.1, "#f6c8d0", "#d9a0aa") + rose(x, y - 21, 1, "#f2e2c8", "#d8c0a0")
             o += f'<ellipse cx="{x - 8}" cy="{y - 14}" rx="4" ry="2" fill="#5a8a4a" transform="rotate(-30 {x - 8} {y - 14})"/><ellipse cx="{x + 8}" cy="{y - 14}" rx="4" ry="2" fill="#5a8a4a" transform="rotate(30 {x + 8} {y - 14})"/>'
-    # a small table with the cake and champagne at the side
-    tx = 466
-    cloth = "#fbf8f2" if not dark else "#d8d0c4"
-    o += f'<path d="M{tx - 26} 348h52l4 20h-60z" fill="{cloth}"/><path d="M{tx - 26} 348h52" stroke="#e8dccc" stroke-width="1"/>'
-    o += f'<rect x="{tx - 12}" y="336" width="24" height="12" fill="#fbf6ee"/><rect x="{tx - 9}" y="326" width="18" height="10" fill="#fbf6ee"/><rect x="{tx - 6}" y="318" width="12" height="8" fill="#fbf6ee"/>'
-    o += f'<path d="M{tx - 12} 336h24M{tx - 9} 326h18M{tx - 6} 318h12" stroke="#e8d8c0" stroke-width="1.2"/>' + rose(tx, 316, .8, "#f2b8c6", "#c88a98") + rose(tx + 7, 334, .6, "#f2b8c6", "#c88a98")
-    for gx in (tx + 16, tx + 21, tx - 18):
-        o += f'<path d="M{gx} 348v-5l-2-7h4l-2 7" stroke="#e8e4dc" stroke-width=".8" fill="#f6d88a" opacity=".9"/>'
+    # the cake and the champagne on their table at the side
+    o += art("wedding-table", 450, 372, .3, dark)
     if not dark:
         for x, y in ((430, 130), (470, 150)):  # doves crossing the whole sky
             o += motion(f'<g transform="translate({x + 130} {y - 30})"><animateTransform attributeName="transform" type="translate" values="-400 {y + 40};760 {y - 50}" dur="40s" begin="-{F((x + 530) / 29)}s" repeatCount="indefinite"/>'

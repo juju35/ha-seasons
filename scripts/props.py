@@ -509,20 +509,320 @@ def country_church(on: bool) -> str:
 
 def copper_pans(_on: bool) -> str:
     """Three copper pans hanging from an iron rail. 250 wide; the rail is at y = 0."""
-    o = p("M-118 0H118M-104 0v-14M104 0v-14", stroke="#3a3c44", w=6)
+    o = p("M-118 0H118M-104 0v-14M104 0v-14", stroke="#6a6e7a", w=6)
     for x, w in ((-76, 38), (4, 32), (76, 26)):
         y = 62 + w
-        o += (p(f"M{x} 0q8 2 6 10t-7 6", stroke="#3a3c44", w=3) + p(f"M{x - 4} 16h8L{x + 6} {y - w + 4}h-12Z", "#8a4a22") + p(f"M{x} 24v26", stroke="#d89a68", w=2)
+        o += (p(f"M{x} 0q8 2 6 10t-7 6", stroke="#6a6e7a", w=3) + p(f"M{x - 4} 16h8L{x + 6} {y - w + 4}h-12Z", "#8a4a22") + p(f"M{x} 24v26", stroke="#d89a68", w=2)
                 + f'<circle cx="{x}" cy="{y}" r="{w}" fill="#a8562a"/><circle cx="{x}" cy="{y}" r="{w - 4}" fill="#d07c42"/><circle cx="{x}" cy="{y}" r="{w - 9}" fill="#bd6834"/>'
               + p(f"M{x - w * .55:.0f} {y + w * .2:.0f}A{w * .62:.0f} {w * .62:.0f} 0 0 1 {x + w * .1:.0f} {y - w * .58:.0f}", stroke="#f8d0a4", w=5)
               + p(f"M{x - w * .2:.0f} {y + w * .6:.0f}A{w * .62:.0f} {w * .62:.0f} 0 0 0 {x + w * .58:.0f} {y + w * .16:.0f}", stroke="#8a4420", w=3) + p(f"M{x - 3} {y - w + 2}h.1M{x + 3} {y - w + 2}h.1", stroke="#f0c090", w=3))
     return o
 
 
+# ----------------------------------------------------------------------------- carnival, the altar, the wedding
+def ruffle(x: float, y: float, r: float, k: int = 9, turn: float = 0) -> str:
+    """The frilled outline of a flower head: k small lobes around a circle."""
+    pts = [(x + r * math.cos(turn + a * math.tau / k), y + r * math.sin(turn + a * math.tau / k)) for a in range(k)]
+    c = n(r * .42)
+    return f"M{n(pts[-1][0])} {n(pts[-1][1])}" + "".join(f"A{c} {c} 0 0 1 {n(a)} {n(b)}" for a, b in pts) + "Z"
+
+
+def marigolds(spots) -> str:
+    """Marigolds at (x, y, radius): three rows of frilled petals, lit from above."""
+    spots = list(spots)
+    return (p("".join(ruffle(x, y, r, 10) for x, y, r in spots), "#d8640c") + p("".join(ruffle(x - r * .06, y - r * .12, r * .74, 8, .3) for x, y, r in spots), "#f08c14")
+            + p("".join(ruffle(x - r * .1, y - r * .22, r * .44, 6, .1) for x, y, r in spots), "#fbb62e") + p("".join(ruffle(x - r * .1, y - r * .2, r * .16, 5) for x, y, r in spots), "#c8640c"))
+
+
+def carnival_king() -> str:
+    """The papier-mâché king, from the chest up: his chest at y = 0, his crown 330 above."""
+    r = Rng(5)
+    gold, ink = "#d8a02c", "#6a3a20"
+    curls = "".join(oval(sx * (92 - k * 3), -196 + k * 21, 17, 15) for sx in (-1, 1) for k in range(7))
+    curl_lines = "".join(f"M{sx * (84 - k * 3)} {-198 + k * 21}q{sx * 10} -8 {sx * 16} 2q0 9 {-sx * 9} 8" for sx in (-1, 1) for k in range(7))
+    ermine = "".join(f"M{x} {n(-34 + abs(x) * .12 + r() * 10)}l3 11l-3 3l-3 -3Z" for x in range(-90, 91, 18))
+    ruff = "".join(f"M{x} {n(-56 + abs(x) * .1)}q-10 16 -2 34h14q9 -18 -2 -34Z" for x in range(-88, 78, 14))
+    return (f'<defs>{grad("kgf", [(0, "#8a3a1a", .5), (.2, "#c86a3a", .1), (.42, "#fff2dc", .4), (.75, "#c86a3a", .12), (1, "#7a2e14", .55)], True)}'
+            f'{grad("kgg", [(0, "#8a5a10", .7), (.35, "#fff2b0", .7), (.6, "#fff2b0", 0), (1, "#7a4a08", .7)], True)}'
+            f'{grad("kgm", [(0, "#ffffff", .16), (1, "#2a0410", .5)])}</defs>'
+            # the mantle, its ermine collar, the pleated ruff
+            + p("M-170 0Q-164 -54 -104 -64H104Q164 -54 170 0Z", "#a81e34") + p("M-170 0Q-164 -54 -104 -64H104Q164 -54 170 0Z", "url(#kgm)")
+            + p("M-140 -4q4 -30 20 -44M140 -4q-4 -30 -20 -44M-156 -2q0 -20 10 -34M156 -2q0 -20 -10 -34", stroke="#6e0e20", w=3)
+            + p("M-128 0Q-120 -52 -80 -60H80Q120 -52 128 0Z", "#f6f1e6") + p(ermine, "#2a2228") + p(ruff, "#ffffff", "#c9c6d2", 2) + p("M-88 -50Q0 -30 88 -50", stroke="#e2c060", w=3)
+            # the head: hair, ears, face built of pasted paper
+            + p(curls, "#7a3e1c") + p(curl_lines, stroke="#b06a34", w=3.4) + p("M-88 -150C-92 -236 -54 -262 0 -262S92 -236 88 -150C86 -92 56 -46 0 -46S-86 -92 -88 -150Z", "#f0b48a")
+            + p("M-88 -150C-92 -236 -54 -262 0 -262S92 -236 88 -150C86 -92 56 -46 0 -46S-86 -92 -88 -150Z", "url(#kgf)")
+            + p("M-70 -206l34 -10M-26 -222l44 4M34 -216l32 12M-78 -176l16 6M60 -170l18 -6M-50 -78l22 10M28 -66l24 -14", stroke="#a85a34", w=1.4, extra='opacity=".45"')
+            + p(oval(-54, -122, 22, 17) + oval(54, -122, 22, 17), "#e04a48", extra='opacity=".42"') + p(oval(-60, -128, 7, 4) + oval(48, -128, 7, 4), "#ffffff", extra='opacity=".45"')
+            # eyes under heavy lids, brows
+            + p("M-56 -168Q-36 -192 -14 -166Q-34 -150 -56 -168ZM56 -168Q36 -192 14 -166Q34 -150 56 -168Z", "#ffffff", ink, 3)
+            + '<circle cx="-32" cy="-168" r="10" fill="#2f6fa8"/><circle cx="36" cy="-168" r="10" fill="#2f6fa8"/><circle cx="-32" cy="-168" r="5" fill="#101820"/><circle cx="36" cy="-168" r="5" fill="#101820"/>'
+            + p("M-37 -172h.1M31 -172h.1", stroke="#ffffff", w=6) + p("M-58 -168Q-36 -198 -12 -166Q-34 -182 -58 -168ZM58 -168Q36 -198 12 -166Q34 -182 58 -168Z", "#d88a62")
+            + p("M-64 -190Q-44 -216 -12 -196Q-40 -204 -64 -190ZM64 -194Q44 -222 12 -200Q40 -208 64 -194Z", "#6a3214", "#6a3214", 5)
+            # nose, moustache with curled ends, laughing mouth, pointed beard
+            + p("M-12 -170Q-10 -146 -24 -132Q-26 -112 -8 -114Q0 -106 10 -114Q26 -112 24 -132Q10 -146 12 -170Z", "#e89a72") + p("M-20 -128q-2 10 8 10M20 -128q2 10 -8 10", stroke="#a8502c", w=3)
+            + p(oval(-4, -134, 7, 9), "#ffe2c4", extra='opacity=".7"')
+            + p("M-42 -94Q0 -78 42 -94Q34 -56 0 -56T-42 -94Z", "#6a1418") + p("M-37 -92Q0 -78 37 -92L32 -80Q0 -70 -32 -80Z", "#fffaf0") + p("M-18 -89v14M0 -87v14M18 -89v14", stroke="#cfc6b8", w=1.6)
+            + p("M-20 -62Q0 -74 20 -62Q0 -54 -20 -62Z", "#d8545a")
+            + p("M0 -106Q-26 -118 -48 -98Q-66 -86 -78 -102Q-82 -114 -70 -116Q-92 -122 -92 -102Q-84 -76 -46 -84Q-16 -88 0 -98Q16 -88 46 -84Q84 -76 92 -102Q92 -122 70 -116Q82 -114 78 -102Q66 -86 48 -98Q26 -118 0 -106Z", "#7a3e1c")
+            + p("M-8 -102Q-32 -108 -50 -92Q-68 -82 -82 -94M8 -102Q32 -108 50 -92Q68 -82 82 -94", stroke="#b8743c", w=3) + p("M-20 -50Q0 -44 20 -50Q16 -20 0 -8Q-16 -20 -20 -50Z", "#7a3e1c")
+            + p("M-9 -44q0 18 8 28M8 -44q0 14 -4 24", stroke="#b8743c", w=2.6)
+            # the crown: velvet cap, band of jewels, five fleurons
+            + p("M-78 -240Q-70 -300 0 -306T78 -240Z", "#8e1a3a") + p("M-40 -250q4 -34 24 -48M40 -250q-4 -34 -24 -48", stroke="#5e0c24", w=4)
+            + p("M-84 -232L-92 -300L-62 -268L-46 -318L-22 -272L0 -334L22 -272L46 -318L62 -268L92 -300L84 -232Q0 -254 -84 -232Z", gold)
+            + p("M-84 -232L-92 -300L-62 -268L-46 -318L-22 -272L0 -334L22 -272L46 -318L62 -268L92 -300L84 -232Q0 -254 -84 -232Z", "url(#kgg)")
+            + p("M-86 -230Q0 -254 86 -230L87 -248Q0 -272 -87 -248Z", "#f2cc5a", "#8a5a10", 2) + p(oval(-92, -304, 7, 7) + oval(-46, -322, 7, 7) + oval(0, -338, 8, 8) + oval(46, -322, 7, 7) + oval(92, -304, 7, 7), "#fff2c0", "#8a5a10", 2)
+            + p(oval(-56, -247, 8, 6) + oval(56, -247, 8, 6), "#1f8a4c", "#8a5a10", 2) + p("M-10 -252L0 -262L10 -252L0 -242Z", "#c81e34", "#8a5a10", 2) + p(oval(-29, -252, 5, 4) + oval(29, -252, 5, 4), "#2a6ac8", "#8a5a10", 2)
+            + p("M-58 -249h.1M54 -249h.1M-3 -255h.1", stroke="#ffffff", w=3))
+
+
+def carnival_float(_on: bool) -> str:
+    """The king's float: a gilded platform draped with swags, on wheels. 600 wide, its wheels on y = 0."""
+    gold, cols = "#d8a02c", ("#d83a72", "#f2b12a", "#2f86d8", "#3da858", "#8450c8")
+    swags = folds = tassels = ""
+    for k in range(8):
+        x = -300 + k * 75
+        d = f"M{x} -116H{x + 75}Q{x + 68} -62 {x + 37.5} -58T{x} -116Z"
+        swags += p(d, cols[k % 5])
+        folds += f"M{x + 8} -112Q{x + 16} -74 {x + 38} -68M{x + 20} -114Q{x + 26} -88 {x + 40} -82M{x + 67} -112Q{x + 60} -78 {x + 42} -70M{x + 55} -114Q{x + 52} -92 {x + 43} -86"
+        tassels += f"M{x - 4} -110h8l3 40l-3 -4l-4 6l-4 -6l-3 4Z"
+    wheels = ""
+    for x in (-206, 206):
+        spokes = "".join(f"M{x} -36l{n(24 * math.cos(a * math.pi / 5))} {n(24 * math.sin(a * math.pi / 5))}" for a in range(10))
+        wheels += (f'<circle cx="{x}" cy="-36" r="35" fill="#2a2326"/><circle cx="{x}" cy="-36" r="28" fill="#8e1a2e"/><circle cx="{x}" cy="-36" r="22" fill="#3a1016"/>' + p(spokes, stroke=gold, w=5)
+                   + f'<circle cx="{x}" cy="-36" r="9" fill="{gold}"/><circle cx="{x - 2}" cy="-39" r="4" fill="#fff2b8"/>')
+    r = Rng(12)
+    flowers = [(x + r() * 6, -146 - r() * 9, 9 + r() * 4, r.pick(("#f04a7a", "#ffffff", "#f8c23a", "#e8602a", "#a86ae0"))) for x in range(-292, 296, 17) if abs(x) > 150]
+    leaves = "".join(f"M{n(x)} {n(y + 6)}q-16 -4 -18 -16q14 2 18 16q4 -14 17 -17q-2 13 -17 17Z" for x, y, _r, _c in flowers)
+    columns = ""
+    for x in (-226, 226):
+        stripe = "".join(f"M{x - 9} {y}L{x + 9} {y - 16}V{y - 4}L{x - 9} {y + 12}Z" for y in range(-160, -330, -26))
+        columns += (p(rect(x - 9, -344, 18, 200), "#fbf4e4") + p(stripe, "#d83a72") + p(rect(x - 9, -344, 5, 200), "#ffffff", extra='opacity=".4"') + p(rect(x + 4, -344, 5, 200), "#3a1020", extra='opacity=".25"')
+                    + p(f"M{x - 16} -344h32l-5 -10h-22ZM{x - 15} -144h30v-12h-30Z", gold) + p(oval(x, -370, 17, 17), gold) + p(oval(x - 5, -376, 6, 5), "#fff2b8")
+                    + p(f"M{x} -386q-26 -34 -4 -66q8 34 4 66M{x} -386q26 -30 34 -50q-26 6 -34 50M{x} -386q-30 -24 -40 -38q30 -2 40 38", "#8450c8")
+                    + p(f"M{x} -388q-10 -30 -3 -54M{x} -388q12 -24 26 -38M{x} -388q-14 -20 -30 -30", stroke="#d8baf4", w=2))
+    def mask(x, tone, sad):
+        mouth = f"M{x - 15} -66q15 -15 30 0q-15 -6 -30 0Z" if sad else f"M{x - 17} -76q17 22 34 0q-17 8 -34 0Z"
+        return (p(f"M{x - 29} -112Q{x} -100 {x + 29} -112Q{x + 34} -60 {x} -42Q{x - 34} -60 {x - 29} -112Z", tone, "#8a5a10", 2.4)
+            + p(f"M{x + 4} -103Q{x + 20} -104 {x + 29} -112Q{x + 34} -60 {x} -42Q{x + 22} -66 {x + 4} -103Z", "#5a3408", extra='opacity=".22"')
+                + p(f"M{x - 20} -90q8 -9 15 0q-8 6 -15 0ZM{x + 5} -90q8 -9 15 0q-8 6 -15 0Z" + mouth, "#2a1410")
+                + p(f"M{x - 21} {-98 if sad else -101}q8 -6 16 {-3 if sad else 2}M{x + 21} {-98 if sad else -101}q-8 -6 -16 {-3 if sad else 2}", stroke="#8a5a10", w=2.4))
+    return (f'<defs>{grad("cfl", [(0, "#ffffff", .22), (.4, "#ffffff", 0), (1, "#0a0420", .42)])}</defs>' + p("M-300 -4H300Q240 8 0 8T-300 -4Z", "#120c18", extra='opacity=".28"') + p("M-290 -60H290V-22H-290Z", "#241830") + wheels
+            + p("M-300 -116H300V-52H-300Z", "#2c3f94") + p("M-300 -116H300V-52H-300Z", "url(#cfl)") + swags + p(folds, stroke="#1c0a2c", w=2.4, extra='opacity=".26"')
+            + p("".join(f"M{-300 + k * 75} -116Q{-293 + k * 75} -62 {-262.5 + k * 75} -58T{-225 + k * 75} -116" for k in range(8)), stroke="#f2cc5a", w=4) + p(tassels, "#f2cc5a", "#a87414", 1.4)
+            + p("M-304 -56H304V-44H-304Z", gold) + p("M-304 -54H304", stroke="#fff0b0", w=2.4) + p("".join(f"M{x} -50h.1" for x in range(-294, 300, 14)), stroke="#fff6c8", w=6)
+            + p("M-306 -136H306V-114H-306Z", gold) + p("M-306 -134H306", stroke="#fff0b0", w=3) + p("".join(f"M{x} -118q7 -14 14 0" for x in range(-304, 296, 15)), stroke="#8a5a10", w=2.4) + p("M-306 -114H306", stroke="#8a5a10", w=2)
+            + mask(-52, "#f6e2a8", False) + mask(52, "#d8dcea", True) + columns
+            # the garland between the columns, then the king behind a bank of flowers
+            + p("M-226 -330Q0 -262 226 -330", stroke="#2f7a3c", w=9) + f'<g transform="translate(0 -134) scale(.98)">{carnival_king()}</g>'
+            + p("M-196 -134Q-190 -164 -150 -160Q-100 -146 0 -148T150 -160Q190 -164 196 -134Z", "#2f7a3c") + p(leaves, "#2f7a3c") + "".join(p(ruffle(x, y, q, 8), c) for x, y, q, c in flowers)
+            + "".join(p(ruffle(x, -148 - (k % 3) * 5, 12, 9), ("#ffffff", "#f04a7a", "#f8c23a")[k % 3]) for k, x in enumerate(range(-180, 184, 20)))
+            + p("".join(f"M{n(x)} {n(y)}h.1" for x, y, _q, _c in flowers) + "".join(f"M{x} {-148 - (k % 3) * 5}h.1" for k, x in enumerate(range(-180, 184, 20))), stroke="#f2b12a", w=7))
+
+
+def sugar_skull(x: float, y: float, s: float, a: str, b: str) -> str:
+    """A calavera of sugar decorated with icing, its jaw on y; 40 high at scale 1."""
+    petals = "".join(ruffle(ex, -21, 7.2, 8) for ex in (-8, 8))
+    return (f'<g transform="translate({x} {y}) scale({s})">' + p("M-18 -24C-19 -42 -9 -48 0 -48S19 -42 18 -24Q18 -14 11 -12V-2Q0 2 -11 -2V-12Q-18 -14 -18 -24Z", "#fdfaf2", "#cfc6b4", 1)
+            + p("M8 -46Q19 -40 18 -24Q18 -14 11 -12V-2Q5 0 3 0Q10 -14 11 -26T8 -46Z", "#8a7a9a", extra='opacity=".22"') + p(petals, a) + '<circle cx="-8" cy="-21" r="4.4" fill="#1c1420"/><circle cx="8" cy="-21" r="4.4" fill="#1c1420"/>'
+            + p("M0 -15l-3 6q3 1 3 -1q0 2 3 1Z", "#1c1420") + p("M-8 -5H8M-5 -8v6M-1.7 -8v6M1.7 -8v6M5 -8v6", stroke="#4a3a4a", w=1.1) + p(ruffle(0, -37, 4.4, 6), b) + p("M0 -37h.1", stroke="#fff2a0", w=3)
+            + p("M-6 -39q-5 0 -7 5M6 -39q5 0 7 5M-14 -14q2 3 5 2M14 -14q-2 3 -5 2", stroke=a, w=1.6) + p("M-12 -36h.1M12 -36h.1M-15 -30h.1M15 -30h.1M0 -29h.1", stroke=b, w=2.4) + "</g>")
+
+
+def ofrenda(_on: bool) -> str:
+    """The altar of the Day of the Dead: three tiers of embroidered cloth under an arch of marigolds, with
+    portraits, sugar skulls, bread, fruit and a jug of water. 520 wide; the foot of the cloth is on y = 0."""
+    r = Rng(21)
+
+    def tier(x, y, w, h, tone, deep, lace, i):
+        k = round(w / 26)
+        st = w / k
+        folds = "".join(f"M{n(x + (j + .3) * st)} {y + 4}q{n(-3 + r() * 6)} {n(h * .5)} {n(-5 + r() * 4)} {h - 8}h{n(6 + r() * 5)}q{n(-2 + r() * 5)} {n(-h * .5)} 1 {8 - h}Z" for j in range(k))
+        hem = f"M{x} {y + h - 20}H{x + w}V{y + h - 6}" + f"q{n(-st / 4)} 12 {n(-st / 2)} 0" * (2 * k) + "Z"
+        cut = "".join(f"M{n(x + (j + .5) * st / 2)} {y + h - 13}l4 5l-4 5l-4 -5Z" for j in range(2 * k))
+        stitch = "".join(ruffle(x + (j + .5) * st * 2, y + h - 34, 8, 6) for j in range(k // 2))
+        vine = "".join(f"M{n(x + (j + .5) * st * 2 + 11)} {y + h - 34}q{n(st - 11)} -12 {n(2 * st - 22)} 0" for j in range(k // 2 - 1))
+        return (f'<defs>{grad(f"oft{i}", [(0, "#ffffff", .14), (.3, "#ffffff", 0), (1, "#14041c", .3)])}</defs>' + p(rect(x, y, w, h - 6), tone) + p(folds, deep, extra='opacity=".45"') + p(rect(x, y, w, h - 6), f"url(#oft{i})")
+            + p(vine, stroke="#4a9a4a", w=2.6)
+                + p(stitch, lace[1]) + p("".join(f"M{n(x + (j + .5) * st * 2)} {y + h - 34}h.1" for j in range(k // 2)), stroke="#f8d24a", w=5) + p(hem, lace[0]) + p(cut, tone)
+                + p(f"M{x - 5} {y + 6}L{x + 6} {y - 13}H{x + w - 6}L{x + w + 5} {y + 6}Z", tone) + p(f"M{x - 5} {y + 6}L{x + 6} {y - 13}H{x + w - 6}L{x + w + 5} {y + 6}Z", "#ffffff", extra='opacity=".2"')
+                + p(f"M{x - 5} {y + 6}H{x + w + 5}", stroke=deep, w=2))
+
+    def portrait(x, y, frame, hair, cloth, hat):
+        return (p(rect(x - 25, y - 70, 50, 70), frame) + p(f"M{x - 25} {y}V{y - 70}H{x + 25}", stroke="#f6dca0", w=3) + p(rect(x - 18, y - 63, 36, 56), "#5a3a1c") + p(rect(x - 16, y - 61, 32, 52), "#e6d8bc")
+                + p(f"M{x - 16} {y - 9}q1 -17 16 -18t16 18Z", cloth) + p(f"M{x - 4} {y - 34}h8v10l-4 4l-4 -4Z", "#b8906c") + p(oval(x, y - 41, 9, 11), "#cda684")
+                + p(f"M{x - 10} {y - 40}Q{x - 12} {y - 55} {x} {y - 54}T{x + 10} {y - 40}Q{x + 6} {y - 49} {x} {y - 48}T{x - 10} {y - 40}Z", hair)
+                + (p(f"M{x - 16} {y - 49}Q{x} {y - 55} {x + 16} {y - 49}Q{x} {y - 44} {x - 16} {y - 49}ZM{x - 8} {y - 51}q0 -9 8 -9t8 9Z", "#d8b878") if hat else p(oval(x, y - 57, 5, 4), hair))
+                + p(f"M{x - 4} {y - 42}h.1M{x + 4} {y - 42}h.1", stroke="#2a1a14", w=2) + p(f"M{x - 3} {y - 35}q3 2 6 0", stroke="#8a4a3a", w=1.4)
+                + p(f"M{x - 16} {y - 40}L{x + 2} {y - 61}H{x + 9}L{x - 16} {y - 31}Z", "#ffffff", extra='opacity=".22"'))
+
+    def bread(x, y, s):
+        return (f'<g transform="translate({x} {y}) scale({s})">' + p("M-36 0Q-38 -32 0 -34T36 0Q0 5 -36 0Z", "#c4762a") + p("M-32 -8Q-26 -30 2 -32Q22 -30 30 -14Q8 -26 -32 -8Z", "#e8a850")
+                + p("M-26 -8Q-8 -20 0 -29Q10 -18 27 -7M-6 -28Q-20 -18 -34 -12M8 -28Q20 -20 34 -12", stroke="#a85c1c", w=7) + p("M-26 -10Q-8 -22 0 -31Q10 -20 27 -9", stroke="#eab464", w=4) + p(oval(0, -34, 8, 7), "#d88c3a")
+                + p(oval(-2, -36, 4, 3), "#f6cc84")
+                + p("".join(f"M{n(-28 + r() * 56)} {n(-6 - r() * 20)}h.1" for _ in range(26)), stroke="#fff6e0", w=1.8) + "</g>")
+
+    arch = [(240 * math.cos(math.pi * k / 34) + (r() - .5) * 5, -176 - 306 * math.sin(math.pi * k / 34) + (r() - .5) * 5, 14 + r() * 4) for k in range(35)]
+    arch += [(sx * 240 + (r() - .5) * 6, y, 14 + r() * 3) for sx in (-1, 1) for y in range(-150, -10, 24)]
+    green = "".join(f"M{n(x)} {n(y)}q{n(-24 + r() * 10)} {n(-10 + r() * 6)} {n(-26 + r() * 6)} {n(8 + r() * 10)}q18 2 26 -10q8 -18 {n(24 - r() * 6)} {n(-12 + r() * 14)}q-8 14 -24 12Z" for x, y, _q in arch)
+    fruit = (p("M-34 -20H34Q30 0 12 2H-12Q-30 0 -34 -20Z", "#2a6aa8") + p("M-34 -20H34V-14H-33ZM-20 -8q4 6 9 0t9 0t9 0t9 0", stroke="#f6f1e2", w=2) + p(oval(-18, -28, 12, 12) + oval(4, -30, 12, 12) + oval(-6, -44, 11, 11), "#f08a1c")
+             + p(oval(-22, -32, 4, 3) + oval(0, -34, 4, 3) + oval(-10, -48, 4, 3), "#ffd08a") + p("M10 -22Q34 -24 36 -50Q42 -24 20 -16ZM8 -24Q26 -32 26 -54Q34 -30 16 -18Z", "#f4cc3a", "#a8801c", 1.6))
+    jug = (p("M-16 0Q-26 -22 -10 -38V-54H12V-38Q28 -22 18 0Z", "#b8562c") + p("M12 -50q22 0 16 22q-3 9 -9 11", stroke="#b8562c", w=5) + p("M-19 -20H20M-14 -8H18", stroke="#f6e2b8", w=2.4)
+        + p("M-18 -14l4 -4l4 4l4 -4l4 4l4 -4l4 4l4 -4l4 4l4 -4", stroke="#2a8a8a", w=2) + p("M-11 -30q-6 10 -3 22", stroke="#f0a47c", w=3))
+    return (p("M-256 -2H256Q200 12 0 12T-256 -2Z", "#1a0a10", extra='opacity=".28"') + p("M-240 -2V-176A240 306 0 0 1 240 -176V-2", stroke="#6a4a26", w=9) + tier(-150, -356, 300, 84, "#e0286a", "#8e0c3c", ("#fff4e4", "#f8c23a"), 0)
+            + portrait(-94, -366, "#b8863a", "#3a2a24", "#5a4a6a", True) + portrait(0, -368, "#8a4a24", "#e4e0da", "#7a3a4a", False) + portrait(94, -366, "#b8863a", "#2a1c18", "#3a5a5a", False)
+            + tier(-190, -276, 380, 104, "#7a30b8", "#40107a", ("#fff4e4", "#f07a3a"), 1) + sugar_skull(-132, -278, 1.15, "#1f9a8c", "#f04a7a") + sugar_skull(132, -278, 1.15, "#2f62d8", "#f2a01a")
+            + f'<g transform="translate(-52 -280) scale(.92)">{fruit}</g><g transform="translate(56 -280) scale(.9)">{jug}</g>'
+            + tier(-230, -176, 460, 176, "#f3eddf", "#b9ac98", ("#ffffff", "#e0286a"), 2) + bread(-66, -178, 1) + bread(72, -178, .88) + sugar_skull(4, -176, 1.4, "#e0286a", "#f2a01a")
+            + sugar_skull(-150, -178, 1.1, "#8a3ac8", "#2fa85a") + sugar_skull(152, -178, 1.1, "#e8801a", "#2f62d8")
+            + p(green, "#3f7a34") + marigolds(arch) + marigolds((x, -4 - (k % 2) * 7, 11) for k, x in enumerate(range(-214, 220, 18))))
+
+
+def marigold_pot(_on: bool) -> str:
+    """A painted terracotta pot full of marigolds, 130 high."""
+    r = Rng(8)
+    spots = [(-34, -84, 15), (32, -86, 15), (-12, -78, 14), (14, -76, 14), (-22, -106, 16), (22, -108, 16), (0, -98, 17), (-2, -124, 15), (-44, -102, 12), (43, -104, 12)]
+    leaves = "".join(f"M0 -58Q{n(x * .7)} {n(y + 18)} {n(x * 1.25)} {n(y + 6 + r() * 14)}Q{n(x * .9)} {n(y + 34)} 0 -52Z" for x, y, _q in spots) + "M-20 -60q-34 -2 -44 -22q34 -4 44 22M20 -60q34 -2 44 -22q-34 -4 -44 22"
+    return (f'<defs>{grad("mpt", ROUND, True)}</defs>' + p(oval(4, 0, 46, 6), "#1a0a10", extra='opacity=".3"') + p(leaves, "#3f7a34")
+        + p("M-20 -62q-22 -6 -32 -18M20 -62q22 -6 32 -18M-6 -60q-6 -20 -12 -30M6 -60q6 -20 12 -30", stroke="#7ab04e", w=2)
+            + p("M-32 -50H32L23 0H-23Z", "#bd5e30") + p("M-28 -28H28L26.500 -16H-26.500Z", "#f2e2bc") + p("M-26 -22l6 -5l6 5l-6 5ZM-10 -22l6 -5l6 5l-6 5ZM6 -22l6 -5l6 5l-6 5Z", "#2a6aa8") + p("M-36 -62H36V-48H-36Z", "#cf6e3c")
+            + p("M-36 -48H36V-44H-35Z", "#7a3214", extra='opacity=".5"')
+            + p("M-36 -62H36V-48L32 -48L23 0H-23L-32 -48H-36Z", "url(#mpt)") + p("M-32 -61H32", stroke="#f4b48c", w=2) + marigolds(spots))
+
+
+def wedding_table(_on: bool) -> str:
+    """The wedding cake on its table, champagne on ice, flutes. 240 wide, the table 112 high, the cake 170 more."""
+    r = Rng(3)
+    white, shade = "#fffdf8", "#c9bfb8"
+    folds = "".join(f"M{x} -104q{n(-3 + r() * 6)} 50 {n((x) * .1 - 5)} 100h{n(7 + r() * 6)}q{n(-4 + r() * 5)} -50 {n(-x * .06)} -100Z" for x in range(-96, 100, 21))
+    tiers = pearls = lace = ""
+    for k, (w, y, h) in enumerate(((58, -134, 46), (42, -180, 42), (27, -222, 36))):
+        tiers += p(f"M{-w} {y}V{y - h}Q0 {y - h - 8} {w} {y - h}V{y}Q0 {y + 8} {-w} {y}Z", white) + p(f"M{-w} {y}V{y - h}Q0 {y - h - 8} {w} {y - h}V{y}Q0 {y + 8} {-w} {y}Z", "url(#wdr)") + p(oval(0, y - h, w, 5), "#ffffff")
+        pearls += "".join(f"M{n(-w + j * 2 * w / (9 - k * 2))} {n(y + 3.6 * (1 - (2 * j / (9 - k * 2) - 1) ** 2))}h.1" for j in range(10 - k * 2))
+        lace += "".join(f"M{n(-w + j * w / 3)} {y - h + 5}q{n(w / 6)} 17 {n(w / 3)} 0" for j in range(6))
+    roses = [(-30, -268, 9, 0), (-14, -272, 10, 1), (4, -270, 9, 2), (-22, -258, 8, 2), (24, -232, 10, 0), (36, -224, 9, 1), (30, -216, 8, 2),
+             (-40, -190, 9, 1), (-30, -182, 10, 0), (-46, -180, 8, 2), (38, -142, 11, 1), (52, -138, 9, 0), (26, -136, 9, 2), (48, -150, 8, 2)]
+    bloom = "".join(p(ruffle(x, y, q, 7), ("#f0a8ba", "#fff2ee", "#f6cdbe")[c]) + p(ruffle(x - 1, y - 1, q * .56, 5, .4), ("#dc7c96", "#f4d6d4", "#e8a894")[c]) for x, y, q, c in roses)
+    leaf = "".join(f"M{x} {y}q-12 0 -17 9q13 3 17 -9q12 2 16 11q-13 1 -16 -11Z" for x, y, _q, _c in roses)
+
+    def flute(x):
+        return (p(f"M{x - 6} -152h12q0 22 -5 26h-2q-5 -4 -5 -26Z", "#eef4f6", extra='opacity=".75"') + p(f"M{x - 5.4} -146h10.8q-.6 16 -4.400 20h-2q-3.800 -4 -4.400 -20Z", "#eec25c")
+            + p(f"M{x} -126v14M{x - 6} -111h12", stroke="#c8d4da", w=2) + p(f"M{x - 1} -140h.1M{x + 2} -135h.1M{x} -131h.1", stroke="#fffbe0", w=1.6))
+    return (f'<defs>{grad("wdr", [(0, "#8a7488", .34), (.28, "#ffffff", 0), (.6, "#8a7488", .06), (1, "#6a5670", .42)], True)}{grad("wdc", [(0, "#ffffff", .3), (.4, "#ffffff", 0), (1, "#5a4a64", .3)])}</defs>'
+        + p(oval(4, 0, 130, 10), "#14201a", extra='opacity=".26"')
+            + p("M-112 -108H112L122 -4Q104 4 90 -3T58 -3T24 -2T-10 -3T-44 -2T-78 -3T-122 -4Z", "#fbf7f0") + p(folds, shade, extra='opacity=".6"')
+            + p("M-112 -108H112L122 -4Q104 4 90 -3T58 -3T24 -2T-10 -3T-44 -2T-78 -3T-122 -4Z", "url(#wdc)")
+            + p("".join(f"M{-112 + k * 56} -106q28 44 56 0q-28 22 -56 0Z" for k in range(4)), "#f2dfe0", "#d8b8bc", 1.4) + p("".join(ruffle(-112 + k * 56, -103, 8, 7) for k in range(5)), "#f0a8ba")
+            + p("".join(ruffle(-112 + k * 56, -103, 4, 5) for k in range(5)), "#dc7c96")
+            + p(oval(0, -109, 112, 7), "#ffffff", "#ddd2ca", 1.4)
+            # champagne on ice on the right, flutes on the left, a small knife and plates
+            + p("M76 -160l8 -4l5 9l9 30l-13 5l-11 -29Z", "#1f4a34") + p("M75 -161l9 -5l5 11l-10 4Z", "#e2bc54") + p("M66 -140H104L99 -108H71Z", "#c3ccd4") + p("M66 -140H104L99 -108H71Z", "url(#wdr)")
+            + p("M66 -140H104M69 -124H101", stroke="#ffffff", w=2) + p("M70 -141l6 -7l7 6l6 -6l8 7Z", "#e6f4fa", "#b8d0dc", 1)
+            + flute(-96) + flute(-80) + p(oval(-86, -106, 20, 3), "#e8e2da")
+            # the cake on its silver stand
+            + p("M-20 -112H20L12 -120H-12Z", "#aab4be") + p("M-70 -130Q0 -118 70 -130V-134Q0 -124 -70 -134Z", "#d2dae0", "#8e98a4", 1.4) + tiers + p(lace, stroke="#e6cdbf", w=2.2) + p(lace, stroke="#ffffff", w=1)
+            + p(pearls, stroke="#fff8ee", w=6.6) + p(pearls, stroke="#dcc8b8", w=2)
+            + p(leaf, "#6f9a5a") + bloom + p("".join(f"M{x} {y}h.1" for x, y in ((-60, -108), (44, -108), (-46, -106), (58, -106), (-20, -105))), stroke="#f0a8ba", w=5))
+
+
+# ----------------------------------------------------------------------------- the kitchen
+def kitchen(on: bool) -> str:
+    """The fitted kitchen of Candlemas: painted cupboards under an oak worktop, a stoneware sink, a range cooker,
+    and everything for the crêpes. 1130 long from x = 0; the floor is at y = 0, the worktop at -184."""
+    r = Rng(17)
+    paint, deep, brass = "#5a7f8c", "#34515c", "#d2a24a"
+    o = p("M-6 -12H1130V4H-6Z", "#1a1410", extra='opacity=".35"') + p("M8 -14H1130V0H8Z", "#22333a") + p("M0 -166H1130V-14H0Z", paint)
+    fronts = lines = shine = knobs = cups = ""
+    for x, w, kind in ((8, 118, 1), (130, 118, 1), (252, 154, 2), (410, 118, 3), (532, 108, 1), (644, 104, 1), (1046, 90, 1)):
+        parts = [(-160, 34), (-120, 100)] if kind == 1 else [(-112, 92)] if kind == 2 else [(-160, 40), (-114, 44), (-64, 44)]
+        for y, h in parts:
+            halves = [(x, w / 2 - 1), (x + w / 2 + 1, w / 2 - 1)] if kind == 2 else [(x, w)]
+            for a, b in halves:
+                fronts += rect(a, y, b, h)
+                lines += f"M{n(a)} {y + h}H{n(a + b)}V{y}" + (f"M{n(a + 12)} {y + h - 12}V{y + 12}H{n(a + b - 12)}" if h > 50 else "")
+                shine += f"M{n(a)} {y + h}V{y}H{n(a + b)}" + (f"M{n(a + 12)} {y + h - 12}H{n(a + b - 12)}V{y + 12}" if h > 50 else "")
+            if h > 50:
+                knobs += oval(x + (w - 8 if kind == 1 else w / 2 - 8), y + 22, 4, 4) + (oval(x + w / 2 + 8, y + 22, 4, 4) if kind == 2 else "")
+            else:
+                cups += f"M{n(x + w / 2 - 13)} {y + 22}q0 -11 13 -11t13 11Z"
+    o += p(fronts, "#6a929e") + p(lines, stroke=deep, w=2.4) + p(shine, stroke="#9dbfc8", w=1.6) + p(knobs, brass, "#7a5418", 1.2) + p(cups, brass, "#7a5418", 1.2)
+    # the worktop: glued oak staves, a rounded edge and its shadow
+    staves = "".join(p(rect(x, -184, w, 10), r.pick(("#c89458", "#b98448", "#d4a469", "#c08c50"))) for x, w in ((-8 + k * 58, 58) for k in range(20)))
+    o += (p("M0 -166H1130V-156H0Z", "#0e1a20", extra='opacity=".35"') + p("M-8 -184H1138V-166H-8Z", "#a8753e") + staves + p("M-8 -183H1138", stroke="#f2d2a0", w=2.4)
+        + p("".join(f"M{x} {-181 + k % 3 * 3}h{30 + k % 4 * 9}" for k, x in enumerate(range(0, 1100, 47))), stroke="#8e5c2c", w=1, extra='opacity=".6"'))
+    # the stoneware sink and its brass tap, a linen towel on its edge
+    o += (p("M254 -186H404V-122Q404 -114 396 -114H262Q254 -114 254 -122Z", "#f6f3ec") + p("M254 -130V-122Q254 -114 262 -114H396Q404 -114 404 -122V-130Q400 -124 390 -124H268Q258 -124 254 -130Z", "#b9b8bc")
+        + p("M260 -183H398V-179H260Z", "#c6c8ce") + p("M262 -170V-134", stroke="#ffffff", w=4)
+          + p("M329 -186V-236Q329 -262 350 -262T371 -236V-226", stroke="#8a5e1c", w=9) + p("M329 -186V-236Q329 -262 350 -262T371 -236V-226", stroke=brass, w=6) + p("M327 -190V-236Q328 -258 344 -261", stroke="#fbe6a8", w=2)
+          + p("M316 -186h26v-8h-26ZM300 -186h10v-14h-10ZM348 -186h10v-14h-10Z", brass, "#7a5418", 1.2) + p("M296 -203h18M344 -203h18", stroke=brass, w=5)
+          + p("M352 -186H388V-128Q382 -124 376 -128T364 -127T352 -128Z", "#fbf8f0") + p("M352 -144H388M352 -138H388", stroke="#c8443c", w=3) + p("M362 -184V-130M377 -184V-130", stroke="#cfc8ba", w=2))
+    # the range cooker: cream enamel, brass rail and taps, a glazed oven, cast-iron grids
+    fire = "#ffb44a" if on else "#2a2024"
+    o += (p("M756 -190H1042V-12H756Z", "#efe6d2", "#8e8470", 2) + p("M756 -156H1042V-150H756Z", "#b7ac94") + p("M1022 -190H1042V-12H1022Z", "#6a5f4a", extra='opacity=".22"')
+        + p("".join(oval(782 + k * 34, -172, 9, 9) for k in range(8)), "#2e2c30", brass, 3) + p("".join(f"M{782 + k * 34} -172v-7" for k in range(8)), stroke="#fff4d8", w=2.4)
+          + p("M770 -142H930V-26H770ZM942 -142H1030V-26H942Z", "#f8f1e2", "#a89c84", 2) + p("M786 -112H914V-46H786Z", "#1c181c", "#8e8470", 3) + p("M790 -108H910V-50H790Z", fire) + p("M790 -86H910M790 -68H910", stroke="#8e8a8c", w=2)
+          + p("M800 -50L846 -108H862L816 -50Z", "#ffffff", extra='opacity=".16"')
+          + p("M782 -127H918M954 -127H1018", stroke="#8a5e1c", w=7) + p("M782 -128H918M954 -128H1018", stroke=brass, w=4.4) + p("M770 -12v10h12v-10ZM1016 -12v10h12v-10Z", "#2e2c30")
+          + p("M752 -198H1046V-188H752Z", "#2e2c30") + p("M752 -197H1046", stroke="#6e6c74", w=2) + p("M776 -198v-8h84v8M888 -198v-8h84v8M797 -206v8M839 -206v8M909 -206v8M951 -206v8", stroke="#17161a", w=5))
+    # for the crêpes: the batter and its whisk, the stack, jam, sugar, eggs, milk, cider, flour and rolling pin
+    y = -184
+    o += (p(oval(86, y, 62, 4) + oval(200, y, 58, 4) + oval(480, y, 70, 4) + oval(620, y, 90, 4), "#3a2010", extra='opacity=".28"')
+          + p(f"M62 {y - 44}L112 {y - 104}", stroke="#8e96a0", w=5) + p(f"M112 {y - 104}q26 -34 36 -24t-26 32ZM112 {y - 104}q18 -30 28 -20", stroke="#aab2bc", w=2.4)
+          + p(f"M28 {y - 48}Q34 {y} 66 {y}H106Q138 {y} 144 {y - 48}Z", "#f4efe4") + p(f"M112 {y}Q138 {y - 6} 144 {y - 48}H128Q124 {y - 12} 96 {y}Z", "#9a8e80", extra='opacity=".3"')
+          + p(f"M30 {y - 34}Q86 {y - 28} 142 {y - 34}M31 {y - 28}Q86 {y - 22} 141 {y - 28}", stroke="#4a7ab0", w=3)
+          + p(oval(86, y - 48, 59, 9), "#ffffff", "#c9c0b0", 1.6) + p(oval(86, y - 47, 52, 6.500), "#f4dc9a") + p(f"M60 {y - 46}q14 -4 26 0t22 -1", stroke="#fff2c8", w=2.4) + p(f"M62 {y - 44}L78 {y - 63}", stroke="#8e96a0", w=5)
+          + p(f"M44 {y - 36}q2 20 14 30", stroke="#ffffff", w=4))
+    stack = "".join(p(f"M{n(156 + r() * 5)} {y - 12 - k * 5}Q200 {y - 4 - k * 5} {n(240 + r() * 5)} {y - 12 - k * 5}"
+                      f"Q{n(244 + r() * 3)} {y - 17 - k * 5} 200 {y - 19 - k * 5}T{n(156 + r() * 5)} {y - 12 - k * 5}Z", ("#e6a84c", "#f2c472", "#d99438")[k % 3]) for k in range(10))
+    top = y - 64
+    o += (p(f"M142 {y - 8}H258Q246 {y} 222 {y}H178Q154 {y} 142 {y - 8}Z", "#fdfbf6", "#c4bcb0", 1.4) + stack + p(oval(200, top, 43, 7), "#f6cf80")
+        + p("".join(oval(200 + dx, top + dy, 4, 1.4) for dx, dy in ((-26, 1), (-12, -3), (20, 3), (28, -2), (6, 4), (-18, 4))), "#c07c2a")
+          + p(f"M176 {top - 2}Q200 {top - 9} 222 {top - 1}Q228 {top + 10} 220 {top + 20}Q214 {top + 24} 213 {top + 9}Q204 {top + 4} 194 {top + 8}Q190 {top + 16} 186 {top + 7}Q174 {top + 4} 176 {top - 2}Z", "#8e1830")
+          + p(f"M184 {top - 2}Q200 {top - 6} 212 {top - 2}", stroke="#e0607a", w=2.4))
+    o += (p(f"M424 {y}V{y - 38}Q424 {y - 44} 430 {y - 45}H454Q460 {y - 44} 460 {y - 38}V{y}Z", "#9a1c36") + p(f"M429 {y - 4}V{y - 38}", stroke="#ea8a9c", w=3.4) + p(f"M428 {y - 57}H456V{y - 45}H428Z", "#e8dcc4")
+        + p(f"M422 {y - 47}Q424 {y - 60} 442 {y - 60}T462 {y - 47}Q452 {y - 51} 442 {y - 48}T422 {y - 47}Z", "#c83a40") + p(f"M428 {y - 53}h28M434 {y - 58}v9M442 {y - 59}v10M450 {y - 58}v9", stroke="#fbe8e0", w=1.4)
+        + p(f"M430 {y - 32}H454V{y - 12}H430Z", "#fbf4e2") + p(f"M437 {y - 21}h10M439 {y - 17}h6", stroke="#7a5a4a", w=1.6) + p(oval(442, y - 26, 3, 3), "#c83a40")
+          # the milk jug, sugar bowl and egg box
+          + p(f"M476 {y}Q466 {y - 26} 480 {y - 46}L476 {y - 60}H508L504 {y - 46}Q518 {y - 26} 508 {y}Z", "#f8f5ee") + p(f"M506 {y - 52}q22 0 14 24q-3 8 -10 10", stroke="#a8a4ae", w=7.4)
+          + p(f"M506 {y - 52}q22 0 14 24q-3 8 -10 10", stroke="#f8f5ee", w=5) + p(f"M496 {y}Q508 {y - 26} 496 {y - 58}H508L504 {y - 46}Q518 {y - 26} 508 {y}Z", "#8a8694", extra='opacity=".25"')
+          + p(f"M473 {y - 22}Q492 {y - 17} 511 {y - 22}M475 {y - 34}Q492 {y - 29} 508 {y - 34}", stroke="#4a7ab0", w=2.4)
+          + "".join(p(oval(552 + k * 19, y - 17, 8.500, 11), ("#e8c4a0", "#f4e4cf", "#dcb088")[k % 3]) + p(oval(549 + k * 19, y - 21, 2.6, 4), "#ffffff", extra='opacity=".6"') for k in range(3))
+          + p(f"M538 {y - 14}q14 5 19 -3q5 8 14 0q5 8 14 0q5 8 21 3L602 {y}H542Z", "#a3a59a") + p(f"M540 {y - 7}H604", stroke="#7e8076", w=1.6)
+          # flour in its paper sack, the rolling pin, a bottle of cider
+          + p(f"M626 {y}Q622 {y - 40} 628 {y - 62}L634 {y - 70}L642 {y - 64}L652 {y - 71}L662 {y - 64}L672 {y - 70}L678 {y - 60}Q684 {y - 34} 680 {y}Z", "#e6d3ae")
+          + p(f"M664 {y}Q672 {y - 34} 666 {y - 66}L672 {y - 70}L678 {y - 60}Q684 {y - 34} 680 {y}Z", "#8a6a3a", extra='opacity=".3"') + p(oval(652, y - 30, 17, 17), "#fbf6e8")
+          + p(f"M652 {y - 18}v-24M652 {y - 24}l-7 -6M652 {y - 24}l7 -6M652 {y - 32}l-7 -6M652 {y - 32}l7 -6M652 {y - 39}l-5 -5M652 {y - 39}l5 -5", stroke="#b8862c", w=2.4)
+          + p(f"M633 {y - 62}q8 6 18 0t22 2", stroke="#ffffff", w=4) + p(f"M702 {y}V{y - 52}Q702 {y - 66} 711 {y - 74}V{y - 98}H725V{y - 74}Q734 {y - 66} 734 {y - 52}V{y}Z", "#3a5a2c")
+          + p(f"M711 {y - 98}H725V{y - 80}H711ZM713 {y - 104}h10v6h-10Z", "#e0b84e") + p(f"M702 {y - 44}H734V{y - 14}H702Z", "#f6ecd2") + p(oval(718, y - 30, 8, 8), "#c83a34") + p(f"M718 {y - 38}q2 -5 6 -5", stroke="#4a7a34", w=2.4)
+          + p(f"M707 {y - 4}V{y - 54}Q708 {y - 62} 714 {y - 68}", stroke="#a8cc8a", w=3))
+    # the utensils on their rail
+    o += "<g transform=\"translate(0 -26)\">" + (p("M398 -346H566M410 -346v-12M554 -346v-12", stroke="#8a5e1c", w=6) + p("M398 -347H566", stroke=brass, w=3.6)
+        + p("M424 -340V-290M456 -340V-296M494 -340V-300M534 -340V-292", stroke="#8a6238", w=6) + p("M422 -338V-292M454 -338V-298M492 -338V-302M532 -338V-294", stroke="#d8ac74", w=1.6)
+          + p("M424 -290Q438 -286 436 -264Q424 -252 412 -264Q410 -286 424 -290Z", "#b4bcc6", "#737c88", 1.6) + p("M417 -278v14M424 -280v18M431 -278v14", stroke="#5a626e", w=2.4) + p("M446 -296H466L470 -256H442Z", "#3a3c44")
+          + p("M450 -288l-2 26M456 -288v26M462 -288l2 26", stroke="#8a8e98", w=2)
+          + p("M494 -300Q476 -274 484 -250Q494 -242 504 -250Q512 -274 494 -300ZM494 -300Q487 -272 494 -246Q501 -272 494 -300Z", stroke="#9aa2ae", w=2.4) + p("M534 -292q12 6 12 20t-12 16t-12 -16t12 -20Z", "#b98448", "#7a4e22", 1.6)
+          + p("M528 -278q0 10 6 14", stroke="#e8c08a", w=2.4)) + "</g>"
+    return o
+
+
+def jar_shelf(_on: bool) -> str:
+    """Preserving jars on an oak shelf with wrought brackets. 310 wide, the shelf at y = 0."""
+    o = p("M-126 14v24q0 10 10 10q8 0 8 -7M126 14v24q0 10 -10 10q-8 0 -8 -7M-126 40Q-124 20 -96 14M126 40Q124 20 96 14", stroke="#6a6068", w=5)
+    r = Rng(4)
+    for x, h, fill, bits in ((-126, 52, "#ead6a6", "#c8a868"), (-78, 66, "#b8602e", "#7a3414"), (-28, 48, "#f6f1e6", "#d6cdbc"), (18, 62, "#7e2a22", "#4a120e"), (66, 54, "#dcb84e", "#a8801e"), (112, 42, "#7f9a4a", "#4e6a26")):
+        jar = f"M{x - 19} -3V{-h + 8}Q{x - 19} {-h} {x - 12} {-h}H{x + 12}Q{x + 19} {-h} {x + 19} {-h + 8}V-3Q{x + 19} 0 {x + 15} 0H{x - 15}Q{x - 19} 0 {x - 19} -3Z"
+        o += (p(jar, "#dbe7ea", extra='opacity=".7"') + p(f"M{x - 16} -3V{n(-h * .76)}Q{x} {n(-h * .76 - 4)} {x + 16} {n(-h * .76)}V-3Z", fill)
+            + p("".join(f"M{n(x - 13 + r() * 26)} {n(-5 - r() * h * .66)}h.1" for _ in range(20)), stroke=bits, w=3.4)
+              + p(jar, stroke="#9fb4bb", w=1.6) + p(f"M{x - 15} {-h}h30v-10h-30Z", "#b98448", "#7a4e22", 1.4) + p(f"M{x - 14} {-h - 7}h28", stroke="#e4bc84", w=2)
+              + p(f"M{x - 13} -8V{-h + 10}", stroke="#ffffff", w=3.4, extra='opacity=".75"') + p(rect(x - 8, -24, 18, 13), "#fbf6e8") + p(f"M{x - 4} -19h10M{x - 4} -15h7", stroke="#6a5a4a", w=1.4))
+    return o + p("M-152 0H152V13H-152Z", "#9a6a38") + p("M-152 1H152", stroke="#e0b47c", w=2.4) + p("M-140 7h60M-50 9h80M50 6h70", stroke="#6e4620", w=1.2) + p("M-150 13H150V17H-146Z", "#000000", extra='opacity=".2"')
+
+
 DRAWINGS.update({
     "rowboat": rowboat, "guitar": guitar, "drums": drums, "accordion": accordion, "tea-table": tea_table, "painting": painting, "painting-autumn": lambda on: painting(on, True),
     "pendant": pendant, "pendant-copper": lambda on: pendant(on, "#8a4a2a"),
     "sheep": sheep, "fountain": fountain, "tulip-tub": tulip_tub, "flower-stall": flower_stall, "yule-goat": yule_goat, "country-church": country_church, "copper-pans": copper_pans,
+    "carnival-float": carnival_float, "ofrenda": ofrenda, "marigold-pot": marigold_pot, "wedding-table": wedding_table, "kitchen": kitchen, "jar-shelf": jar_shelf,
     "city-lamp": city_lamp, "pub": pub, "stall": stall, "tent-red": lambda on: small_tent(on, "#c23330"), "tent-blue": lambda on: small_tent(on, "#2a62b8"),
     "party-boat": party_boat, "iftar": iftar, "parade-truck": parade_truck,
     **{f"town-{k}": partial(town_house, k=k) for k in range(5)}, "town-menorah": partial(town_house, k=1, menorah=True),

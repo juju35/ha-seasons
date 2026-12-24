@@ -17,7 +17,8 @@ from functools import cache
 LIT = {"#ffe39a", "#ffe08a", "#ffe9a6", "#ffe680", "#fff0a0", "#ffd94a", "#ffcf70", "#ffb44a"}
 # snow keeps its glow under the moon
 SNOW = {"#fff": "#c6d2e3", "#ffffff": "#c6d2e3", "#e4edf6": "#a9b8cf", "#dbe8f4": "#b3c1d6", "#b9cfe6": "#7f93b3", "#dcedfa": "#a9bdd8"}
-LAMPLIT = {"tulip-tub", "yule-goat", "guitar", "drums", "accordion", "painting", "painting-autumn", "pendant", "pendant-copper", "copper-pans", "iftar", "stall", "party-boat", "parade-truck", "blanket-0", "blanket-1", "blanket-2", "blanket-3"}
+LAMPLIT = {"tulip-tub", "yule-goat", "guitar", "drums", "accordion", "painting", "painting-autumn", "pendant", "pendant-copper", "copper-pans", "carnival-float", "ofrenda", "marigold-pot",
+           "wedding-table", "kitchen", "jar-shelf", "iftar", "stall", "party-boat", "parade-truck", "blanket-0", "blanket-1", "blanket-2", "blanket-3"}
 GRANITE = ["#a9a39a", "#bcb5aa", "#968f86", "#c6bfb3", "#b0a08e", "#d0c8ba"]
 
 

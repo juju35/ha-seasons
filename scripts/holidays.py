@@ -520,43 +520,18 @@ def candlemas(dark):
     wall, floor = ("#eae6dc", "#a8845e") if not dark else ("#2a3040", "#3e3024")
     defs = IN.defs(dark, "#c8d8ea" if not dark else "#0a1030", "#eef2f8" if not dark else "#1e2a52") + common_defs(dark, "#5a5a6a")
     o = IN.room(dark, wall, wall, floor, -50, 104, 144, 166, IN.snowy(dark), panels=False, sprigs=False)
-    # white metro tiles behind the worktop, copper pans, a shelf with jars
-    tile = "#d8dde2" if not dark else "#3a4050"
-    o += f'<path d="{"".join(f"M180 {y}H720" for y in range(190, 300, 12))}" stroke="{tile}" stroke-width="1"/>'
-    o += f'<path d="{"".join(f"M{x + (k % 2) * 12} {190 + k * 12}v12" for k in range(9) for x in range(180, 720, 24))}" stroke="{tile}" stroke-width="1"/>'
+    # white metro tiles behind the worktop, each with its glazed edge
+    glaze, grout, edge = ("#f6f5f0", "#cfcdc6", "#ffffff") if not dark else ("#3c4456", "#262c3a", "#525c70")
+    tiles = [(x + (k % 2) * 12, 190 + k * 12) for k in range(9) for x in range(180, 720, 24)]
+    o += f'<path d="M180 188H720V298H180z" fill="{glaze}"/><path d="{"".join(f"M{x + 1.5} {y + 10}v-8.500h20.500" for x, y in tiles)}" stroke="{edge}" stroke-width="1" fill="none"/>'
+    o += f'<path d="{"".join(f"M180 {y}H720" for y in range(190, 300, 12))}{"".join(f"M{x} {y}v12" for x, y in tiles)}" stroke="{grout}" stroke-width="1"/><path d="M180 187H720" stroke="{nightc("#5a7f8c", dark, .3)}" stroke-width="4"/>'
     o += IN.curtains(-50, 104, 144, 166, "#d8b040", dark) + FLAMES
     o += art("copper-pans", 279, 108, .52, dark)
     # candles of Candlemas on the window sill
     for k in range(4):
         o += candle(-38 + k * 40, 276, 16 + k % 2 * 6, "#f6f0e0", k)
-    # a shelf of jars above the tiles
-    o += f'<rect x="440" y="150" width="150" height="6" fill="{nightc("#8a6238", dark)}"/><path d="M452 156v9q0 4 6 4M578 156v9q0 4-6 4" stroke="{nightc("#5a3a22", dark)}" stroke-width="2.4" fill="none"/>'
-    for jx, jh, c in ((452, 26, "#e8d2a0"), (474, 32, "#b8683a"), (498, 24, "#f2ece0"), (520, 30, "#7a3a28"), (546, 26, "#d8b85a"), (568, 20, "#8a9a5a")):
-        o += (f'<path d="M{jx - 9} 150v{-jh}h18v{jh}z" fill="{nightc("#dfe8ec", dark)}" opacity=".7"/><path d="M{jx - 7.5} 149v{-jh * .7:.0f}h15v{jh * .7:.0f}z" fill="{nightc(c, dark)}"/><path d="M{jx - 10} {150 - jh}h20v-5h-20z" '
-              f'fill="{nightc("#a87840", dark)}"/><path d="M{jx - 6} {148 - jh * .2:.0f}v{-jh * .5:.0f}" stroke="#fff" stroke-width="1.6" opacity=".5"/>')
-    # worktop and stove
-    top = "#d8cdbd" if not dark else "#4a4250"
-    o += f'<rect x="180" y="300" width="560" height="84" fill="{nightc("#5a7a8a", dark)}"/><path d="M180 342H740" stroke="#000" stroke-width="1" opacity=".2"/>'
-    o += "".join(f'<rect x="{196 + k * 72}" y="{312}" width="60" height="62" rx="2" fill="none" stroke="#000" stroke-width="1" opacity=".18"/><path d="M{220 + k * 72} {320}h12" stroke="#c8c8c8" stroke-width="3"/>' for k in range(7))
-    o += f'<rect x="176" y="292" width="568" height="10" fill="{top}"/><path d="M176 292H744" stroke="#fff" stroke-width="1.2" opacity=".5"/>'
-    o += (f'<rect x="562" y="312" width="136" height="64" rx="3" fill="{nightc("#3a3a40", dark)}"/><rect x="574" y="326" width="112" height="40" rx="3" fill="{"#1a1a20" if not dark else "#e8902a"}"/>'
-          '<path d="M580 318h100" stroke="#c8c8cc" stroke-width="3" stroke-linecap="round"/><path d="M578 330l30 30" stroke="#fff" stroke-width="2" opacity=".12"/>')
-    o += "".join(f'<path d="M{x} 212v18" stroke="#8a8a90" stroke-width="1"/>' for x in (390, 410, 430, 450)) + '<path d="M380 210h80" stroke="#8a8a90" stroke-width="2.4"/>'
-    o += ('<path d="M390 230v22q-6 6 0 10q6-4 0-10" stroke="#9a9aa4" stroke-width="1.6" fill="#9a9aa4"/><path d="M410 230v20" stroke="#6a4a2a" stroke-width="2"/><rect x="406" y="248" width="8" height="12" rx="1" fill="#2a2a2a"/>'
-          '<path d="M430 230v14" stroke="#9a9aa4" stroke-width="1.2"/><ellipse cx="430" cy="252" rx="5" ry="9" fill="none" stroke="#9a9aa4" '
-          'stroke-width="1"/><path d="M450 230v26" stroke="#6a4a2a" stroke-width="2.2"/><ellipse cx="450" cy="258" rx="4" ry="3" fill="#6a4a2a"/>')
-    o += (f'<path d="M500 292q-2-20 6-24h18q8 4 6 24z" fill="{nightc("#efe6d4", dark)}"/><path d="M506 268q9-6 18 0" stroke="#c8b898" stroke-width="1" fill="none"/><path d="M500 292h30" stroke="#d8ccb4" stroke-width="2"/>'
-          f'<rect x="536" y="286" width="22" height="5" rx="2.5" fill="{nightc("#d8a868", dark)}"/><path d="M533 288.5h3M558 288.5h3" stroke="#a87840" stroke-width="2.4" stroke-linecap="round"/>')
-    o += '<rect x="560" y="284" width="140" height="8" fill="#2a2a30"/><ellipse cx="600" cy="285" rx="22" ry="3" fill="#1a1a20"/><ellipse cx="660" cy="285" rx="18" ry="3" fill="#1a1a20"/>'
-    # on the worktop: batter bowl with a whisk, a stack of crêpes, jam, sugar, eggs
-    o += (f'<path d="M210 292q2-22 30-22t30 22z" fill="{nightc("#f2f0ec", dark, .15)}"/><ellipse cx="240" cy="272" rx="28" ry="5" fill="#f6e2a8"/>'
-          f'<path d="M226 272l30-30" stroke="#b8bcc4" stroke-width="2"/><path d="M252 246q8-10 12-4q-2 8-12 4z" fill="none" stroke="#b8bcc4" stroke-width="1"/>')
-    o += plate(330, 292, 26)
-    o += "".join(f'<ellipse cx="330" cy="{288 - k * 2.4}" rx="{21 - k * .2}" ry="5" fill="{["#f2c26a", "#e8ae50"][k % 2]}"/>' for k in range(9))
-    o += '<path d="M316 266q14-4 28 0" stroke="#7a1a2a" stroke-width="3" fill="none" stroke-linecap="round"/>'
-    o += ('<path d="M380 292v-20h18v20z" fill="#a8243a" opacity=".85"/><rect x="379" y="266" width="20" height="7" fill="#e8e2d6"/><rect x="383" y="278" width="12" '
-        'height="8" fill="#f6f2e6"/><path d="M412 292q0-16 12-16t12 16z" fill="#f4f4f0"/><path d="M420 278l4-4 4 4" stroke="#8a8a8a" stroke-width="1" fill="none"/>'
-          + "".join(f'<ellipse cx="{462 + k * 11}" cy="{287}" rx="5" ry="6" fill="#efe0c8"/><ellipse cx="{460 + k * 11}" cy="{285}" rx="1.6" ry="2" fill="#fff" opacity=".5"/>' for k in range(3)))
+    # jars on a shelf; cupboards, sink and range cooker, with the batter, the crêpes and what goes with them on the worktop
+    o += art("jar-shelf", 515, 150, .5, dark) + art("kitchen", 180, 384, .5, dark)
     # the cook flips a crêpe, a coin in the other hand for good luck; a child holds out a plate
     coin = lambda hr, hl, u: (crepe_pan(hr[0], hr[1], u * .9, dark)  # noqa: E731
                               + f'<circle cx="{F(hl[0])}" cy="{F(hl[1] - 2.4 * u)}" r="{F(1.8 * u)}" fill="url(#goldh)"/><circle cx="{F(hl[0])}" cy="{F(hl[1] - 2.4 * u)}" r="{F(1.2 * u)}" fill="none" stroke="#a87e22" stroke-width="{F(.3 * u)}"/>')
@@ -942,35 +917,8 @@ def confetti(n, seed, cols, x0=-300, x1=720):
     return out
 
 
-def carnival_king(x, base, s, dark):
-    """The carnival king, a giant papier-mâché head on the float: a jolly face, rosy cheeks, a
-    curled moustache, a gold crown with jewels, a ruff collar."""
-    skin = nightc("#f4c8a0", dark, .2)
-    o = (f'<path d="M{F(x - 40 * s)} {F(base)}q{F(40 * s)} {F(-30 * s)} {F(80 * s)} 0z" fill="{nightc("#f6f2ea", dark)}"/>'
-         + "".join(f'<path d="M{F(x - 40 * s + k * 10 * s)} {F(base - (abs(k - 4) * -1 + 4) * 3 * s)}q{F(5 * s)} {F(-6 * s)} {F(10 * s)} 0" stroke="#c8c0b4" stroke-width="{F(1 * s)}" fill="none"/>' for k in range(8))
-         + f'<ellipse cx="{F(x)}" cy="{F(base - 46 * s)}" rx="{F(34 * s)}" ry="{F(40 * s)}" fill="url(#kingface)"/><ellipse cx="{F(x - 34 * s)}" '
-             f'cy="{F(base - 44 * s)}" rx="{F(6 * s)}" ry="{F(10 * s)}" fill="{skin}"/><ellipse cx="{F(x + 34 * s)}" cy="{F(base - 44 * s)}" rx="{F(6 * s)}" '
-             f'ry="{F(10 * s)}" fill="{blend(skin, "#000000", .1)}"/><ellipse cx="{F(x - 18 * s)}" cy="{F(base - 36 * s)}" rx="{F(8 * s)}" ry="{F(5 * s)}" '
-             f'fill="#e8605a" opacity=".5"/><ellipse cx="{F(x + 18 * s)}" cy="{F(base - 36 * s)}" rx="{F(8 * s)}" ry="{F(5 * s)}" fill="#e8605a" opacity=".5"/>')
-    for ex in (-12, 12):
-        o += (f'<ellipse cx="{F(x + ex * s)}" cy="{F(base - 54 * s)}" rx="{F(6 * s)}" ry="{F(7 * s)}" fill="#fff"/><circle cx="{F(x + ex * s + 1 * s)}" '
-            f'cy="{F(base - 53 * s)}" r="{F(3.4 * s)}" fill="#3a6aa8"/><circle cx="{F(x + ex * s + 1 * s)}" cy="{F(base - 53 * s)}" r="{F(1.6 * s)}" '
-              f'fill="#1a1410"/><circle cx="{F(x + ex * s)}" cy="{F(base - 55 * s)}" r="{F(1 * s)}" fill="#fff"/><path d="M{F(x + ex * s - 7 * s)} '
-              f'{F(base - 63 * s)}q{F(7 * s)} {F(-5 * s)} {F(14 * s)} 0" stroke="#5a3a1a" stroke-width="{F(2.4 * s)}" fill="none" stroke-linecap="round"/>')
-    o += f'<ellipse cx="{F(x)}" cy="{F(base - 42 * s)}" rx="{F(7 * s)}" ry="{F(8 * s)}" fill="{blend(skin, "#e06a5a", .35)}"/><ellipse cx="{F(x - 2 * s)}" cy="{F(base - 45 * s)}" rx="{F(2.4 * s)}" ry="{F(2 * s)}" fill="#fff" opacity=".5"/>'
-    o += (f'<path d="M{F(x - 16 * s)} {F(base - 26 * s)}q{F(16 * s)} {F(16 * s)} {F(32 * s)} 0q{F(-16 * s)} {F(6 * s)} {F(-32 * s)} 0z" fill="#8a2a2a"/>'
-          f'<path d="M{F(x - 10 * s)} {F(base - 22 * s)}q{F(10 * s)} {F(4 * s)} {F(20 * s)} 0" stroke="#fff" stroke-width="{F(2.4 * s)}" fill="none"/>')
-    o += (f'<path d="M{F(x)} {F(base - 32 * s)}q{F(-10 * s)} {F(-6 * s)} {F(-20 * s)} {F(2 * s)}q{F(-4 * s)} {F(-6 * s)} {F(2 * s)} {F(-6 * s)}q{F(10 * s)} {F(-2 * s)} '
-          f'{F(18 * s)} {F(4 * s)}q{F(8 * s)} {F(-6 * s)} {F(18 * s)} {F(-4 * s)}q{F(6 * s)} 0 {F(2 * s)} {F(6 * s)}q{F(-10 * s)} {F(-8 * s)} {F(-20 * s)} {F(-2 * s)}z" fill="#5a3a1a"/>')
-    pts = "".join(f"l{F(7 * s)} {F(-18 * s)}l{F(7 * s)} {F(18 * s)}" for _ in range(4))
-    o += f'<path d="M{F(x - 30 * s)} {F(base - 76 * s)}l{F(2 * s)} {F(-6 * s)}{pts}l{F(2 * s)} {F(6 * s)}z" fill="url(#goldh)"/>'
-    o += "".join(f'<circle cx="{F(x - 20 * s + k * 13 * s)}" cy="{F(base - 80 * s)}" r="{F(3 * s)}" fill="{c}"/>' for k, c in enumerate(("#c8202a", "#2a7ac8", "#2a9a4a", "#c8202a")))
-    return o
-
-
 def carnival(dark):
     defs = day_sky(dark, "#78b8ec", "#bcdcf4", "#f4eee0") + common_defs(dark, "#4a4a5a")
-    defs += SC.rad("kingface", [(0, "#fbd8b4", 1), (.7, "#f0b888", 1), (1, "#d8946a", 1)])
     cols = ["#e8437a", "#f2b12a", "#3d8ee8", "#45b35a", "#8b5fd6", "#f07a3a"]
     o = sky()
     if dark:
@@ -981,18 +929,8 @@ def carnival(dark):
         ((172, "#f4d3a8", "#3a7a6a"), (206, "#f0b8a4", "#4a6a9a"), (184, "#f7e4b0", "#7a8a3a"), (216, "#f6dcc6", "#3a6a7a"), (164, "#dcc9a2", "#8a4a3a")))],
         [0, 1, 2, 3, 4, 1, 0, 3, 2, 4, 1, 3, 0, 2]) + ST.paving(dark, "#bcae9b")
     o += bunting(-360, 140, 720, 150, 24, 40, cols, "#5a5a5a", 12, 5, "tri")
-    # the float: a decorated platform on wheels, flowers along its skirt, the king on top
-    o += f'<path d="M440 400h280v-40h-280z" fill="{nightc("#3a7ac8", dark)}"/><path d="M440 360h280v6h-280z" fill="{nightc("#2a5a9a", dark)}"/>'
-    o += "".join(f'<path d="M{440 + k * 40} 367h40q-3 22-20 23t-20-23z" fill="{nightc(("#f2b12a", "#e8437a")[k % 2], dark)}"/>'
-        f'<path d="M{446 + k * 40} 370q4 13 14 14M{452 + k * 40} 368q3 8 8 9" stroke="#fff" stroke-width="1.2" fill="none" opacity=".45"/>'
-                 f'<path d="M{440 + k * 40} 364l-4 14 4-3 4 3z" fill="{nightc("#f8e08a", dark)}"/>' for k in range(7))
-    r = random.Random(33)
-    o += "".join(f'<circle cx="{F(440 + k * 7)}" cy="{F(400 + r.uniform(-2, 2))}" r="5" fill="{nightc(cols[k % 6], dark, .2)}"/><circle cx="{F(440 + k * 7)}" cy="{F(400)}" r="1.6" fill="#fff6c0"/>' for k in range(41))
-    o += "".join(f'<circle cx="{wx}" cy="414" r="12" fill="#2a2a2a"/><circle cx="{wx}" cy="414" r="5" fill="#8a8a8a"/>' for wx in (480, 680))
-    o += carnival_king(590, 360, 1.5, dark)
-    for k in range(5):
-        x0 = 450 + k * 56
-        o += f'<path d="M{x0} 360q{8} {20} {-4} {40}q{-6} {12} {4} {24}" stroke="{cols[k]}" stroke-width="1.4" fill="none"/>'
+    # the float of the carnival king
+    o += art("carnival-float", 590, 426, .5, dark)
     # costumed children: a harlequin, a child with a butterfly mask, a parent with a horn
     harl = lambda hr, hl, u: f'<path d="M{F(hr[0])} {F(hr[1])}q{F(10 * u)} {F(-14 * u)} {F(22 * u)} {F(-2 * u)}q{F(-8 * u)} {F(14 * u)} {F(-22 * u)} {F(2 * u)}" stroke="#f2b12a" stroke-width="{F(.8 * u)}" fill="none"/>'  # noqa: E731
     o += figure(380, 466, 124, "#d83a5a", "#2a3a7a", SKINS[0], HAIRS[3], kind="child", pose=("up", "down"), hat="party", hair_style="short", dark=dark, hold=harl)
@@ -1002,7 +940,7 @@ def carnival(dark):
     o += figure(330, 460, 196, "#f2b12a", "#3a3a4a", SKINS[4], HAIRS[0], pose=("raise", "down"), hair_style="short", hat="party", dark=dark,
                 hold=lambda hr, hl, u: f'<path d="M{F(hr[0])} {F(hr[1])}l{F(-8 * u)} {F(-2 * u)}l{F(-4 * u)} {F(-3 * u)}v{F(6 * u)}z" fill="#3d8ee8"/>')
     for k in range(5):
-        bx, by = (450, 476, 502, 690, 714)[k], 300 - (k % 2) * 22
+        bx, by = (452, 494, 512, 674, 718)[k], 300 - (k % 2) * 22
         c = nightc(cols[k], dark, .2)
         o += f'<path d="M{bx} 360Q{bx + 6} {by + 40} {bx} {by + 14}" stroke="#8a8a8a" stroke-width=".7" fill="none"/>'
         o += motion(f'<g>{sway(bx, by + 14, 5, 3 + k * .4, k)}<ellipse cx="{bx}" cy="{by}" rx="11" ry="13" fill="{c}"/><ellipse '
@@ -1558,29 +1496,6 @@ def marigold(x, y, r):
             + "".join(f'<path d="M{F(x)} {F(y)}l{F(r * .9 * math.cos(a))} {F(r * .9 * math.sin(a))}" stroke="#c85a0a" stroke-width=".5"/>' for a in [k * math.pi / 4 for k in range(8)]))
 
 
-def calavera(x, y, s, c):
-    """A sugar skull decorated with colored icing: flower eyes, a heart nose, scalloped teeth."""
-    return (f'<path d="M{F(x - 7 * s)} {F(y)}q{F(-1 * s)} {F(-12 * s)} {F(7 * s)} {F(-12 * s)}t{F(7 * s)} {F(12 * s)}q0 {F(4 * s)} '
-        f'{F(-3 * s)} {F(5 * s)}v{F(3 * s)}h{F(-8 * s)}v{F(-3 * s)}q{F(-3 * s)} {F(-1 * s)} {F(-3 * s)} {F(-5 * s)}z" fill="#fbf8f0"/>'
-        f'<circle cx="{F(x - 3 * s)}" cy="{F(y - 4 * s)}" r="{F(2.4 * s)}" fill="{c}"/><circle cx="{F(x + 3 * s)}" cy="{F(y - 4 * s)}" '
-        f'r="{F(2.4 * s)}" fill="{c}"/><circle cx="{F(x - 3 * s)}" cy="{F(y - 4 * s)}" r="{F(1 * s)}" fill="#1a1a1a"/><circle cx="{F(x + 3 * s)}" '
-        f'cy="{F(y - 4 * s)}" r="{F(1 * s)}" fill="#1a1a1a"/><path d="{SC.heart(x, y - .4 * s, 1.2 * s)}" fill="#e8306a"/><path '
-        f'd="M{F(x - 3 * s)} {F(y + 4 * s)}h{F(6 * s)}M{F(x - 1.5 * s)} {F(y + 3 * s)}v{F(2.4 * s)}M{F(x)} {F(y + 3 * s)}v{F(2.4 * s)}M{F(x + 1.5 * s)} '
-        f'{F(y + 3 * s)}v{F(2.4 * s)}" stroke="#3a8ac8" stroke-width="{F(.5 * s)}"/><path d="M{F(x - 5 * s)} {F(y - 9 * s)}q{F(5 * s)} '
-        f'{F(-3 * s)} {F(10 * s)} 0" stroke="#2a9a4a" stroke-width="{F(.9 * s)}" fill="none" stroke-dasharray="{F(1 * s)} {F(.8 * s)}"/>')
-
-
-def drape(x, y, w, h, c, dark):
-    """A tier of the altar: its top seen from slightly above, a cloth in folds, a scalloped lace hem."""
-    c = nightc(c, dark, .3)
-    n = round(w / 16)
-    st = w / n
-    folds = "".join(f"M{F(x + (k + .5) * st)} {y}l{F(-3 + k % 3)} {h}h{5 + k % 3}l{F(-1 - k % 2)} {-h}z" for k in range(n))
-    return (f'<path d="M{x} {y}h{w}v{h}h{-w}z" fill="{c}"/><path d="{folds}" fill="#000" opacity=".1"/><path d="M{x + w} {y}v{h}h-16v{-h}z" fill="#000" opacity=".12"/>'
-            f'<path d="M{x - 3} {y - 6}h{w + 6}l-3 7h{-w}z" fill="{blend(c, "#ffffff", .3)}"/><path d="M{x} {y + h - 6}h{w}v6{"q" + F(-st / 4) + " 5 " + F(-st / 2) + " 0"}{("q" + F(-st / 4) + " 5 " + F(-st / 2) + " 0") * (2 * n - 1)}z" '
-            f'fill="{nightc("#fffaf0", dark, .3)}" opacity=".9"/><path d="{"".join(f"M{F(x + st / 4 + k * st / 2)} {y + h - 1}h0" for k in range(2 * n))}" stroke="{c}" stroke-width="2" stroke-linecap="round"/>')
-
-
 def day_of_the_dead(dark):
     defs = day_sky(dark, "#5aa8e8", "#a8d4f4", "#f8e4c8", "#0a0a2a", "#24184a", "#4a2a4a") + common_defs(dark, "#4a2a3a")
     cols = ["#e8306a", "#f2b11a", "#2a9a8a", "#3a6ae8", "#9a3ac8", "#f06a1a"]
@@ -1594,31 +1509,18 @@ def day_of_the_dead(dark):
         ((186, "#e86a8a", "#a83a5a"), (166, "#3a9ac8", "#f2c24a"), (178, "#f2c24a", "#c8503a"), (160, "#e8885a", "#2f7a7a"), (172, "#6ab88a", "#e86a8a")))],
         [0, 1, 2, 3, 4, 0, 3, 1, 2, 4]) + ST.paving(dark, "#c98058", rows=10)
     o += papel_picado(-360, 102, 720, 112, 20, 44, cols)
-    # the ofrenda: three tiers draped with cloth, an arch of marigolds, candles, sugar skulls,
-    # pan de muerto, framed photographs, a path of marigold petals
-    o += drape(520, 210, 150, 42, "#e8306a", dark) + drape(500, 250, 190, 52, "#9a3ac8", dark) + drape(480, 300, 230, 88, "#f2ece0", dark)
-    arch = "".join(marigold(595 + 120 * math.cos(a), 300 - 150 * math.sin(a), 5) for a in [math.pi * k / 26 for k in range(27)])
-    o += arch
-    for (fx, fc) in ((548, "#c8a068"), (595, "#8a6a4a"), (642, "#c8a068")):
-        o += f'<rect x="{fx - 12}" y="174" width="24" height="34" fill="{fc}"/><rect x="{fx - 9}" y="177" width="18" height="28" fill="{nightc("#d8d0c4", dark)}"/>'
-        o += f'<circle cx="{fx}" cy="186" r="5" fill="{nightc("#8a7a6a", dark)}"/><path d="M{fx - 8} 205q8-14 16 0z" fill="{nightc("#8a7a6a", dark)}"/>'
-    o += calavera(530, 246, 1.3, cols[2]) + calavera(660, 246, 1.3, cols[3]) + calavera(595, 296, 1.5, cols[0]) + calavera(520, 296, 1.2, cols[4]) + calavera(670, 296, 1.2, cols[1])
-    o += ('<path d="M548 296q0-16 18-16t18 16z" fill="#d8903a"/><path d="M556 286l8-6M570 282l6 4M560 290h12" stroke="#a8641a" '
-          'stroke-width="2.4" stroke-linecap="round"/><path d="M616 296q0-14 16-14t16 14z" fill="#d8903a"/><circle cx="632" cy="282" r="3" fill="#b8742a"/>')
-    for k, cx_ in enumerate((492, 510, 690, 704, 546, 650, 614)):
-        base_y = 388 if k < 4 else 299
-        o += candle(cx_, base_y, 16 + k % 3 * 6, "#fbf2e0", k)
-    for k in range(18):
-        o += marigold(430 + k * 3 + (k % 3) * 6 - k * 6, 470 - k * 4, 3)
-    o += "".join(marigold(x, 384, 4) for x in range(486, 706, 14))
+    # the ofrenda and its candles, a path of petals leading the souls to it
+    o += art("ofrenda", 595, 388, .5, dark)
+    for k, (cx_, base_y) in enumerate(((490, 392), (506, 393), (684, 393), (700, 392), (540, 299), (579, 299), (614, 299), (652, 299), (547, 249), (596, 249), (643, 249))):
+        o += candle(cx_, base_y, 14 + k % 3 * 5, "#fbf2e0", k)
+    r = random.Random(41)
+    petals = [(595 + r.choice((-1, 1)) * (y - 340) * (.62 + r.gauss(0, .09)) if k % 3 else 595 + r.uniform(-.6, .6) * (y - 340), y) for k, y in enumerate(r.uniform(396, 480) for _ in range(230))]
+    for c, part in (("#d8640c", petals[::3]), ("#f08c14", petals[1::3]), ("#fbb62e", petals[2::3])):
+        o += f'<path d="{"".join(f"M{x:.0f} {y:.0f}l{2 + k % 2} {k % 3 - 1}" for k, (x, y) in enumerate(part))}" stroke="{nightc(c, dark, .4)}" stroke-width="2.4" stroke-linecap="round"/>'
     # a woman sets marigolds on the altar, a child holds a candle; monarch butterflies
     flowers = lambda hr, hl, u: "".join(marigold(hr[0] + dx * u, hr[1] - 3 * u + abs(dx) * .3 * u, 2 * u) for dx in (-3, 0, 3))  # noqa: E731
     o += copal(500, 472, dark)
-    for (fx, fy, c) in ((506, 248, "#e8306a"), (684, 248, "#f2b11a"), (488, 298, "#9a3ac8"), (702, 298, "#2a9a8a"), (522, 206, "#f06a1a"), (668, 206, "#3a6ae8")):
-        o += "".join(f'<ellipse cx="{F(fx + 5 * math.cos(a))}" cy="{F(fy + 5 * math.sin(a))}" rx="4" ry="2.4" transform="rotate({F(math.degrees(a))} {F(fx + 5 * math.cos(a))} '
-            f'{F(fy + 5 * math.sin(a))})" fill="{nightc(c, dark, .25)}"/>' for a in [j * math.pi / 3 for j in range(6)]) + f'<circle cx="{fx}" cy="{fy}" r="2.6" fill="#fff6c0"/>'
-    for px in (300, 340, 712):
-        o += f'<path d="M{px - 10} 470l3-14h14l3 14z" fill="{nightc("#b8643a", dark)}"/>' + "".join(marigold(px - 7 + j * 7, 452 - (j % 2) * 5, 4) for j in range(3))
+    o += art("marigold-pot", 296, 466, .44, dark) + art("marigold-pot", 336, 474, .36, dark) + art("marigold-pot", 708, 474, .44, dark)
     o += figure(430, 462, 196, nightc("#2a6a8a", dark, 0), "#2a2a3a", SKINS[2], HAIRS[0], pose=("out", "down"), dress=-8, hair_style="braids", hat="wreath", dark=dark, hold=flowers)
     o += figure(370, 468, 126, "#f2b11a", "#2a2a3a", SKINS[3], HAIRS[0], kind="child", pose=("front", "front"), hair_style="short", dark=dark,
                 hold=lambda hr, hl, u: candle((hr[0] + hl[0]) / 2, hr[1] + 1 * u, 8 * u, "#fbf2e0", 3))

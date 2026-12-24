@@ -408,22 +408,63 @@ def disc(cx: float, cy: float, r: float) -> str:
     return f"M{_n(cx - rr)} {_n(cy)}a{rr} {rr} 0 1 0 {2 * rr} 0a{rr} {rr} 0 1 0 {-2 * rr} 0"
 
 
+# profile of a cumulus: heights along its width (0 – 1), width and height
+CUMULI = (
+    ((.0, .5, .95, 1, .55, .38, .46, .3, .0), 116, 48),       # a tower with a long tail
+    ((.0, .7, .84, .62, .9, .78, 1, .74, .6, .0), 142, 27),   # a long low bank
+    ((.0, .7, 1, .8, .34, .3, .7, .62, .0), 134, 39),         # two mounds
+    ((.0, .66, .9, 1, .96, .7, .0), 88, 39),                  # a round heap
+    ((.0, .3, .34, .5, .52, .96, 1, .6, .0), 130, 44),        # a shelf climbing to a tower
+)
+
+
+def billow(r: random.Random, profile, w: float, h: float, lobes: int) -> str:
+    """The outline of a heap of cloud: round lobes of uneven size along a profile, over a nearly flat base."""
+    top = []
+    for k in range(lobes + 1):
+        t = k / lobes + (r.uniform(-.3, .3) / lobes if 0 < k < lobes else 0)
+        q = t * (len(profile) - 1)
+        i = min(int(q), len(profile) - 2)
+        top.append(((t - .5) * w, -h * (profile[i] + (profile[i + 1] - profile[i]) * (q - i)) * (r.uniform(.9, 1.06) if 0 < k < lobes else 1)))
+    d = f"M{f(top[0][0])} {f(top[0][1])}"
+    for (x0, y0), (x1, y1) in zip(top, top[1:], strict=False):
+        c = f(math.hypot(x1 - x0, y1 - y0) * r.uniform(.52, .6))
+        d += f"A{c} {c} 0 0 1 {f(x1)} {f(y1)}"
+    return d + f"Q{f(w * .46)} 5 {f(w * .3)} 3.4Q{f(w * .16)} 6.4 0 4Q{f(-w * .2)} 7 {f(-w * .32)} 3.6Q{f(-w * .47)} 5 {f(-w * .5)} 0Z"
+
+
 def cloud(x: float, y: float, s: float, fill: str, op: float = 1, drift: float = 30, dur: float = 60) -> str:
-    """A cumulus: rounded puffs heaped over a flat base, sunlit on top and greyer underneath (a
-    vertical gradient), a few brighter puffs on the lit side. Kept below the dashboard header. A drift
-    of 0 keeps it still, in the landscape: use it behind a building, since what moves is drawn on top."""
+    """A cumulus, no two alike (its place in the sky seeds its shape): lobes heaped over a flat base, a bank
+    behind, sunlit puffs in front, their undersides grey. Kept below the dashboard header. A drift of 0
+    keeps it still, in the landscape: use it behind a building, since what moves is drawn on top."""
     if y < 110:
         y += 55
+    r = random.Random(f"{x}|{y}")
+    profile, w, h = r.choice(CUMULI)
+    if r.random() < .5:
+        profile = profile[::-1]
     g = f"cl{_n(x)}x{_n(y)}"
-    lo, mid = _blend(fill, "#7f9cc0", .42), _blend(fill, "#8fa9c8", .2)
-    q = f(s * 1.28)
+    lo, mid = _blend(fill, "#7f9cc0", .46), _blend(fill, "#8fa9c8", .26)
+    puffs = shade = ""
+    for k in range(5):  # sunlit puffs heaped in front, each over the shadow it throws on the one behind
+        t = .5 + (k - 2) * .18 + r.uniform(-.04, .04)
+        q = t * (len(profile) - 1)
+        i = min(int(q), len(profile) - 2)
+        high = h * (profile[i] + (profile[i + 1] - profile[i]) * (q - i))
+        pw = r.uniform(.22, .32) * w
+        ph, foot = min(high * .62, pw * .62), -high * r.uniform(.04, .22)
+        d = billow(r, (0, .7, 1, .74, 0), pw, ph, 5)
+        px = (t - .5) * w * .86
+        puffs += f'<path d="{d}" fill="url(#{g}p)" transform="translate({f(px)} {f(foot)})"/>'
+        shade += f'<path d="{d}" fill="{lo}" opacity=".3" transform="translate({f(px + 2)} {f(foot - 2)})"/>'
+    side, half = r.choice((-1, 1)), r.uniform(8, 14)
+    wisp = f'<path d="M{f(side * w * .54 - half)} {f(r.uniform(-3, 2))}q{f(half * .5)} -3.4 {f(half)} -1.6q{f(half * .7)} -1.4 {f(half)} 1.4q{f(-half)} 2.6 {f(-2 * half)} .2z" fill="{mid}" opacity=".75"/>'
     return (motion if drift else str)(f'<g opacity="{op}" transform="translate({x} {y})"><animateTransform attributeName="transform" type="translate" '
                   f'values="{x} {y};{x + drift} {y};{x} {y}" dur="{dur}s" repeatCount="indefinite"/>'
-                  f'<linearGradient id="{g}" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="12"><stop offset="0" stop-color="{fill}"/><stop offset="0.5" stop-color="{fill}"/><stop offset="1" stop-color="{lo}"/></linearGradient>'
-                  f'<g transform="scale({q})"><path d="M-30 4q2 -20 18 -20q3 -17 20 -16q15 0 18 13q15 -3 18 10q9 1 8 10z" fill="{mid}" transform="translate(4 -6)"/>'
-                  f'<path d="M-52 9Q-60 0 -50 -5Q-48 -15 -36 -13Q-34 -26 -20 -26Q-12 -36 1 -32Q12 -36 19 -25Q32 -27 35 -14Q48 -14 49 -4Q58 -1 54 7Q50 12 40 10Q30 14 18 11Q4 15 -8 11Q-22 15 -32 11Q-46 14 -52 9Z" fill="url(#{g})"/>'
-                  f'<path d="M-30 5q-1 -9 9 -10M-14 6q-2 -13 12 -15q7 0 10 5M14 5q1 -11 13 -11q6 1 8 5M-40 7q0 -6 6 -7" stroke="{lo}" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.28"/>'
-                  f'<path d="M-34 -15q3 -8 12 -8M-15 -27q6 -5 14 -3M20 -22q9 -2 12 5M-49 -6q2 -5 8 -5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="{1 if fill.lower() in ("#ffffff","#fff") else .7}"/></g></g>')
+                  f'<linearGradient id="{g}" gradientUnits="userSpaceOnUse" x1="0" y1="{f(-h)}" x2="0" y2="6"><stop offset="0" stop-color="{fill}"/><stop offset="0.45" stop-color="{fill}"/><stop offset="1" stop-color="{lo}"/></linearGradient>'
+                  f'<linearGradient id="{g}p" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="{fill}"/><stop offset="0.4" stop-color="{fill}" stop-opacity=".85"/><stop offset="1" stop-color="{fill}" stop-opacity="0"/></linearGradient>'
+                  f'<g transform="scale({f(s * 1.2)})">{wisp}<path d="{billow(r, profile, w * .7, h * .86, 7)}" fill="{mid}" transform="translate({f(r.choice((-1, 1)) * w * .16)} -7)"/>'
+                  f'<path d="{billow(r, profile, w, h, 11)}" fill="url(#{g})"/>{shade}{puffs}</g></g>')
 
 
 def falling(shape: str, x: float, dx: float, dur: float, delay: float, spin: bool = True,

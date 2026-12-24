@@ -317,7 +317,7 @@ Seasons Summer:
       rgb-primary-color: '161, 79, 0'
       rgb-accent-color: '161, 79, 0'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/summer-light-base.svg"), linear-gradient(180deg, #8fd0f2 0%, #c4e8f6 60%, #fff0cf 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/summer-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/summer-light-base.svg"), linear-gradient(180deg, #8fd0f2 0%, #c4e8f6 60%, #fff0cf 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#c4e8f6'
@@ -617,7 +617,7 @@ Seasons Autumn:
       rgb-primary-color: '168, 67, 26'
       rgb-accent-color: '168, 67, 26'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/autumn-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/autumn-light-base.svg"), linear-gradient(180deg, #f2d3ad 0%, #f6e4cc 60%, #efe1cc 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/autumn-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/autumn-light-base.svg"), linear-gradient(180deg, #f2d3ad 0%, #f6e4cc 60%, #efe1cc 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#f6e4cc'
@@ -917,7 +917,7 @@ Seasons Winter:
       rgb-primary-color: '36, 95, 150'
       rgb-accent-color: '36, 95, 150'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/winter-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/winter-light-base.svg"), linear-gradient(180deg, #c9dbee 0%, #e3ecf6 60%, #f4f7fb 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/winter-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/winter-light-base.svg"), linear-gradient(180deg, #c9dbee 0%, #e3ecf6 60%, #f4f7fb 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e3ecf6'
@@ -1067,7 +1067,7 @@ Seasons Winter Lite:
       rgb-primary-color: '36, 95, 150'
       rgb-accent-color: '36, 95, 150'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/winter-light-all.svg"), linear-gradient(180deg, #c9dbee 0%, #e3ecf6 60%, #f4f7fb 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/winter-light-all.svg"), linear-gradient(180deg, #c9dbee 0%, #e3ecf6 60%, #f4f7fb 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e3ecf6'
@@ -1517,7 +1517,7 @@ Seasons St Patrick:
       rgb-primary-color: '19, 122, 60'
       rgb-accent-color: '19, 122, 60'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/st-patrick-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/st-patrick-light-base.svg"), linear-gradient(180deg, #cfe8f0 0%, #e4f2e6 60%, #eaf4dc 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/st-patrick-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/st-patrick-light-base.svg"), linear-gradient(180deg, #cfe8f0 0%, #e4f2e6 60%, #eaf4dc 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e4f2e6'
@@ -1817,7 +1817,7 @@ Seasons Easter:
       rgb-primary-color: '114, 71, 176'
       rgb-accent-color: '114, 71, 176'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/easter-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/easter-light-base.svg"), linear-gradient(180deg, #e6dcf6 0%, #f1ecfa 60%, #eef6e6 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/easter-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/easter-light-base.svg"), linear-gradient(180deg, #e6dcf6 0%, #f1ecfa 60%, #eef6e6 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#f1ecfa'
@@ -3317,7 +3317,7 @@ Seasons Lunar New Year:
       rgb-primary-color: '15, 107, 74'
       rgb-accent-color: '15, 107, 74'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/lunar-new-year-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/lunar-new-year-light-base.svg"), linear-gradient(180deg, #f6e9d6 0%, #f3d6b8 60%, #eec29c 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/lunar-new-year-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/lunar-new-year-light-base.svg"), linear-gradient(180deg, #f6e9d6 0%, #f3d6b8 60%, #eec29c 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#f3d6b8'
@@ -3467,7 +3467,7 @@ Seasons Lunar New Year Lite:
       rgb-primary-color: '15, 107, 74'
       rgb-accent-color: '15, 107, 74'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/lunar-new-year-light-all.svg"), linear-gradient(180deg, #f6e9d6 0%, #f3d6b8 60%, #eec29c 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/lunar-new-year-light-all.svg"), linear-gradient(180deg, #f6e9d6 0%, #f3d6b8 60%, #eec29c 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#f3d6b8'
@@ -3617,7 +3617,7 @@ Seasons Diwali:
       rgb-primary-color: '163, 66, 10'
       rgb-accent-color: '163, 66, 10'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/diwali-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/diwali-light-base.svg"), linear-gradient(180deg, #fbe6c8 0%, #f8c696 60%, #f2a676 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/diwali-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/diwali-light-base.svg"), linear-gradient(180deg, #fbe6c8 0%, #f8c696 60%, #f2a676 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#f8c696'
@@ -4217,7 +4217,7 @@ Seasons Hanukkah:
       rgb-primary-color: '33, 85, 200'
       rgb-accent-color: '33, 85, 200'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/hanukkah-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/hanukkah-light-base.svg"), linear-gradient(180deg, #d8e4f2 0%, #e6edf6 60%, #f3e6dc 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/hanukkah-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/hanukkah-light-base.svg"), linear-gradient(180deg, #d8e4f2 0%, #e6edf6 60%, #f3e6dc 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e6edf6'
@@ -5117,7 +5117,7 @@ Seasons Wedding:
       rgb-primary-color: '148, 80, 106'
       rgb-accent-color: '148, 80, 106'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/wedding-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/wedding-light-base.svg"), linear-gradient(180deg, #c4def2 0%, #e6eef4 60%, #f8eee2 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/wedding-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/wedding-light-base.svg"), linear-gradient(180deg, #c4def2 0%, #e6eef4 60%, #f8eee2 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e6eef4'
@@ -5188,7 +5188,7 @@ Seasons Wedding:
       rgb-primary-color: '240, 176, 200'
       rgb-accent-color: '240, 176, 200'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/wedding-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/wedding-dark-base.svg"), linear-gradient(180deg, #0e1428 0%, #24244a 60%, #6a3e54 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/wedding-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/wedding-dark-base.svg"), linear-gradient(180deg, #0e1428 0%, #24244a 60%, #6a3e54 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#24244a'
@@ -5267,7 +5267,7 @@ Seasons Wedding Lite:
       rgb-primary-color: '148, 80, 106'
       rgb-accent-color: '148, 80, 106'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/wedding-light-all.svg"), linear-gradient(180deg, #c4def2 0%, #e6eef4 60%, #f8eee2 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/wedding-light-all.svg"), linear-gradient(180deg, #c4def2 0%, #e6eef4 60%, #f8eee2 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e6eef4'
@@ -5338,7 +5338,7 @@ Seasons Wedding Lite:
       rgb-primary-color: '240, 176, 200'
       rgb-accent-color: '240, 176, 200'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/wedding-dark-all.svg"), linear-gradient(180deg, #0e1428 0%, #24244a 60%, #6a3e54 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/wedding-dark-all.svg"), linear-gradient(180deg, #0e1428 0%, #24244a 60%, #6a3e54 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#24244a'
@@ -5417,7 +5417,7 @@ Seasons Saint Nicholas:
       rgb-primary-color: '138, 90, 0'
       rgb-accent-color: '138, 90, 0'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/saint-nicholas-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/saint-nicholas-light-base.svg"), linear-gradient(180deg, #c9d8ea 0%, #e4ebf3 60%, #f4e2d2 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/saint-nicholas-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/saint-nicholas-light-base.svg"), linear-gradient(180deg, #c9d8ea 0%, #e4ebf3 60%, #f4e2d2 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e4ebf3'
@@ -6617,7 +6617,7 @@ Seasons Carnival:
       rgb-primary-color: '122, 63, 176'
       rgb-accent-color: '122, 63, 176'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/carnival-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/carnival-light-base.svg"), linear-gradient(180deg, #78b8ec 0%, #bcdcf4 60%, #f4eee0 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/carnival-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/carnival-light-base.svg"), linear-gradient(180deg, #78b8ec 0%, #bcdcf4 60%, #f4eee0 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#bcdcf4'
@@ -6688,7 +6688,7 @@ Seasons Carnival:
       rgb-primary-color: '200, 160, 255'
       rgb-accent-color: '200, 160, 255'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/carnival-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/carnival-dark-base.svg"), linear-gradient(180deg, #08102c 0%, #1a2450 60%, #3a3260 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/carnival-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/carnival-dark-base.svg"), linear-gradient(180deg, #08102c 0%, #1a2450 60%, #3a3260 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#1a2450'
@@ -6767,7 +6767,7 @@ Seasons Carnival Lite:
       rgb-primary-color: '122, 63, 176'
       rgb-accent-color: '122, 63, 176'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/carnival-light-all.svg"), linear-gradient(180deg, #78b8ec 0%, #bcdcf4 60%, #f4eee0 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/carnival-light-all.svg"), linear-gradient(180deg, #78b8ec 0%, #bcdcf4 60%, #f4eee0 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#bcdcf4'
@@ -6838,7 +6838,7 @@ Seasons Carnival Lite:
       rgb-primary-color: '200, 160, 255'
       rgb-accent-color: '200, 160, 255'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/carnival-dark-all.svg"), linear-gradient(180deg, #08102c 0%, #1a2450 60%, #3a3260 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/carnival-dark-all.svg"), linear-gradient(180deg, #08102c 0%, #1a2450 60%, #3a3260 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#1a2450'
@@ -6917,7 +6917,7 @@ Seasons May Day:
       rgb-primary-color: '42, 122, 58'
       rgb-accent-color: '42, 122, 58'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/may-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/may-day-light-base.svg"), linear-gradient(180deg, #9ccaf0 0%, #d4eaf8 60%, #f6f4e6 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/may-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/may-day-light-base.svg"), linear-gradient(180deg, #9ccaf0 0%, #d4eaf8 60%, #f6f4e6 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#d4eaf8'
@@ -7217,7 +7217,7 @@ Seasons Mothers Day:
       rgb-primary-color: '176, 51, 106'
       rgb-accent-color: '176, 51, 106'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/mothers-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/mothers-day-light-base.svg"), linear-gradient(180deg, #a8d0f0 0%, #e0eef8 60%, #fbf0ea 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/mothers-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/mothers-day-light-base.svg"), linear-gradient(180deg, #a8d0f0 0%, #e0eef8 60%, #fbf0ea 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#e0eef8'
@@ -7817,7 +7817,7 @@ Seasons Music Day:
       rgb-primary-color: '106, 42, 154'
       rgb-accent-color: '106, 42, 154'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/music-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/music-day-light-base.svg"), linear-gradient(180deg, #f0a878 0%, #f6cca0 60%, #fbe4c0 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/music-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/music-day-light-base.svg"), linear-gradient(180deg, #f0a878 0%, #f6cca0 60%, #fbe4c0 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#f6cca0'
@@ -8117,7 +8117,7 @@ Seasons Bastille Day:
       rgb-primary-color: '30, 74, 184'
       rgb-accent-color: '30, 74, 184'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/bastille-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/bastille-day-light-base.svg"), linear-gradient(180deg, #6aaae8 0%, #b4d8f4 60%, #eef4f8 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/bastille-day-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/bastille-day-light-base.svg"), linear-gradient(180deg, #6aaae8 0%, #b4d8f4 60%, #eef4f8 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#b4d8f4'
@@ -8717,7 +8717,7 @@ Seasons Oktoberfest:
       rgb-primary-color: '30, 90, 168'
       rgb-accent-color: '30, 90, 168'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/oktoberfest-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/oktoberfest-light-base.svg"), linear-gradient(180deg, #78b4ec 0%, #bcdcf4 60%, #f2f2ea 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/oktoberfest-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/oktoberfest-light-base.svg"), linear-gradient(180deg, #78b4ec 0%, #bcdcf4 60%, #f2f2ea 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#bcdcf4'
@@ -9317,7 +9317,7 @@ Seasons Day Of The Dead:
       rgb-primary-color: '163, 66, 10'
       rgb-accent-color: '163, 66, 10'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/day-of-the-dead-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/day-of-the-dead-light-base.svg"), linear-gradient(180deg, #5aa8e8 0%, #a8d4f4 60%, #f8e4c8 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/day-of-the-dead-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/day-of-the-dead-light-base.svg"), linear-gradient(180deg, #5aa8e8 0%, #a8d4f4 60%, #f8e4c8 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#a8d4f4'
@@ -9388,7 +9388,7 @@ Seasons Day Of The Dead:
       rgb-primary-color: '255, 176, 96'
       rgb-accent-color: '255, 176, 96'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/day-of-the-dead-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/day-of-the-dead-dark-base.svg"), linear-gradient(180deg, #0a0a2a 0%, #24184a 60%, #4a2a4a 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/day-of-the-dead-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/day-of-the-dead-dark-base.svg"), linear-gradient(180deg, #0a0a2a 0%, #24184a 60%, #4a2a4a 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#24184a'
@@ -9467,7 +9467,7 @@ Seasons Day Of The Dead Lite:
       rgb-primary-color: '163, 66, 10'
       rgb-accent-color: '163, 66, 10'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/day-of-the-dead-light-all.svg"), linear-gradient(180deg, #5aa8e8 0%, #a8d4f4 60%, #f8e4c8 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/day-of-the-dead-light-all.svg"), linear-gradient(180deg, #5aa8e8 0%, #a8d4f4 60%, #f8e4c8 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#a8d4f4'
@@ -9538,7 +9538,7 @@ Seasons Day Of The Dead Lite:
       rgb-primary-color: '255, 176, 96'
       rgb-accent-color: '255, 176, 96'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/day-of-the-dead-dark-all.svg"), linear-gradient(180deg, #0a0a2a 0%, #24184a 60%, #4a2a4a 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/day-of-the-dead-dark-all.svg"), linear-gradient(180deg, #0a0a2a 0%, #24184a 60%, #4a2a4a 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#24184a'
@@ -9617,7 +9617,7 @@ Seasons Holi:
       rgb-primary-color: '160, 32, 106'
       rgb-accent-color: '160, 32, 106'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/holi-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/holi-light-base.svg"), linear-gradient(180deg, #7ab8ec 0%, #c0def4 60%, #fbecd8 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/holi-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/holi-light-base.svg"), linear-gradient(180deg, #7ab8ec 0%, #c0def4 60%, #fbecd8 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#c0def4'
@@ -9767,7 +9767,7 @@ Seasons Holi Lite:
       rgb-primary-color: '160, 32, 106'
       rgb-accent-color: '160, 32, 106'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/holi-light-all.svg"), linear-gradient(180deg, #7ab8ec 0%, #c0def4 60%, #fbecd8 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.11.0/scenery/holi-light-all.svg"), linear-gradient(180deg, #7ab8ec 0%, #c0def4 60%, #fbecd8 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#c0def4'

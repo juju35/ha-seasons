@@ -3,7 +3,7 @@
 ## 1.11.0 - 2026-12-24
 
 ### Features
-- Finer details in 24 themes, after a review of every scene: what was still a plain shape is redrawn to the level of the houses and people around it.
+- Finer details in 30 themes, after a review of every scene: what was still a plain shape is redrawn to the level of the houses and people around it.
 - Woods in the distance (Spring, Autumn, Easter, Valentine's Day, St Patrick's Day, May Day, Mother's Day, Back To School): real trees with leafy crowns, blossom, poplars and undergrowth instead of round lollipops; needled umbrella pines in Summer and on Father's Day.
 - Valentine's Day: the heart tree is covered in heart-shaped leaves to its edge, like the small ones in the distance. Spring: butterflies with real wings.
 - St Patrick's Day: a thatched pub of limewashed stone, woolly sheep.
@@ -12,7 +12,12 @@
 - Kings Day: the free market with its blankets of second-hand finds, a canal boat, tubs of tulips. Pride: glass towers that mirror the sky, a detailed parade lorry.
 - Music Day: a real guitar, drum kit and accordion. Oktoberfest: marquees, a gingerbread stall, gondolas with passengers.
 - Mother's Day: brick chimney, roof tiles and clapboards on the house, a table laid for breakfast, a border of flowers, fuller rose bushes. Father's Day: a clinker-built rowing boat, a planked jetty, leafy reeds, reflections that break up on the water. May Day: a flower stall.
-- Birthday, Epiphany and Thanksgiving: framed landscapes and enamelled lamps. Candlemas: copper pans.
+- Birthday, Epiphany and Thanksgiving: framed landscapes and enamelled lamps.
+- Clouds (every daytime sky with cumulus): towers, long banks, double mounds, no two alike, with sunlit puffs over grey undersides.
+- Carnival: the king is a crowned papier-mâché giant in an ermine mantle, on a gilded float with swags, masks, striped columns and spoked wheels.
+- Day of the Dead: an altar of embroidered cloths under a thick arch of marigolds, with portraits, sugar skulls, bread, fruit and a water jug, a path of petals and painted pots of marigolds.
+- Wedding: a tiered cake with piping and sugar roses on a draped table, champagne on ice. The two flower urns that stood on the guests are gone.
+- Candlemas: a fitted kitchen with panelled cupboards, an oak worktop, a stoneware sink with its brass tap, a range cooker, glazed tiles, copper pans and jars, and everything for the crêpes.
 
 ## 1.10.3 - 2026-12-24
 
