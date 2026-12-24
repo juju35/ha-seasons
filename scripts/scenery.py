@@ -24,7 +24,7 @@ import re
 import zlib
 from decimal import Decimal
 
-from houses import art
+from houses import LAMP, art
 
 W, H = 720, 480
 X0 = -360  # left edge: the scene is drawn from X0 to W
@@ -1062,7 +1062,7 @@ def towel(dark: bool) -> str:
 
 
 FRONT = [(70, 224, 350, 410), (478, 536, 370, 410), (536, 700, 370, 410)]  # x0, x1, y0, y1 of the parasol, the girl, the castle and its builders: nothing moves over them
-BOATS = [(452, 552, 250, 386), (326, 362, 290, 324), (-145, -115, 294, 320)]  # x0, x1, y0, y1 of the sailboats and their reflections
+BOATS = [(468, 575, 250, 386), (326, 362, 290, 326), (-145, -115, 284, 322)]  # x0, x1, y0, y1 of the sailboats and their reflections
 
 
 def summer(dark: bool) -> str:
@@ -1072,7 +1072,6 @@ def summer(dark: bool) -> str:
         sea, sand = ("#1f4a70", "#0f2a45"), ("#6e5d45", "#54452f")
         p.append(stars(70, 61, "#ffffff", 280, twinkles=lambda x, y: y < 230))
         p.append(moon(600, 86, 26, "#f7eccb", "#f7eccb"))
-        head = "#203248"
     else:
         sea, sand = ("#4fb6df", "#2a7fb8"), ("#f6dfaf", "#e8c588")
         defs.append(rad("sun" + k, [(0, "#fff3c0", .75), (.3, "#ffe28a", .4), (.6, "#ffe9b0", .12), (1, "#fff3d0", 0)]))
@@ -1080,40 +1079,26 @@ def summer(dark: bool) -> str:
         defs.append(f'<radialGradient id="disc{k}" cx=".38" cy=".35"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffc83c"/></radialGradient>')
         p.append(f'<circle cx="600" cy="92" r="27" fill="url(#disc{k})"/>')
         p.append(cloud(-200, 70, .7, "#ffffff", .85, 30, 75) + cloud(150, 60, .8, "#ffffff", .9, 30, 70) + cloud(380, 36, .6, "#ffffff", .85, -20, 80))
-        head = "#7fa596"
     defs.append(lin("sea" + k, [(0, big(sea[0])), (1, big(sea[1]))]))
     defs.append(lin("sand" + k, [(0, big(sand[0])), (1, sand[1])]))
     # headland with lighthouse
     g1, g2, ck, ck2 = ("#8fbf6a", "#6fa552", "#b7a78e", "#8f8069") if not dark else ("#2b4a3a", "#21392f", "#4a4a52", "#35363f")
     p.append(f'<path d="M560 304C590 262 640 236 720 226V304Z" fill="{_blend(g1, "#bfe0ee" if not dark else "#16243c", .45)}"/>')
-    p.append(f'<path d="M428 304L436 288L446 284L452 270L468 262C500 254 520 262 548 264C600 266 660 256 720 258V304Z" fill="{ck}"/>'
-             f'<path d="M452 270L468 262C500 254 520 262 548 264C600 266 660 256 720 258V278C690 284 676 274 650 282C622 290 606 276 580 284C556 290 540 276 516 282C496 286 480 276 452 270Z" fill="{g1}"/>'
-             f'<path d="M516 282C496 286 480 276 452 270L460 266C490 272 530 270 560 276C600 282 660 268 720 270V278C690 284 676 274 650 282C622 290 606 276 580 284C556 290 540 276 516 282Z" fill="{g2}"/>'
-             f'<path d="M446 288l4 14M470 280l-3 20M496 288l4 14M530 284l-4 18M566 290l5 12M604 286l-4 16M634 290l3 12M668 284l-3 18M700 286l4 16" stroke="{ck2}" stroke-width="2.4" fill="none"/>'
-             f'<path d="M424 305q8 -7 16 -2q8 -6 15 0q9 -5 17 0zM548 305q8 -6 15 -1q9 -7 18 1zM640 305q9 -7 17 -1q8 -5 14 1z" fill="{ck2}"/>')
+    p.append(f'<path d="M372 304L379 291L388 286L392 273L402 265C436 257 510 258 548 264C600 266 660 256 720 258V304Z" fill="{ck}"/>'
+             f'<path d="M392 273L402 265C436 257 510 258 548 264C600 266 660 256 720 258V278C690 284 676 274 650 282C622 290 606 276 580 284C556 290 540 276 516 282C496 286 478 276 456 281C436 286 414 277 392 273Z" fill="{g1}"/>'
+             f'<path d="M516 282C496 286 478 276 456 281C436 286 414 277 392 273L398 268C440 275 520 270 560 276C600 282 660 268 720 270V278C690 284 676 274 650 282C622 290 606 276 580 284C556 290 540 276 516 282Z" fill="{g2}"/>'
+             f'<path d="M390 288l4 14M413 282l-3 20M440 288l4 14M470 284l-3 18M496 288l4 14M530 284l-4 18M566 290l5 12M604 286l-4 16M634 290l3 12M668 284l-3 18M700 286l4 16" stroke="{ck2}" stroke-width="2.4" fill="none"/>'
+             f'<path d="M370 305q8 -7 16 -2q8 -6 15 0q9 -5 17 0zM424 305q8 -7 16 -2q8 -6 15 0q9 -5 17 0zM548 305q8 -6 15 -1q9 -7 18 1zM640 305q9 -7 17 -1q8 -5 14 1z" fill="{ck2}"/>')
     p.append(art("pine", 652, 264, .46, dark) + art("pine", 514, 264, .38, dark) + art("pine-left", 704, 262, .5, dark))
     p.append(art("longhouse", 526, 268-351*.2, .2, dark))
-    lx, ly = 478, 263
-    white_c, red_c = ("#d9d2c7", "#a8343a") if dark else ("#ffffff", "#d64545")
-    shade_t = "#000"
-    p.append(f'<g transform="translate({lx} {ly}) scale(1.38) translate({-lx} {-ly})">')
-    p.append(f'<path d="M{lx - 26} {ly + 2}q8 -10 20 -8q6 -6 16 -2q10 -2 16 10z" fill="{_blend(head, "#000000", .25)}"/>'  # rocks
-             f'<path d="M{lx - 30} {ly}v-10l7 -6l7 6v10z" fill="{white_c}"/><path d="M{lx - 31} {ly - 10}l8 -7l8 7z" fill="{red_c}"/>'  # keeper's house
-             f'<rect x="{lx - 26}" y="{ly - 8}" width="3" height="4" fill="#5a7890"/>'
-             f'<path d="M{lx - 8} {ly}L{lx - 5} {ly - 62}H{lx + 5}L{lx + 8} {ly}Z" fill="{white_c}"/>'
-             + "".join(f'<path d="M{f(lx - 8 + 3 * k0)} {f(ly - 62 * k0)}L{f(lx - 8 + 3 * k1)} {f(ly - 62 * k1)}H{f(lx + 8 - 3 * k1)}L{f(lx + 8 - 3 * k0)} {f(ly - 62 * k0)}Z" fill="{red_c}"/>'
-                       for k0, k1 in [(.12, .26), (.42, .56), (.72, .86)])
-             + f'<path d="M{lx + 1} {ly}L{lx + 2} {ly - 62}H{lx + 5}L{lx + 8} {ly}Z" fill="{shade_t}" opacity="0.14"/>'
-             f'<rect x="{lx - 1.5}" y="{ly - 40}" width="3" height="5" rx="1.5" fill="#5a7890"/>'
-             f'<path d="M{lx - 9} {ly - 62}h18v2h-18zM{lx - 9} {ly - 67}h18M{lx - 9} {ly - 67}v5M{lx - 5} {ly - 67}v5M{lx} {ly - 67}v5M{lx + 5} {ly - 67}v5M{lx + 9} {ly - 67}v5" '
-             f'stroke="#2a2a2a" stroke-width="1" fill="#2a2a2a"/>'
-             f'<rect x="{lx - 5}" y="{ly - 76}" width="10" height="10" fill="{"#ffe28a" if dark else "#bfe0ef"}"/>'
-             f'<path d="M{lx - 5} {ly - 76}v10M{lx} {ly - 76}v10M{lx + 5} {ly - 76}v10" stroke="#2a2a2a" stroke-width="1"/>'
-             f'<path d="M{lx - 7} {ly - 76}q7 -9 14 0z" fill="{red_c}"/><path d="M{lx} {ly - 81}v-5" stroke="#2a2a2a" stroke-width="1.2"/><circle cx="{lx}" cy="{ly - 86}" r="1.2" fill="#2a2a2a"/></g>')
+    # to the scale of the longhouse: a tower of some 25 m
+    p.append('<path d="M401 268Q440 264 500 267Q440 272 401 268Z" fill="#0b2239" opacity="0.16"/>')
+    p.append(art("keeper", 420, 267, .2, dark) + art("lighthouse", 470, 267, .2, dark))
     if dark:
-        p.append(motion(f'<g><animateTransform attributeName="transform" type="rotate" values="20 {lx} {ly - 98};-30 {lx} {ly - 98};20 {lx} {ly - 98}" dur="6s" repeatCount="indefinite"/>'
+        lx, ly = 470, round(267 - LAMP * .2)
+        p.append(motion(f'<g><animateTransform attributeName="transform" type="rotate" values="20 {lx} {ly};-30 {lx} {ly};20 {lx} {ly}" dur="6s" repeatCount="indefinite"/>'
                         f'<linearGradient id="beam"><stop offset="0" stop-color="#ffe28a" stop-opacity="0.35"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></linearGradient>'
-                        f'<path d="M{lx} {ly - 98}L{lx - 260} {ly - 134}L{lx - 260} {ly - 66}Z" fill="url(#beam)" transform="scale(-1 1) translate({-2 * lx} 0)"/></g>'))
+                        f'<path d="M{lx} {ly}L{lx - 260} {ly - 36}L{lx - 260} {ly + 32}Z" fill="url(#beam)" transform="scale(-1 1) translate({-2 * lx} 0)"/></g>'))
     # sea, glittering
     p.append(f'<rect x="{X0}" y="300" width="{W - X0}" height="110" fill="url(#sea{k})"/>')
     r = random.Random(71)
@@ -1155,28 +1140,10 @@ def summer(dark: bool) -> str:
 
     holes = "".join(f"M{x0} {y0}H{x1}V{y1}H{x0}z" for x0, x1, y0, y1 in [*BOATS, (70, 224, 350, 410), (478, 520, 370, 410), (520, 600, 387, 410), (600, 624, 370, 410), (624, 700, 387, 410)])
     p.append(behind(roll(swell, 1.2, .5, 4, 6.4) + roll(foam, 1.8, .85, 3, 4.5), holes))
-    # sailboats (still: they sit between the waves)
-    hull, sail, sail2 = ("#d9e2ea", "#e7e1d3", "#c96a45") if dark else ("#ffffff", "#ffffff", "#ef7b45")
-    sail_sh = _blend(sail, "#7a8a9a", .25)
-    p.append('<g transform="rotate(-1.5 500 352)">'
-             f'<path d="M458 343Q462 357 476 360H530Q542 356 548 343Z" fill="{hull}"/>'                  # hull, curved below
-             f'<path d="M459 346Q464 356 476 358H530Q541 355 547 346" stroke="#1f5f8a" stroke-width="2.4" fill="none"/>'  # waterline stripe
-             '<path d="M458 343H548" stroke="#8a6a4a" stroke-width="1.6"/><path d="M480 343v-4h22v4z" fill="#e8e2d8"/>'  # deck, cabin
-             '<path d="M484 340h3v2h-3zM491 340h3v2h-3z" fill="#5a7890"/>'
-             '<path d="M500 343V258" stroke="#6b5a48" stroke-width="2"/><path d="M500 330H538" stroke="#6b5a48" stroke-width="1.6"/>'  # mast, boom
-             f'<path d="M502 262Q526 298 537 328H502Z" fill="{sail}"/><path d="M502 262Q526 298 537 328" stroke="{sail_sh}" stroke-width="1" fill="none"/>'
-             f'<path d="M503 290L526 290M503 310L532 310" stroke="{sail_sh}" stroke-width=".6"/>'
-             f'<path d="M498 266Q478 304 462 340H498Z" fill="{sail2}"/><path d="M498 266L462 340" stroke="#000" stroke-opacity=".12" stroke-width="1"/>'
-             '<path d="M500 258l12 4l-12 4z" fill="#d64545"/><path d="M500 260L460 343" stroke="#6b5a48" stroke-width=".6"/></g>'
-             f'<path d="M462 362h84" stroke="#ffffff" stroke-width="1.4" opacity="0.5" stroke-dasharray="6 4"/>'
-             f'<path d="M478 366h48M484 371h36M490 376h24M466 372h8M496 382h12" stroke="{hull}" stroke-width="1.6" opacity="0.3" stroke-linecap="round"/>'  # reflection
-             )
-    for (bx, by, bs, op, jib) in [(342, 318, .26, .85, sail2), (-131, 314, .2, .75, sail)]:  # distant sailboats, same rig in small
-        p.append(f'<g transform="translate({bx} {by}) scale({bs})" opacity="{op}">'
-                 f'<path d="M-42 0Q-38 14 -24 17H30Q42 13 48 0Z" fill="{hull}"/><path d="M-41 3Q-36 13 -24 15H30Q41 12 47 3" stroke="#1f5f8a" stroke-width="3" fill="none"/>'
-                 f'<path d="M0 0V-86" stroke="#6b5a48" stroke-width="3"/><path d="M2 -82Q26 -46 37 -14H2Z" fill="{sail}"/>'
-                 f'<path d="M-2 -78Q-22 -40 -38 -4H-2Z" fill="{jib}"/><path d="M2 -82Q26 -46 37 -14" stroke="{sail_sh}" stroke-width="2" fill="none"/></g>'
-                 f'<path d="M{bx - 10} {by + 6}h20" stroke="#ffffff" stroke-width="1" opacity="0.5"/>')
+    # boats (still: they sit between the waves): a sloop off the beach, a fishing boat and another sloop far out
+    import boats  # noqa: F401, PLC0415
+
+    p.append(art("lugger", 342, 318, .07, dark) + art("sloop", -131, 314, .055, dark) + art("sloop", 516, 360, .2, dark))
     # beach, wet sand at the water's edge and a lace of foam washing in and out
     shore = f"M{X0} 402C-240 396 -120 410 0 404C150 392 300 410 450 400C560 393 640 404 720 398"
     p.append(f'<path d="{shore}V480H{X0}Z" fill="url(#sand{k})"/>')

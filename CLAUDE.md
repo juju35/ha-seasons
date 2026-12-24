@@ -29,7 +29,7 @@ them by hand. Change the scripts, run `python scripts/build_themes.py`, and comm
 (the rooms of the indoor scenes: walls, floor, window, curtains, table), `scripts/street.py` (façades drawn once and repeated by
 `terrace()`, `paving()` in perspective), `scripts/fireworks.py`, `scripts/dragon.py` and `scripts/lunar_street.py` (Lunar New Year), `scripts/houses.py`
 (the houses and large trees, placed with `art(name, x, y, scale, dark)`, which also recolors them for the night), `scripts/new_year.py`,
-`scripts/beach.py` (the sandcastle of Summer), `scripts/school.py` (Back To School), `scripts/festivals.py`
+`scripts/beach.py` (the sandcastle of Summer), `scripts/boats.py` (its boats, placed with `art()` too), `scripts/school.py` (Back To School), `scripts/festivals.py`
 (Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day, Pride, weddings — same helpers and layers), `scripts/holidays.py`
 (the calendar holidays, Saint Nicholas to Holi, with `figure()` for people in adult or child proportions) and `scripts/christmas.py` (the Starry Night drawings of
 ha-christmas, **copied** on purpose — repos stay independent; keep it in step by hand). The

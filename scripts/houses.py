@@ -1,6 +1,6 @@
 """The houses and trees of the scenes: complete façades, by day and by night.
 
-Six houses — the snowy chalet (winter), the Breton longhouse (summer), the stone farmhouse (spring), the
+Six houses — the snowy chalet (winter), the Breton longhouse (summer, with its lighthouse and the keeper's cottage), the stone farmhouse (spring), the
 farm and its barn (autumn), the mobile home (Father's Day) and the blue solar house (Mother's Day) — and
 the trees around them. Each drawing is made once by day and once by night: at night the same drawing goes
 through `night()`, which darkens every colour but those of the lit windows and lanterns (`LIT`).
@@ -274,6 +274,136 @@ def longhouse(on: bool) -> str:
             + flowers(18, G + 3, 66, 46, 21, f2) + flowers(604, G + 3, 60, 42, 33, [*f1, "#a98bd6"]) + flowers(112, G + 3, 62, 30, 61, f1) + flowers(214, G + 3, 70, 32, 71, f2) + flowers(400, G + 3, 64, 30, 81, f3) + flowers(506, G
                 + 3, 66, 34, 91, f2)
             + (spill(316, 48, G + 6, 56, u) + spill(130, 46, G + 4, 36, u) + spill(504, 46, G + 4, 36, u) if on else ""))
+
+
+TOWER, FOOT, HEAD = 850, 96, 57  # the lighthouse: height of the shaft, half-widths at its foot and at its head
+LAMP = 957  # height of the lamp
+
+
+def lighthouse(on: bool) -> str:
+    """A tall lighthouse of painted granite: coursed blocks that turn with the tower, a gallery on corbels,
+    a Fresnel lens behind diamond panes, a ribbed dome. Lit from the right, where the sun is. Foot at y = 0."""
+    u, r = "hl", Rng(57)
+    white, red, iron, dressed, joint = "#ffffff" if on else "#f3f0e8", "#f0403a" if on else "#c13a36", "#2b313c", "#c9c1b4", "#8a837a"
+
+    def half(h):
+        return HEAD + (FOOT - HEAD) * (1 - h / TOWER) ** 1.7
+
+    def at(s, h):  # a point of the shaft: s from -1 (left edge) to 1 (right edge); the courses arch above the eye
+        return f"{n(half(h) * s)} {n(-h - h / TOWER * 11 * (1 - s * s))}"
+
+    def course(h, back=False):
+        a = half(h) * (-1 if back else 1)
+        return f"Q0 {n(-h - h / TOWER * 22)} {n(a)} {n(-h)}"
+
+    def ring(h0, h1):
+        hs = [h0 + (h1 - h0) * k / 5 for k in range(1, 5)]
+        return (f"M{n(-half(h0))} {n(-h0)}" + "".join(f"L{n(-half(h))} {n(-h)}" for h in [*hs, h1]) + course(h1)
+                + "".join(f"L{n(half(h))} {n(-h)}" for h in [*hs[::-1], h0]) + course(h0, True) + "Z")
+
+    bands = [(40 + k * 116, min(TOWER, 156 + k * 116)) for k in range(7)]
+    paint = "".join(f'<path d="{"".join(ring(a, b) for a, b in bands[i::2])}" fill="{c}"/>' for i, c in enumerate((white, red)))
+    rows, ups, dull, pale = [], [], [], []
+    for k, h in enumerate(range(54, TOWER, 14)):
+        rows.append(f"M{n(-half(h))} {n(-h)}{course(h)}")
+        turns = [math.radians(-84 + 24 * i + (12 if k % 2 else 0)) for i in range(8)]
+        for t0, t1 in zip(turns, turns[1:], strict=False):
+            s0, s1 = math.sin(t0), math.sin(min(t1, math.pi / 2))
+            if h + 14 < TOWER:
+                ups.append(f"M{at(s0, h)}L{at(s0, h + 14)}")
+                v = r()
+                if v < .3:
+                    (dull if v < .17 else pale).append(f"M{at(s0, h)}L{at(s1, h)}L{at(s1, h + 14)}L{at(s0, h + 14)}Z")
+    masonry = (f'<path d="{"".join(dull)}" fill="#5a4a3a" opacity=".1"/><path d="{"".join(pale)}" fill="#ffffff" opacity=".13"/>'
+               f'<path d="{"".join(rows)}{"".join(ups)}" stroke="#3a2a22" stroke-width="1.3" fill="none" opacity=".2"/>')
+
+    def streak(s, h, w, length):  # rain drags rust and salt down the paint
+        x, y = half(h) * s, -h
+        return f"M{n(x - w)} {n(y)}H{n(x + w)}L{n(x + w * .3 + s * 4)} {n(y + length)}L{n(x - w * .2 + s * 4)} {n(y + length * .8)}Z"
+
+    openings = ((-.12, 214), (.3, 368), (-.3, 522), (.12, 676))
+    rust = "".join(streak(-.9 + r() * 1.8, TOWER - 6, 2 + r() * 3, 40 + r() * 110) for _ in range(13)) + "".join(streak(s + d, h - 6, 2.5, 46 + r() * 30) for s, h in openings for d in (-.13, .13))
+    light = (f'<path d="{ring(40, TOWER)}" fill="url(#{u}damp)"/><path d="{rust}" fill="#6a4a30" opacity=".17"/><path d="{ring(40, TOWER)}" fill="url(#{u}turn)"/>')
+
+    def opening(s, h):
+        x, y = half(h) * s, -h
+        w = 11 * math.sqrt(1 - s * s)
+        return (f'<path d="M{n(x - w - 6)} {n(y + 4)}V{n(y - 32)}Q{n(x)} {n(y - 52)} {n(x + w + 6)} {n(y - 32)}V{n(y + 4)}Z" fill="{dressed}" stroke="{joint}" stroke-width="1.2"/>'
+                f'<path d="M{n(x - w)} {n(y)}V{n(y - 30)}Q{n(x)} {n(y - 45)} {n(x + w)} {n(y - 30)}V{n(y)}Z" fill="{"#ffe08a" if on else "#6f93ad"}"/>'
+                + ("" if on else f'<path d="M{n(x - w)} {n(y)}V{n(y - 30)}Q{n(x)} {n(y - 45)} {n(x + w)} {n(y - 30)}v6Q{n(x)} {n(y - 38)} {n(x - w + 5)} {n(y - 24)}V{n(y)}Z" fill="#1c2430" opacity=".45"/>')
+                + f'<path d="M{n(x)} {n(y)}v-38M{n(x - w)} {n(y - 14)}h{n(2 * w)}M{n(x - w)} {n(y - 27)}h{n(2 * w)}" stroke="#f6f2e8" stroke-width="1.8"/>'
+                f'<path d="{rect(x - w - 9, y + 2, 2 * w + 18, 6)}" fill="{dressed}" stroke="{joint}" stroke-width="1"/>')
+
+    # the foot: a granite plinth, steps, an arched door in dressed stone
+    voussoirs = "".join(f"M{n(26 * math.cos(t))} {n(-86 - 26 * math.sin(t))}L{n(39 * math.cos(t))} {n(-86 - 39 * math.sin(t))}" for t in (math.pi * k / 7 for k in range(8)))
+    foot = (stones(-116, -40, 232, 46, 91, GRANITE, 27, 13, "#8f887e") + f'<path d="{rect(-116, -40, 232, 46)}" fill="url(#{u}turn)"/><path d="{rect(-121, -47, 242, 9)}" fill="{dressed}" stroke="{joint}" stroke-width="1"/>'
+            f'<path d="M-39 -8V-86A39 39 0 0 1 39 -86V-8Z" fill="{dressed}" stroke="{joint}" stroke-width="1.4"/><path d="{voussoirs}M-39 -66h13M26 -66h13M-39 -46h13M26 -46h13M-39 -26h13M26 -26h13" stroke="{joint}" stroke-width="1.4"/>'
+            f'<path d="M-26 -8V-86A26 26 0 0 1 26 -86V-8Z" fill="#2f73a4"/><path d="M-13 -8V-108M0 -8V-112M13 -8V-108" stroke="#1d5179" stroke-width="1.6"/>'
+            f'<path d="M-26 -8V-86A26 26 0 0 1 26 -86v6A26 26 0 0 0 -20 -80V-8Z" fill="#0b1a28" opacity=".35"/><path d="M-22 -72h26M-22 -28h26" stroke="{iron}" stroke-width="3"/><circle cx="17" cy="-46" r="3" fill="#e6c25a"/>'
+            f'<path d="M-46 -8H46V0H-46ZM-56 0H56V8H-56Z" fill="#b7aea1" stroke="{joint}" stroke-width="1"/>')
+
+    # the head: a moulded cornice on corbels, the gallery and its railing, the watch room
+    T = -TOWER
+    corbels = "".join(f"M{n(74 * math.sin(t) - 6 * math.cos(t))} {T - 16}h{n(12 * math.cos(t))}v14q{n(-6 * math.cos(t))} 10 {n(-12 * math.cos(t))} 16Z" for t in (math.radians(-56 + 16 * k) for k in range(8)))
+    posts = [88 * math.sin(math.radians(-90 + 15 * k)) for k in range(13)]
+    bars = [88 * math.sin(math.radians(-90 + 5 * k)) for k in range(37)]
+    gallery = (f'<path d="M-60 {T + 10}H60L82 {T - 16}H-82Z" fill="#b0a08e"/><path d="M-60 {T + 10}H60L82 {T - 16}H-82Z" fill="#1c2430" opacity=".4"/><path d="{corbels}" fill="{dressed}" stroke="{joint}" stroke-width="1"/>'
+               f'<path d="{rect(-62, T + 6, 124, 8)}" fill="{dressed}" stroke="{joint}" stroke-width="1"/><path d="M-90 {T - 26}H90L86 {T - 14}H-86Z" fill="{dressed}" stroke="{joint}" stroke-width="1"/>'
+               f'<path d="{rect(-95, T - 33, 190, 8)}" fill="#d0c8ba" stroke="{joint}" stroke-width="1"/>'
+               f'<path d="M-90 {T - 26}H90L86 {T - 14}H-86Z" fill="url(#{u}turn)"/>')
+    room = (f'<path d="{rect(-52, T - 76, 104, 44)}" fill="{white}"/><path d="M-52 {T - 47}H52M-52 {T - 61}H52" stroke="#3a2a22" stroke-width="1.2" opacity=".2"/><path d="{rect(16, T - 70, 20, 37)}" fill="#2f73a4"/>'
+            f'<path d="{rect(-52, T - 76, 104, 44)}" fill="url(#{u}turn)"/><path d="{rect(-60, T - 82, 120, 8)}" fill="{red}"/><path d="{rect(-60, T - 76, 120, 2.5)}" fill="#000000" opacity=".25"/>')
+    railing = (f'<path d="{"".join(f"M{n(x)} {T - 33}v-30" for x in bars)}" stroke="{iron}" stroke-width=".9" opacity=".75"/><path d="{"".join(f"M{n(x)} {T - 33}v-34" for x in posts)}" stroke="{iron}" stroke-width="2.4"/>'
+               f'<path d="M-89 {T - 65}H89" stroke="{iron}" stroke-width="3.4" stroke-linecap="round"/><path d="M-88 {T - 41}H88" stroke="{iron}" stroke-width="1.6"/>')
+
+    # the lantern: a Fresnel lens behind diamond panes
+    b, c = T - 82, T - 144
+    lens = "".join(f'<path d="{oval(0, -LAMP, 21 - 4.6 * k, 25 - 5.4 * k)}" fill="{q}"/>' for k, q in enumerate(("#ffd94a", "#ffe08a", "#ffe9a6", "#fff0a0") if on else ("#9fb9bd", "#c9dcd8", "#a9c6c6", "#f3e6b4")))
+    prisms = "".join(f"M{n(-w)} {n(-LAMP + d)}h{n(2 * w)}" for d, w in ((-28, 13), (-24, 16), (-20, 18), (22, 17)))
+    net = "".join(f"M{x} {b}L{x + 32} {c}M{x + 32} {b}L{x} {c}" for x in (-48, -16, 16))
+    lantern_room = (f'<path d="{rect(-48, c, 96, b - c)}" fill="{"#ffe39a" if on else "#cfe3ee"}"/><path d="M-10 {b}v-8h20v8z" fill="{iron}"/>{lens}<path d="{prisms}" stroke="{"#ffb44a" if on else "#7f9da6"}" stroke-width="2"/>'
+                    + ("" if on else f'<path d="M20 {b}L44 {c}H48V{b}Z" fill="#ffffff" opacity=".55"/><path d="M-48 {c}H-34L-44 {b}H-48Z" fill="#5a7890" opacity=".35"/>')
+                    + f'<path d="{net}" stroke="{iron}" stroke-width="1.7"/><path d="M-48 {b}V{c}M-16 {b}V{c}M16 {b}V{c}M48 {b}V{c}" stroke="{iron}" stroke-width="3"/><path d="{rect(-52, b - 4, 104, 6)}" fill="{iron}"/>')
+    ribs = "".join(f"M{x} {c - 8}C{n(x * .95)} {c - 34} {n(x * .55)} {c - 52} {n(x * .16)} {c - 58}" for x in (-50, -32, -11, 11, 32, 50))
+    dome = (f'<path d="M-54 {c - 8}C-52 {c - 38} -30 {c - 56} -9 {c - 59}H9C30 {c - 56} 52 {c - 38} 54 {c - 8}Z" fill="{red}"/><path d="M-54 {c - 8}C-52 {c - 38} -30 {c - 56} -9 {c - 59}H9C30 {c - 56} 52 {c - 38} 54 {c - 8}Z" fill="url(#{u}turn)"/>'
+            f'<path d="{ribs}" stroke="#7d211f" stroke-width="1.8" fill="none"/><path d="M24 {c - 45}Q38 {c - 34} 42 {c - 16}" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".4"/>'
+            f'<path d="{rect(-59, c - 9, 118, 9)}" fill="#7d211f"/><path d="M-58 {c - 8}H58" stroke="#e58a80" stroke-width="1.2"/><path d="M-9 {c - 58}v-9h18v9z" fill="{iron}"/>'
+            f'<path d="{oval(0, c - 75, 11, 10)}" fill="#7d211f"/><path d="{oval(3, c - 78, 4, 3)}" fill="#e58a80"/>'
+            f'<path d="M0 {c - 84}V{c - 132}M-15 {c - 106}H15" stroke="{iron}" stroke-width="2.4"/><path d="M-22 {c - 106}l9 -5v10zM14 {c - 113}l13 7l-13 7z" fill="{iron}"/>')
+    defs = (f'<linearGradient id="{u}turn"><stop offset="0" stop-color="#101a2c" stop-opacity=".46"/><stop offset=".22" stop-color="#101a2c" stop-opacity=".3"/><stop offset=".6" stop-color="#101a2c" stop-opacity=".03"/>'
+            f'<stop offset=".78" stop-color="#ffffff" stop-opacity=".14"/><stop offset="1" stop-color="#101a2c" stop-opacity=".16"/></linearGradient>'
+            f'<linearGradient id="{u}damp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5f6a4a" stop-opacity=".5"/>'
+            f'<stop offset=".13" stop-color="#6a6a50" stop-opacity=".14"/><stop offset=".3" stop-color="#6a6a50" stop-opacity="0"/></linearGradient>')
+    return (f'<defs>{defs}</defs>{paint}{masonry}{light}' + "".join(opening(s, h) for s, h in openings) + foot + gallery + room + lantern_room + dome + railing)
+
+
+def keeper(on: bool) -> str:
+    """The keeper's cottage: whitewashed walls between granite quoins, a slate roof. 220 wide, foot at y = 0."""
+    r, slates, quoins = Rng(83), Ink(), Ink()
+    eave, ridge = -112, -204
+    for k in range(10):
+        y, inset = ridge + 6 + k * 9, (9 - k) * 2.2
+        left, right = -118 + inset, 118 - inset
+        for j in range(20):
+            x = left + j * 13 - (6.5 if k % 2 else 0)
+            a, z = max(left, x), min(right, x + 12.4)
+            if z - a > 2:
+                slates.add(r.pick(["#4b5a6b", "#54647a", "#445162", "#5d6c80", "#4f5f6c"]), rect(a, y, z - a, 7.4))
+    for k in range(8):
+        w = 20 if k % 2 else 13
+        for x in (-104, 104 - w):
+            quoins.add(r.pick(GRANITE[:5]), rect(x, -112 + k * 14, w, 13))
+    wash = "".join(f"M{n(-82 + r() * 160)} {n(-96 + r() * 80)}h{n(6 + r() * 16)}" for _ in range(26))  # the stones show through the limewash
+    stack = (stones(-92, -246, 32, 52, 19, GRANITE[:5], 15, 9) + '<path d="M-96 -252h40v8h-40z" fill="#8a837a"/><path d="M-84 -252v-12h9v12zM-74 -252v-12h9v12z" fill="#b96a45"/>' + smoke(-74, -272, on))
+    door = ('<path d="M-27 0V-84H27V0Z" fill="#c9c1b4" stroke="#8a837a"/><path d="M-19 0V-77H19V0Z" fill="#2f73a4"/><path d="M-9.5 0V-77M0 0V-77M9.5 0V-77" stroke="#1d5179" stroke-width="1.5"/>'
+            + window(-12, -70, 24, 22, on, "#2f73a4", 2, 2) + '<circle cx="13" cy="-34" r="2.6" fill="#e6c25a"/><path d="M-32 -1h64v7h-64z" fill="#b7aea1"/>')
+    opening = ('<path d="M36 -88h44v10h-44ZM37 -29h42v6h-42Z" fill="#c9c1b4" stroke="#8a837a" stroke-width="1"/>' + shutter(28, -78, 12, 49, "#b5443f", "#7d2a28") + shutter(76, -78, 12, 49, "#b5443f", "#7d2a28") + window(43, -75, 30, 43, on))
+    small = '<path d="M-78 -82h36v8h-36ZM-77 -38h34v6h-34Z" fill="#c9c1b4" stroke="#8a837a" stroke-width="1"/>' + window(-72, -72, 24, 31, on, nx=2, ny=2)
+    return (f'{stack}<path d="M-98 {ridge}H98L122 {eave + 2}H-122Z" fill="#37434f"/>{slates.fill()}<path d="M-100 {ridge}H100" stroke="#a9b4c0" stroke-width="6" stroke-linecap="round"/>'
+            f'<path d="{rect(-104, eave, 208, 112)}" fill="#efeae0"/><path d="{wash}" stroke="#b9ae9c" stroke-width="2.4" opacity=".55"/><path d="{rect(-104, -14, 208, 14)}" fill="#7a7a62" opacity=".28"/>'
+            f'<path d="{rect(-104, eave, 208, 13)}" fill="#1c2430" opacity=".28"/><path d="{rect(-104, eave, 30, 112)}" fill="#1c2430" opacity=".08"/>' + quoins.fill(' stroke="#8a837a" stroke-width=".7"')
+            + small + opening + door + f'<path d="{rect(-124, eave - 2, 248, 7)}" fill="#8e9aa7"/><path d="M-124 {eave - 1}H124" stroke="#c6d0da" stroke-width="1.5"/><path d="M99 {eave + 4}V0" stroke="#8e9aa7" stroke-width="4"/>'
+            + lantern(-30, -62, on) + flowers(-104, 3, 62, 30, 25, ["#6f8fd8", "#8aa4e6", "#a98bd6"]) + flowers(38, 3, 56, 24, 37, ["#e58ab4", "#f0a9c8", "#c49be0"]))
 
 
 def farmhouse(on: bool) -> str:
@@ -571,7 +701,7 @@ def lavender(_on: bool) -> str:
 
 
 DRAWINGS = {
-    "chalet": chalet, "longhouse": longhouse, "farmhouse": farmhouse, "farm": farm, "mobile-home": mobile_home, "blue-house": blue_house,
+    "chalet": chalet, "longhouse": longhouse, "lighthouse": lighthouse, "keeper": keeper, "farmhouse": farmhouse, "farm": farm, "mobile-home": mobile_home, "blue-house": blue_house,
     "fir": fir, "pine": pine, "pine-left": lambda on: pine(on, -1), "cypress": cypress, "lavender": lavender,
     "hydrangea": lambda _on: flowers(0, 0, 70, 34, 77, ["#e58ab4", "#f0a9c8", "#6f8fd8"]),
 }

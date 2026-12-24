@@ -27,7 +27,7 @@ A Home Assistant theme that **changes with the seasons** — spring, summer, aut
 
 ### Seasons Summer
 
-*21 June – 22 September* — Children building a sandcastle on the beach, a striped parasol, a sailboat rocking on a glittering sea, a lighthouse and a longhouse on the headland (in dark mode the children have gone home and the lighthouse sweeps the sea).
+*21 June – 22 September* — Children building a sandcastle on the beach, a striped parasol, a sloop and a fishing boat on a glittering sea, a tall lighthouse, its keeper's cottage and a longhouse on the headland (in dark mode the children have gone home and the lighthouse sweeps the sea).
 
 | Light | Dark |
 |---|---|

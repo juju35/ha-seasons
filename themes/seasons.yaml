@@ -317,7 +317,7 @@ Seasons Summer:
       rgb-primary-color: '161, 79, 0'
       rgb-accent-color: '161, 79, 0'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/summer-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/summer-light-base.svg"), linear-gradient(180deg, #8fd0f2 0%, #c4e8f6 60%, #fff0cf 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-light-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-light-base.svg"), linear-gradient(180deg, #8fd0f2 0%, #c4e8f6 60%, #fff0cf 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#c4e8f6'
@@ -388,7 +388,7 @@ Seasons Summer:
       rgb-primary-color: '245, 196, 107'
       rgb-accent-color: '245, 196, 107'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/summer-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/summer-dark-base.svg"), linear-gradient(180deg, #0b1830 0%, #17284a 60%, #2a3556 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-dark-motion.svg"), left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-dark-base.svg"), linear-gradient(180deg, #0b1830 0%, #17284a 60%, #2a3556 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#17284a'
@@ -467,7 +467,7 @@ Seasons Summer Lite:
       rgb-primary-color: '161, 79, 0'
       rgb-accent-color: '161, 79, 0'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/summer-light-all.svg"), linear-gradient(180deg, #8fd0f2 0%, #c4e8f6 60%, #fff0cf 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-light-all.svg"), linear-gradient(180deg, #8fd0f2 0%, #c4e8f6 60%, #fff0cf 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#c4e8f6'
@@ -538,7 +538,7 @@ Seasons Summer Lite:
       rgb-primary-color: '245, 196, 107'
       rgb-accent-color: '245, 196, 107'
       # Every page (dashboards, Settings, side panels): the period's scenery over a gradient — still, no animation
-      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.2/scenery/summer-dark-all.svg"), linear-gradient(180deg, #0b1830 0%, #17284a 60%, #2a3556 100%) fixed'
+      ha-panel-background: 'left top / 100vw 100vh no-repeat fixed url("https://cdn.jsdelivr.net/gh/juju35/ha-seasons@v1.10.3/scenery/summer-dark-all.svg"), linear-gradient(180deg, #0b1830 0%, #17284a 60%, #2a3556 100%) fixed'
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#17284a'
