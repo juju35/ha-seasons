@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-seasons/main/images/icon.svg" alt="Seasons" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-seasons">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 A Home Assistant theme that **changes with the seasons** — spring, summer, autumn and winter — plus **Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, New Year and birthdays** — and, when you switch them on, **wedding anniversaries, Lunar New Year, Diwali, Ramadan and Eid, Hanukkah, King's Day and Pride**, and **fifteen calendar holidays** from Saint Nicholas to Holi — each in **light and dark**, with animated scenery behind every page: dashboards, Settings and side panels. An **automation blueprint** switches to the theme of the day on its own. All designed to match the ha-* cards and their status palette.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-seasons&category=theme)
